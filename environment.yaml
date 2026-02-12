@@ -1,0 +1,7 @@
+name: bullet_env
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pybullet
+  - gymnasium
