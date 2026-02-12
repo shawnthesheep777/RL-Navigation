@@ -1,28 +1,10 @@
+from src.core.bullet_sim import BulletSim
 import pybullet as p
-import pybullet_data
 import time
 import math
 
-# Connect
-p.connect(p.GUI)
-p.configureDebugVisualizer(p.COV_ENABLE_GUI, 1)
-p.setAdditionalSearchPath(pybullet_data.getDataPath())
-p.setGravity(0, 0, -9.8)
-
-# Advanced physics settings
-p.setPhysicsEngineParameter(
-    fixedTimeStep=1./240.,
-    numSolverIterations=100,  # High for accurate suspension
-    numSubSteps=4,
-    contactBreakingThreshold=0.001,
-    enableConeFriction=True,
-    constraintSolverType=p.CONSTRAINT_SOLVER_LCP_SI,
-    globalCFM=0.00001
-)
-
-# Load environment
-plane = p.loadURDF("plane.urdf")
-car = p.loadURDF("src/urdf/realistic_car.urdf", [0, 0, 0.3])
+sim = BulletSim()
+car = sim.load_urdf("car", "src/urdf/realistic_car.urdf", [0, 0, 0.3])
 
 # Get joint information
 num_joints = p.getNumJoints(car)
@@ -49,7 +31,7 @@ for i in range(num_joints):
 #  Friction Model =====================
 
 # Ground - high friction
-p.changeDynamics(plane, -1,
+p.changeDynamics(sim.plane, -1,
                 lateralFriction=1.8,
                 spinningFriction=0.002,
                 rollingFriction=0.001)
@@ -255,12 +237,12 @@ try:
                   f"Steer: L={math.degrees(left_angle):.1f}° R={math.degrees(right_angle):.1f}° | "
                   f"Wheel speeds: L={left_speed:.1f} R={right_speed:.1f}")
         
-        p.stepSimulation()
-        time.sleep(1./240.)
+        sim.step()
+        time.sleep(sim.get_time_step())
         step_count += 1
         
 except KeyboardInterrupt:
     print("\nShutting down...")
 
-p.disconnect()
+sim.close()
 print("Done!")
