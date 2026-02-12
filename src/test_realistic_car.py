@@ -22,7 +22,7 @@ p.setPhysicsEngineParameter(
 
 # Load environment
 plane = p.loadURDF("plane.urdf")
-car = p.loadURDF("realistic_car.urdf", [0, 0, 0.3])
+car = p.loadURDF("src/urdf/realistic_car.urdf", [0, 0, 0.3])
 
 # Get joint information
 num_joints = p.getNumJoints(car)
