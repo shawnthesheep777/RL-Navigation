@@ -1,4 +1,7 @@
 ## CS 4641 
 
 ### Run:
-`conda env create -f environment.yaml`
+```bash
+conda env create -f environment.yaml
+conda activate bullet_env
+```
