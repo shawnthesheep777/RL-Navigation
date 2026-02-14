@@ -17,7 +17,7 @@ class Car:
         ]
 
         self.sim = sim
-        self.car = sim.load_urdf("car", urdf_path, start_pos)
+        self.body_id = sim.load_urdf("car", urdf_path, start_pos)
 
         self.joint_dict = {}
         self._setup_joints()
@@ -26,11 +26,11 @@ class Car:
 
     def _setup_joints(self):
         """Sets up joint mapping from URDF."""
-        num_joints = p.getNumJoints(self.car)
+        num_joints = p.getNumJoints(self.body_id)
         print(f"\n=== Realistic Car: {num_joints} joints ===\n")
 
         for i in range(num_joints):
-            info = p.getJointInfo(self.car, i)
+            info = p.getJointInfo(self.body_id, i)
             joint_name = info[1].decode("utf-8")
             joint_type = info[2]
             self.joint_dict[joint_name] = i
@@ -44,12 +44,12 @@ class Car:
 
         # Disable default motors (except suspension springs)
         for i in range(num_joints):
-            info = p.getJointInfo(self.car, i)
+            info = p.getJointInfo(self.body_id, i)
             if info[2] != 4:  # Not fixed
-                p.setJointMotorControl2(self.car, i, p.VELOCITY_CONTROL, force=0)
+                p.setJointMotorControl2(self.body_id, i, p.VELOCITY_CONTROL, force=0)
 
     def _setup_friction(self):
-        """Sets up friction for sim."""
+        """Sets up friction for car."""
         # Ground - high friction
         p.changeDynamics(
             self.sim.plane,
@@ -60,17 +60,17 @@ class Car:
         )
 
         # Body - low friction
-        p.changeDynamics(self.car, -1, lateralFriction=0.3, restitution=0.1)
+        p.changeDynamics(self.body_id, -1, lateralFriction=0.3, restitution=0.1)
 
         for wheel_name in self.WHEEL_JOINTS:
             wheel_idx = self.joint_dict.get(wheel_name)
             if wheel_idx is not None:
                 p.changeDynamics(
-                    self.car,
+                    self.body_id,
                     wheel_idx,
                     lateralFriction=2.5,
                     spinningFriction=0.003,
-                    rollingFriction=0.005,  # these seem to give an okay amt of traction
+                    rollingFriction=0.01,  # these seem to give an okay amt of traction
                     linearDamping=0.1,  # can be adjusted according to what we want
                     angularDamping=0.1,
                     contactStiffness=50000,
@@ -96,7 +96,7 @@ class Car:
             if susp_idx is not None:
                 # Enable position control to simulate spring
                 p.setJointMotorControl2(
-                    self.car,
+                    self.body_id,
                     susp_idx,
                     p.POSITION_CONTROL,
                     targetPosition=spring_rest_position,
@@ -179,7 +179,7 @@ class Car:
 
         # Front left wheel steering
         p.setJointMotorControl2(
-            self.car,
+            self.body_id,
             self.joint_dict["front_left_steer_joint"],
             p.POSITION_CONTROL,
             targetPosition=left_angle,
@@ -189,7 +189,7 @@ class Car:
 
         # Front right wheel steering
         p.setJointMotorControl2(
-            self.car,
+            self.body_id,
             self.joint_dict["front_right_steer_joint"],
             p.POSITION_CONTROL,
             targetPosition=right_angle,
@@ -210,7 +210,7 @@ class Car:
 
         # Rear wheel drive
         p.setJointMotorControl2(
-            self.car,
+            self.body_id,
             self.joint_dict["rear_left_wheel_joint"],
             p.VELOCITY_CONTROL,
             targetVelocity=left_speed,
@@ -218,7 +218,7 @@ class Car:
         )
 
         p.setJointMotorControl2(
-            self.car,
+            self.body_id,
             self.joint_dict["rear_right_wheel_joint"],
             p.VELOCITY_CONTROL,
             targetVelocity=right_speed,
@@ -227,7 +227,7 @@ class Car:
 
         # Front wheels free (minimal damping)
         p.setJointMotorControl2(
-            self.car,
+            self.body_id,
             self.joint_dict["front_left_wheel_joint"],
             p.VELOCITY_CONTROL,
             targetVelocity=0,
@@ -235,7 +235,7 @@ class Car:
         )
 
         p.setJointMotorControl2(
-            self.car,
+            self.body_id,
             self.joint_dict["front_right_wheel_joint"],
             p.VELOCITY_CONTROL,
             targetVelocity=0,
@@ -252,7 +252,7 @@ class Car:
             wheel_idx = self.joint_dict.get(wheel_name)
             if wheel_idx is not None:
                 p.setJointMotorControl2(
-                    self.car,
+                    self.body_id,
                     wheel_idx,
                     p.VELOCITY_CONTROL,
                     targetVelocity=0,
