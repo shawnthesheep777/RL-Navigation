@@ -1,17 +1,15 @@
+import pandas as pd
 import numpy as np
 import pybullet as p
 
-class DataCollector():
+class CarDataCollector():
 
     def __init__(self, car):
+        self.data = []
         self.car = car
     
-    def get_car_state(self):
-        """Get car state.
-        
-        Returns:
-            np list of car's physical states
-        """
+    def get_car_state(self) -> None:
+        """Get car state and saves to data."""
         position, quaternion = p.getBasePositionAndOrientation(self.car.body_id)
         velocity, angular_velocity = p.getBaseVelocity(self.car.body_id)
         
@@ -22,10 +20,26 @@ class DataCollector():
         
         speed_mps = np.sqrt(np.square(v_x) + np.square(v_y))
 
-        return np.array([
+        payload = np.array([
             pos_x,
             pos_y, 
             yaw,
             speed_mps,
             w_z
         ])
+
+        self.data.append(payload)
+        return payload
+    
+    def export(self) -> None:
+        """Exports data to csv."""
+        df = pd.DataFrame(
+            self.data, columns=[
+                'position_x', 
+                'position_y', 
+                'yaw', 
+                'speed_mps', 
+                'angular_velocity_z'
+            ])
+        df.to_csv('car_data.csv', index=False)
+        print('Successfully saved data')

@@ -1,15 +1,14 @@
 import pybullet as p
 import time
-import math
 
-from src.objects.data import DataCollector
+from src.objects.data import CarDataCollector
 from src.core.bullet_sim import BulletSim
 from src.objects.car import Car
 
 
 sim = BulletSim()
 car = Car(sim, "src/urdf/realistic_car.urdf", [0, 0, 0.3])
-data_collector = DataCollector(car)
+car_data_collector = CarDataCollector(car)
 
 # Sliders
 steer_slider = p.addUserDebugParameter("Steering Input", -0.5, 0.5, 0)
@@ -31,12 +30,15 @@ try:
         else:
             car.set_throttle(throttle, steer)
 
-        data_collector.get_car_state()
+        if step_count % 240 == 0:
+            car_data_collector.get_car_state()
+
         sim.step()
         time.sleep(sim.get_time_step())
         step_count += 1
 
 except KeyboardInterrupt:
+    # car_data_collector.export()
     print("\nShutting down...")
 
 sim.close()
