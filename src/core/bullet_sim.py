@@ -24,7 +24,7 @@ class BulletSim():
         p.setAdditionalSearchPath(pybullet_data.getDataPath())
 
         # Physics settings
-        p.setGravity(0, 0, -98)
+        p.setGravity(0, 0, -9.81)
         p.setPhysicsEngineParameter(
             fixedTimeStep=1.0 / 240.0,
             numSolverIterations=100,

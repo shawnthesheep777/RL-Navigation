@@ -19,10 +19,10 @@
       <origin xyz="0 0 0.12" rpy="0 0 0"/>
     </collision>
     <inertial>
-      <!-- CENTER OF MASS -->
-      <origin xyz="0.12 0.05 0" rpy="0 0 0"/>
+      <!-- LOW AND FORWARD CENTER OF MASS -->
+      <origin xyz="0.05 0 0.06" rpy="0 0 0"/>
       <!-- HEAVY (like real car with engine/battery) -->
-      <mass value="100.0"/>
+      <mass value="20.0"/>
       <!-- Proper inertia tensor -->
       <inertia ixx="0.4" ixy="0.0" ixz="0.0" 
                iyy="0.6" iyz="0.0" izz="0.5"/>
