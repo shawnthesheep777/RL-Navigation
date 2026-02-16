@@ -1,12 +1,14 @@
 import pybullet as p
 import time
 
-from src.objects.data import CarDataCollector
 from src.core.bullet_sim import BulletSim
+from src.objects.maze import Maze
 from src.objects.car import Car
+from src.objects.data import CarDataCollector
 
 
 sim = BulletSim()
+maze = Maze(sim)
 car = Car(sim, "src/urdf/realistic_car.urdf", [0, 0, 0.3])
 car_data_collector = CarDataCollector(car)
 
@@ -31,7 +33,7 @@ try:
             car.set_throttle(throttle, steer)
 
         if step_count % 240 == 0:
-            car_data_collector.get_car_state()
+            car_data_collector.save_car_state()
 
         sim.step()
         time.sleep(sim.get_time_step())
