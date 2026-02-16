@@ -13,10 +13,10 @@ class BulletSim:
         """
         self.gui = gui
 
-        # Connect to PyBullet
         if gui:
             p.connect(p.GUI)
             p.configureDebugVisualizer(p.COV_ENABLE_GUI, 1)
+            p.configureDebugVisualizer(p.COV_ENABLE_KEYBOARD_SHORTCUTS, 0)
         else:
             p.connect(p.DIRECT)
 
