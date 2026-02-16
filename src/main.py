@@ -1,10 +1,11 @@
 import pybullet as p
 import time
 
-from src.core.bullet_sim import BulletSim
-from src.objects.maze import Maze
-from src.objects.car import Car
-from src.objects.data import CarDataCollector
+from core.bullet_sim import BulletSim
+from objects.maze import Maze
+from objects.car import Car
+from objects.data import CarDataCollector
+# from objects.hills import Hills
 
 
 sim = BulletSim()
@@ -33,6 +34,7 @@ try:
         sim.step()
         time.sleep(sim.get_time_step())
         step_count += 1
+    
 
 except KeyboardInterrupt:
     # car_data_collector.export()
