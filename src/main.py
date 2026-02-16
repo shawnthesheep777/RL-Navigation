@@ -15,7 +15,7 @@ car_data_collector = CarDataCollector(car)
 
 # Sliders
 steer_slider = p.addUserDebugParameter("Steering Input", -0.5, 0.5, 0)
-speed_slider = p.addUserDebugParameter("Throttle", -150, 150, 0)
+speed_slider = p.addUserDebugParameter("Throttle", -50, 50, 0)
 
 # Main loop
 time.sleep(10) # keep this to initialize everything before starting
