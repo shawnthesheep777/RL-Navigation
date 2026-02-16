@@ -22,7 +22,6 @@ class Car:
         self.joint_dict = {}
         self._setup_joints()
         self._setup_friction()
-        self._setup_suspension()
 
     def _setup_joints(self):
         """Sets up joint mapping from URDF."""
@@ -42,7 +41,7 @@ class Car:
 
         print("\n")
 
-        # Disable default motors (except suspension springs)
+        # Disable default motors
         for i in range(num_joints):
             info = p.getJointInfo(self.body_id, i)
             if info[2] != 4:  # Not fixed
@@ -57,6 +56,8 @@ class Car:
             lateralFriction=1.8,
             spinningFriction=0.002,
             rollingFriction=0.001,
+            contactStiffness=200000,
+            contactDamping=10000,
         )
 
         # Body - low friction
@@ -73,36 +74,10 @@ class Car:
                     rollingFriction=0.01,  # these seem to give an okay amt of traction
                     linearDamping=0.1,  # can be adjusted according to what we want
                     angularDamping=0.1,
-                    contactStiffness=50000,
-                    contactDamping=2000,
+                    contactStiffness=250000,
+                    contactDamping=12000,
                     restitution=0.2,
                     frictionAnchor=1,
-                )
-
-    def _setup_suspension(self):
-        """Sets up suspension for sim."""
-        suspension_joints = [
-            "front_left_suspension_joint",
-            "front_right_suspension_joint",
-            "rear_left_suspension_joint",
-            "rear_right_suspension_joint",
-        ]
-
-        spring_stiffness = 5000.0  # N/m
-        spring_rest_position = 0.0  # Neutral position
-
-        for susp_name in suspension_joints:
-            susp_idx = self.joint_dict.get(susp_name)
-            if susp_idx is not None:
-                # Enable position control to simulate spring
-                p.setJointMotorControl2(
-                    self.body_id,
-                    susp_idx,
-                    p.POSITION_CONTROL,
-                    targetPosition=spring_rest_position,
-                    force=spring_stiffness,
-                    positionGain=0.05,  # Spring constant
-                    velocityGain=1.0,  # Damping
                 )
 
     def calculate_ackermann_angles(self, steering_input):
@@ -241,23 +216,6 @@ class Car:
             targetVelocity=0,
             force=0.5,
         )
-
-    def set_brake(self, brake_force):
-        """Apply brakes to all wheels.
-
-        Args:
-            brake_force: Braking force to apply (0 to 1000)
-        """
-        for wheel_name in self.WHEEL_JOINTS:
-            wheel_idx = self.joint_dict.get(wheel_name)
-            if wheel_idx is not None:
-                p.setJointMotorControl2(
-                    self.body_id,
-                    wheel_idx,
-                    p.VELOCITY_CONTROL,
-                    targetVelocity=0,
-                    force=brake_force,
-                )
 
     def get_steering_angles(self, steering_input):
         """Return calculated Ackermann angles for given steering input.

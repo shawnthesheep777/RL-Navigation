@@ -8,10 +8,10 @@ class Maze:
     def __init__(
         self,
         sim,
-        world_size=50,
-        wall_height=2.5,
+        world_size=25,
+        wall_height=1,
         wall_thickness=0.2,
-        num_random_walls=30,
+        num_random_walls=15,
         seed=None,
     ):
         self.sim = sim
@@ -59,13 +59,26 @@ class Maze:
                     continue
                 
                 length = np.random.uniform(3, 20)
-                angle = np.random.uniform(0, 2 * np.pi)
+                angle = np.deg2rad(np.random.choice([0, 90]))
 
                 dx = (length / 2) * np.cos(angle)
                 dy = (length / 2) * np.sin(angle)
 
                 start = [x - dx, y - dy]
                 end = [x + dx, y + dy]
+
+                xmin = min(start[0], end[0])
+                xmax = max(start[0], end[0])
+                ymin = min(start[1], end[1])
+                ymax = max(start[1], end[1])
+
+                safe = spawn_safe_zone
+
+                intersects_safe_square = (xmax >= -safe and xmin <= safe and
+                                        ymax >= -safe and ymin <= safe)
+
+                if intersects_safe_square:
+                    continue
                 
                 # Check both endpoints are inside arena
                 if (np.abs(start[0]) < half_size - margin and 
