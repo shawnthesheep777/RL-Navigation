@@ -9,7 +9,7 @@ from src.objects.data import CarDataCollector
 
 sim = BulletSim()
 maze = Maze(sim)
-car = Car(sim, "src/urdf/realistic_car.urdf", [0, 0, 0.3])
+car = Car(sim, "src/urdf/realistic_car.urdf", [0, 0, 1e-6])
 car_data_collector = CarDataCollector(car)
 
 # Sliders
