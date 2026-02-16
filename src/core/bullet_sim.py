@@ -2,7 +2,7 @@ import pybullet as p
 import pybullet_data
 
 
-class BulletSim:
+class BulletSim():
     """Manager for PyBullet physics simulation."""
 
     def __init__(self, gui=True):
