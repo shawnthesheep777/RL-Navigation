@@ -245,10 +245,11 @@ class Arena:
         Args:
             body_id: another object's reference.
         """
-        for body_id in self.walls:
-            contact_points = p.getContactPoints(body_id, body_id)
+        for wall_id in self.walls:
+            contact_points = p.getContactPoints(body_id, wall_id)
             if contact_points:
                 return True
+
         return False
 
     def remove_all(self):
