@@ -1,18 +1,17 @@
-import pybullet as p
 import time
 
 from src.core.bullet_sim import BulletSim
-from src.objects.maze import Maze
+from src.objects.arena import Arena
 from src.objects.car import Car
 from src.objects.data import CarDataCollector
 from src.control.control import Controller
-# from src.objects.hills import Hills
+# from src.objects.hills import hills
 
 steer_max = 2
 throttle_max = 50
 
 sim = BulletSim()
-maze = Maze(sim)
+arena = Arena(sim)
 car = Car(sim, "src/urdf/realistic_car.urdf", [0, 0, .01])
 car_data_collector = CarDataCollector(car)
 contorller = Controller(car,steer_max,throttle_max)
