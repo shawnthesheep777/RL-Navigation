@@ -1,5 +1,8 @@
 ## CS 4641 
 
+### Github Pages:
+Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-team12/)
+
 ### Setup:
 ```bash
 conda env create -f environment.yaml
