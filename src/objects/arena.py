@@ -1,5 +1,6 @@
 import pybullet as p
 import numpy as np
+import pandas as pd
 
 
 class Arena:
@@ -19,6 +20,7 @@ class Arena:
         self.wall_height = wall_height
         self.wall_thickness = wall_thickness
         self.walls = []
+        self.wall_segments = []
 
         if seed is not None:
             np.random.seed(seed)
@@ -38,7 +40,7 @@ class Arena:
         ]
 
         for start_pos, end_pos in walls_data:
-            body_id = self._create_wall_segment(start_pos, end_pos)
+            body_id = self._create_wall_segment(start_pos, end_pos, bounding=True)
             self.walls.append(body_id)
 
     def _create_random_walls(self, num_walls):
@@ -196,11 +198,11 @@ class Arena:
                     break
 
             if found:
-                body_id = self._create_wall_segment(start, end)
+                body_id = self._create_wall_segment(start, end, False)
                 self.walls.append(body_id)
                 placed_segments.append((start_np, end_np))
 
-    def _create_wall_segment(self, start_pos, end_pos):
+    def _create_wall_segment(self, start_pos, end_pos, bounding):
         """Create a single wall segment.
 
         Args:
@@ -237,6 +239,21 @@ class Arena:
             baseOrientation=orientation,
         )
 
+        self.wall_segments.append(
+            {
+                "wall_id": body_id,
+                "bounding": bounding,
+                "start_x": float(start_np[0]),
+                "start_y": float(start_np[1]),
+                "end_x": float(end_np[0]),
+                "end_y": float(end_np[1]),
+                "length": float(length),
+                "thickness": float(self.wall_thickness),
+                "height": float(self.wall_height),
+                "angle_rad": float(angle),
+            }
+        )
+
         return body_id
 
     def check_collision(self, body_id):
@@ -257,3 +274,22 @@ class Arena:
         for body_id in self.walls:
             p.removeBody(body_id)
         self.walls.clear()
+
+    def export_obstacles(self) -> None:
+        """Exports wall data to csv."""
+        columns = [
+            "wall_id",
+            "bounding",
+            "start_x",
+            "start_y",
+            "end_x",
+            "end_y",
+            "length",
+            "thickness",
+            "height",
+            "angle_rad",
+        ]
+        df = pd.DataFrame(self.wall_segments)
+        df = df.reindex(columns=columns)
+        df.to_csv("obstacles.csv", index=False)
+        print("Successfully saved walls")

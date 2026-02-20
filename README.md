@@ -1,7 +1,12 @@
 ## CS 4641 
 
-### Run:
+### Setup:
 ```bash
 conda env create -f environment.yaml
 conda activate bullet_env
+```
+
+### Run:
+```bash
+python3 -m src.main
 ```

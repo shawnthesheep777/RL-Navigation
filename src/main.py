@@ -5,7 +5,7 @@ from src.objects.arena import Arena
 from src.objects.car import Car
 from src.objects.data import CarDataCollector
 from src.control.control import Controller
-from src.sensor.Lidar import Lidar
+from src.sensors.lidar import Lidar
 # from src.objects.hills import Hills
 
 # Maximum allowable throttle(speed) and rotation
@@ -19,6 +19,7 @@ sim = BulletSim()
 arena = Arena(sim)
 
 car = Car(sim, "src/urdf/realistic_car.urdf", [0, 0, .01])
+
 #Data collection
 car_data_collector = CarDataCollector(car)
 
@@ -39,7 +40,7 @@ try:
         contorller.control_keyboard()
         
         # Lidar activate on 
-        lidar.ray_activate()
+        # lidar.ray_activate()
 
         if step_count % 240 == 0:
             car_data_collector.save_car_state()
@@ -60,6 +61,7 @@ try:
 
 except KeyboardInterrupt:
     # car_data_collector.export()
+    # arena.export_obstacles()
     print("\nShutting down...")
 
 sim.close()
