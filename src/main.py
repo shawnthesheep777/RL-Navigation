@@ -5,16 +5,28 @@ from src.objects.arena import Arena
 from src.objects.car import Car
 from src.objects.data import CarDataCollector
 from src.control.control import Controller
-# from src.objects.hills import hills
+from src.sensor.Lidar import Lidar
+# from src.objects.hills import Hills
 
+# Maximum allowable throttle(speed) and rotation
 steer_max = 2
 throttle_max = 50
 
+#Basic Simulation setting
 sim = BulletSim()
+
+#Simulation Scene setting
 arena = Arena(sim)
-car = Car(sim, "src/urdf/realistic_car.urdf", [0, 0, 0.01])
+
+car = Car(sim, "src/urdf/realistic_car.urdf", [0, 0, .01])
+#Data collection
 car_data_collector = CarDataCollector(car)
-contorller = Controller(car, steer_max, throttle_max)
+
+#Controller
+contorller = Controller(car,steer_max,throttle_max)
+
+#Sensor 
+lidar = Lidar(car.body_id,[0,0,0.15])
 
 # Main loop
 time.sleep(2)  # keep this to initialize everything before starting
@@ -22,12 +34,18 @@ step_count = 0
 was_colliding = False
 try:
     while True:
+
+        # Keyboard control on
         contorller.control_keyboard()
+        
+        # Lidar activate on 
+        lidar.ray_activate()
 
         if step_count % 240 == 0:
             car_data_collector.save_car_state()
 
         sim.step()
+        
         is_colliding = arena.check_collision(car.body_id)
         
         if is_colliding and not was_colliding:
@@ -38,6 +56,7 @@ try:
 
         step_count += 1
 
+        step_count += 1
 
 except KeyboardInterrupt:
     # car_data_collector.export()
