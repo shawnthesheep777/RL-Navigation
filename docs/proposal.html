@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CS 4641 Team 12 - Proposal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <meta name="description" content="CS 4641 Team 12 Proposal">
+    <meta name="author" content="Collaborators: Ben Davis, Calvin Rioux, Junyi Liu, Shawn Kim, Wynnson Zheng">
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --black: #000;
+            --white: #fff;
+            --gray-light: #f5f5f5;
+            --gray-border: #e5e5e5;
+            --gray-text: #666;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--white);
+            color: var(--black);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        header {
+            padding: 5rem 1rem 2rem;
+            text-align: center;
+            border-bottom: 1px solid var(--gray-border);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        header p {
+            margin-top: 1rem;
+            color: var(--gray-text);
+            font-size: 0.95rem;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 3rem auto;
+            padding: 0 1.5rem;
+        }
+
+        section {
+            padding: 2rem 0;
+            border-bottom: 1px solid var(--gray-border);
+        }
+
+        section:last-child {
+            border-bottom: none;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        ul {
+            padding-left: 1.2rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 0.7rem 1.3rem;
+            border: 1px solid var(--black);
+            text-decoration: none;
+            color: var(--black);
+            font-weight: 600;
+            margin-top: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .button:hover {
+            background: var(--black);
+            color: var(--white);
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 1rem;
+            font-size: 0.85rem;
+            color: var(--gray-text);
+            border-top: 1px solid var(--gray-border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.9rem 0.75rem;
+            border-bottom: 1px solid var(--gray-border);
+        }
+
+        th {
+            font-weight: 600;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Proposal</h1>
+    <p>CS 4641 Team 12</p>
+</header>
+
+<main>
+    <a class="button" href="index.html">Back to Home</a>
+
+    <section>
+        <h3>Introduction</h3>
+        <p>Pursuit-evasion in robotics involves one agent attempting to intercept another in a constrained, adversarial environment. Reinforcement learning enables agents to learn policies through interaction and long-term reward optimization. In this project, we implement a competitive multi-agent pursuit-evasion task in PyBullet with two car-like agents navigating a bounded arena with random obstacles, where the seeker minimizes time to tag and the hider maximizes survival while avoiding collisions.</p>
+        <h3>Problem definition</h3>
+        <p>The problem addressed in this project is the development of autonomous control policies for two competing agents in a continuous pursuit-evasion environment. Specifically, we seek to learn strategies that enable a seeker agent to quickly tag a hider agent, while the hider learns to maximize survival time.</p>
+        <h3>Literature Review</h3>
+        <p>Pursuit-evasion has evolved from analytically derived control strategies to data-driven learning approaches as environments have grown more complex and dynamic. Early work by Rufus Isaacs formalized pursuit-evasion as a differential game, providing optimal control solutions under strong assumptions about dynamics and information. Subsequent robotics research extended these ideas to visibility-based pursuit in cluttered environments, but many methods still relied on structured planning and partial simplifications. As real-world tasks increasingly involve uncertainty, continuous control, and adaptive opponents, reinforcement learning has emerged as a scalable alternative. Policy-gradient methods such as Proximal Policy Optimization (Schulman et al., 2017) and entropy-regularized approaches like Soft Actor-Critic (Haarnoja et al., 2018) have demonstrated stable and efficient learning in continuous control domains.</p>
+        <h3>Dataset and Environment Description</h3>
+        <p>In this reinforcement learning framework, the dataset is generated through agent-environment interaction, with each episode producing transition tuples (st,at,rt,st+1). The data points for each agent include continuous features representing the state of the environment. The action space will be continuous, consisting of steering and throttle commands. Reward functions will differ by role: the seeker will be rewarded for reducing distance, minimizing time to tag, and successfully tagging without collisions, while the hider will be rewarded for survival time and avoiding obstacles.</p>
+    </section>
+
+    <section>
+        <h3>Data Processing Methods Identified</h3>
+        <p>Raw Simulator State: 
+            <ul>
+                <li>Car position: (x, y)</li>
+                <li>Heading angle: θ (deg)</li>
+                <li>Linear velocity: (vx​,vy​)</li>
+                <li>Angular velocity: θ(deg)</li>
+                <li>Goal position: (xg,yg)</li>
+            </ul>
+        </p>
+        <h3>Derived Features</h3>
+        <p>Relative goal displacement: world frame 
+            \((\Delta x_w, \Delta y_w)\), body frame \((\Delta x, \Delta y)\).</p>
+        <p>Forward velocity: \(v_{\text{forward}} = v_x\cos(\theta) + v_y\sin(\theta)\).</p>
+        <p>Heading error: \(\alpha = \text{atan2}(\Delta y, \Delta x)\).</p>
+        <p>Wall distances (arena size \(L\)): 
+            \(d_{\text{left}} = x\), \(d_{\text{right}} = L - x\), 
+            \(d_{\text{bottom}} = y\), \(d_{\text{top}} = L - y\).</p>
+
+        <h3>Obstacle Encoding</h3>
+        <p>With \(k\) nearest obstacles, compute seeker-frame relative position for each obstacle \(i\) to obtain \(\Delta x_i, \Delta y_i\), then compute the sorted distances:</p>
+        <p>$$d_i = \sqrt{\Delta x_i^2 + \Delta y_i^2}$$</p>
+        <p>Each obstacle is represented by its normalized relative position and distance with respect to the seeker car:</p>
+        <p>$$\mathrm{obs}_i = \left[\frac{\Delta x_i}{L}, \frac{\Delta y_i}{L}, \frac{d_i}{L}\right]$$</p>
+
+        <h3>Final Observation Vector V1</h3>
+        <p>$$s_t = \left[ v_{\text{forward}}, \dot{\theta}, \alpha, \Delta x, \Delta y, d_{\text{left}}, d_{\text{right}}, d_{\text{bottom}}, d_{\text{top}}, \mathrm{ObstacleFeatures}_{1:k} \right]$$</p>
+
+        <h3>LiDAR Processing</h3>
+        <p>Each LiDAR scan produces \(N_{\text{beams}}\) distance readings, \(L_t \in \mathbb{R}^{N_{\text{beams}}}\). We stack the four most recent LiDAR scans as the observation input, following the frame-stacking strategy introduced in Mnih et al. (2015):</p>
+        <p>$$\mathrm{LiDARStack}_t = [L_{t-3}, L_{t-2}, L_{t-1}, L_t]$$</p>
+
+        <h3>Reward Function</h3>
+        <p>$$r_t = \alpha(d_{t-1} - d_t) - \beta\,\mathbf{1}_{\text{collision}} + \gamma\,\mathbf{1}_{\text{capture}} - \lambda\lVert a_t \rVert^2 - \eta$$</p>
+        <p>Where:</p>
+        <ul>
+            <li>\(d\): distance between target and seeker</li>
+            <li>\(\alpha\): progress weight</li>
+            <li>\(\beta\): collision penalty weight</li>
+            <li>\(\gamma\): capture bonus</li>
+            <li>\(\lambda\): smoothness weight</li>
+            <li>\(\eta\): time penalty</li>
+        </ul>
+    </section>
+
+    <section>
+        <h3>Proposed Machine Learning Models</h3>
+        <p>Proximal Policy Optimization (PPO) will serve as the primary algorithm for this project. PPO is an on-policy actor–critic method that stabilizes training by clipping the probability ratio between old and updated policies, preventing overly large policy updates. It works well in continuous control tasks, making it well suited for our project, and it integrates well with Stable-Baselines3 and PyBullet. Soft Actor-Critic (SAC) will be considered as an alternative due to its off-policy structure and improved sample efficiency. SAC promotes structured exploration in adversarial environments. Additionally, because both agents learn simultaneously, multi-agent extensions such as Multi-Agent PPO (MAPPO) may be used to mitigate non-stationarity and improve training stability, with support available in frameworks like Ray RLlib.</p>
+        <h3>Reinforcement Learning Methods Identified</h3>
+        <p>All the proposed learning algorithms including PPO, SAC, DQN, MAPPO are reinforcement learning methods.</p>
+    </section>
+
+    <section>
+        <h3>Quantitative Metrics</h3>
+        <ul>
+            <li>Success Rate - ratio episodes where the seeker successfully reaches the target before timeout or failure.
+                <p>$$\text{Success Rate} = \frac{N_{\text{success}}}{N}$$</p>
+                <p>Where:</p>
+                <ul>
+                    <li>\(N_{\text{success}}\) = number of successful episodes</li>
+                    <li>\(N\) = total evaluation episodes</li>
+                </ul>
+            </li>
+            <li>Collision Rate - ratio of episodes that terminate due to obstacle or boundary collision.
+                <p>$$\text{Collision Rate} = \frac{N_{\text{collision}}}{N}$$</p>
+                <p>Where:</p>
+                <ul>
+                    <li>\(N_{\text{collision}}\) = number of episodes ending due to collision (causing termination)</li>
+                </ul>
+            </li>
+            <li>Average Episode Length - Episode length measures efficiency of task completion:
+                <p>$$\text{Avg Episode Length} = \frac{1}{N} \sum_{i=1}^{N} T_i$$</p>
+            </li>
+            <li>Time-to-tag
+                <p>elapsed time from episode start until the seeker tags the target in episode i given by:</p>
+                <p>$$\text{Time-to-Tag} = \frac{1}{N_{\text{success}}} \sum_{i\in \text{success}} T_i$$</p>
+            </li>
+        </ul>
+    </section>
+
+    <section>
+        <h3>Project Goals</h3>
+        <ul>
+            <li>Ensure seeker successfully tags hider in at least 95% of feasible environments</li>
+            <li>Limit collisions between agent and obstacle to below 1%</li>
+            <li>Train agents to generalize driving across different randomized environments</li>
+            <li>Train policies to be stable and competitive for each agent</li>
+        </ul>
+        
+        <h3>Expected Results</h3>
+        <ul>
+            <li>Success rate will increase as training occurs</li>
+            <li>Collision rate should drop as collisions are punished</li>
+            <li>Episode length should decrease (as both models get better)</li>
+            <li>As training progresses and the seeker’s success rate increases, unsuccessful episodes become less frequent</li>
+        </ul>
+    </section>
+
+    <section>
+        <h3>Works Cited</h3>
+        <p>Haarnoja, T., Zhou, A., Abbeel, P., & Levine, S. (2018). Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor. Proceedings of ICML.</p>
+        <p>Isaacs, R. (1965). Differential Games. Wiley.</p>
+        <p>Schulman, J., Wolski, F., Dhariwal, P., Radford, A., & Klimov, O. (2017). Proximal Policy Optimization Algorithms. arXiv preprint arXiv:1707.06347.</p>
+    </section>
+
+    <section>
+        <h2>Proposal Contributions</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Proposal Contributions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Ben Davis</td>
+                    <td>
+                        <ul>
+                            <li>Problem formulation</li>
+                            <li>Introduction / background, literature review</li>
+                            <li>Researched 3 ML methods</li>
+                        </ul>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Calvin Rioux</td>
+                    <td>
+                        <ul>
+                            <li>Setup base pybullet project</li>
+                            <li>Created car URDF file, setup car steering</li>
+                            <li>Problem definition, goals, results</li>
+                        </ul>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Junyi Liu</td>
+                    <td>
+                        <ul>
+                            <li>Researched 3 data preprocessing methods</li>
+                            <li>Researched 3 quantitative methods</li>
+                            <li>Researched 3 ML methods</li>
+                        </ul>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Shawn Kim</td>
+                    <td>
+                        <ul>
+                            <li>Worked on powerpoint script, recorded video</li>
+                            <li>Created lidar and hills for future phases</li>
+                            <li>Collected data from the car</li>
+                        </ul>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Wynnson Zheng</td>
+                    <td>
+                        <ul>
+                            <li>Created random obstacles and set up repository</li>
+                            <li>Wrote data collection methods for obstacles, car, arena</li>
+                            <li>Setup github pages, Ghant chart</li>
+                        </ul>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<footer>
+    © 2026 CS 4641 Team 12
+</footer>
+
+</body>
+</html>
