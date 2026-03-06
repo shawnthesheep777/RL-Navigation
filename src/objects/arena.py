@@ -293,3 +293,65 @@ class Arena:
         df = df.reindex(columns=columns)
         df.to_csv("obstacles.csv", index=False)
         print("Successfully saved walls")
+
+
+    def generate_goal(self, min_dist_from_spawn=3.0):
+        """Generate a random goal position not inside walls."""
+
+        half_size = self.world_size / 2
+        margin = 1.0
+
+        while True:
+
+            x = np.random.uniform(-half_size + margin, half_size - margin)
+            y = np.random.uniform(-half_size + margin, half_size - margin)
+
+            point = np.array([x, y])
+
+            valid = True
+
+            for seg in self.wall_segments:
+
+                start = np.array([seg["start_x"], seg["start_y"]])
+                end = np.array([seg["end_x"], seg["end_y"]])
+
+                # distance from point to wall segment
+                seg_vec = end - start
+                seg_len_sq = np.dot(seg_vec, seg_vec)
+
+                if seg_len_sq == 0:
+                    dist = np.linalg.norm(point - start)
+                else:
+                    t = np.dot(point - start, seg_vec) / seg_len_sq
+                    t = np.clip(t, 0.0, 1.0)
+                    proj = start + t * seg_vec
+                    dist = np.linalg.norm(point - proj)
+
+                if dist < 0.75:   # clearance from walls
+                    valid = False
+                    break
+
+            if valid:
+                return np.array([x, y])
+            
+            
+            
+    def create_goal_marker(self, goal_pos):
+
+        visual = p.createVisualShape(
+            p.GEOM_CYLINDER,
+            radius=0.4,
+            length=0.1,
+            rgbaColor=[0, 1, 0, 1]
+        )
+
+        self.goal_marker = p.createMultiBody(
+            baseMass=0,
+            baseVisualShapeIndex=visual,
+            basePosition=[goal_pos[0], goal_pos[1], 0.05]
+        )
+        
+    def remove_goal_marker(self):
+
+        if hasattr(self, "goal_marker"):
+            p.removeBody(self.goal_marker)
