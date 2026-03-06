@@ -1,6 +1,6 @@
 import pybullet as p
 import math
-
+import numpy as np
 
 class Car:
     """Car go vroom."""
@@ -217,25 +217,24 @@ class Car:
             force=0.5,
         )
 
-    def get_steering_angles(self, steering_input):
-        """Return calculated Ackermann angles for given steering input.
 
-        Args:
-            steering_input: desired steering angle (radians)
+    def get_state(self):
+        pos, ori = p.getBasePositionAndOrientation(self.body_id)
+        vel, ang_vel = p.getBaseVelocity(self.body_id)
+        _, _, yaw = p.getEulerFromQuaternion(ori)
 
-        Returns:
-            (left_angle, right_angle) in radians
-        """
-        return self.calculate_ackermann_angles(steering_input)
+        vx, vy, _ = vel
 
-    def get_wheel_speeds(self, throttle, steering_input):
-        """Return calculated wheel speeds for given throttle and steering.
+        speed_mps = np.sqrt(vx * vx + vy * vy)
 
-        Args:
-            throttle: desired wheel speed
-            steering_input: current steering angle
+        heading = np.array([np.cos(yaw), np.sin(yaw)])
+        v_forward = vx * heading[0] + vy * heading[1]
 
-        Returns:
-            (left_speed, right_speed)
-        """
-        return self.calculate_differential_speeds(throttle, steering_input)
+        return {
+            "x": pos[0],
+            "y": pos[1],
+            "yaw": yaw,
+            "speed_mps": speed_mps,
+            "v_forward": v_forward,
+            "yaw_rate": ang_vel[2],
+        }

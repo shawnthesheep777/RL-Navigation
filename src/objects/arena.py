@@ -22,6 +22,9 @@ class Arena:
         self.walls = []
         self.wall_segments = []
 
+        self.goal_id = None
+        self.goal_pose = None
+
         if seed is not None:
             np.random.seed(seed)
 
@@ -269,7 +272,7 @@ class Arena:
 
         return False
 
-    def remove_all(self):
+    def remove_walls(self):
         """Remove all walls from simulation."""
         for body_id in self.walls:
             p.removeBody(body_id)
@@ -293,3 +296,97 @@ class Arena:
         df = df.reindex(columns=columns)
         df.to_csv("obstacles.csv", index=False)
         print("Successfully saved walls")
+
+
+    def spawn_goal_car(
+        self,
+        urdf_path,
+        max_attempts=200,
+        spawn_safe_zone=1.25,
+        margin=1.0,
+        z=0.01,
+    ):
+        """Spawn a static goal car that does not overlap walls.
+
+        Args:
+            urdf_path: path to the car URDF
+            max_attempts: maximum number of placement attempts
+            spawn_safe_zone: avoid spawning near the center start area
+            margin: keep away from arena boundary walls
+            z: base height for URDF spawn
+        """
+        half_size = self.world_size / 2
+
+        if self.goal_id is not None:
+            p.removeBody(self.goal_id)
+            self.goal_id = None
+            self.goal_pose = None
+
+        for _ in range(max_attempts):
+            x = np.random.uniform(-half_size + margin, half_size - margin)
+            y = np.random.uniform(-half_size + margin, half_size - margin)
+            yaw = np.random.uniform(-np.pi, np.pi)
+
+            # keep center spawn area free
+            if np.abs(x) <= spawn_safe_zone and np.abs(y) <= spawn_safe_zone:
+                continue
+
+            orientation = p.getQuaternionFromEuler([0, 0, yaw])
+
+            goal_id = p.loadURDF(
+                urdf_path,
+                basePosition=[x, y, z],
+                baseOrientation=orientation,
+                useFixedBase=True,
+            )
+
+            # --- Color goal car ---
+            try:
+                # 1) Color chassis (base link) red
+                p.changeVisualShape(goal_id, -1, rgbaColor=[1, 0, 0, 1])
+
+                # 2) Color wheels black (detect by joint/link name)
+                num_joints = p.getNumJoints(goal_id)
+                for j in range(num_joints):
+                    joint_info = p.getJointInfo(goal_id, j)
+                    link_name = joint_info[12].decode("utf-8").lower()
+
+                    if "wheel" in link_name:
+                        p.changeVisualShape(goal_id, j, rgbaColor=[0, 0, 0, 1])
+                    else:
+                        # Other parts same red as body
+                        p.changeVisualShape(goal_id, j, rgbaColor=[1, 0, 0, 1])
+
+            except Exception as e:
+                print("Coloring failed:", e)
+                # let physics register contacts
+                p.stepSimulation()
+
+            collides = False
+            for wall_id in self.walls:
+                if p.getContactPoints(goal_id, wall_id):
+                    collides = True
+                    break
+
+            if collides:
+                p.removeBody(goal_id)
+                continue
+
+            self.goal_id = goal_id
+            self.goal_pose = (x, y, yaw)
+            print(f"Goal spawned at x={x:.2f}, y={y:.2f}, yaw={yaw:.2f}")
+            return goal_id
+
+        raise RuntimeError("Failed to place goal car without colliding with walls.")
+    
+    def remove_goal(self):
+        """Remove goal car from simulation."""
+        if self.goal_id is not None:
+            p.removeBody(self.goal_id)
+            self.goal_id = None
+            self.goal_pose = None
+
+    def get_goal_position(self):
+        pos, _ = p.getBasePositionAndOrientation(self.goal_id)
+        return np.array([pos[0], pos[1]], dtype=np.float32)
+    

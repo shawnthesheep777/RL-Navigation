@@ -6,6 +6,7 @@ from src.objects.car import Car
 from src.objects.data import CarDataCollector
 from src.control.control import Controller
 from src.sensors.lidar import Lidar
+import pybullet as p
 # from src.objects.hills import Hills
 
 # Maximum allowable throttle(speed) and rotation
@@ -18,13 +19,23 @@ sim = BulletSim()
 #Simulation Scene setting
 arena = Arena(sim)
 
+p.resetDebugVisualizerCamera(
+    cameraDistance=18,
+    cameraYaw=45,
+    cameraPitch=-35,
+    cameraTargetPosition=[0, 0, 0]
+)
+
 car = Car(sim, "src/urdf/realistic_car.urdf", [0, 0, .01])
+
+# Static goal car
+arena.spawn_goal_car("src/urdf/realistic_car.urdf")
 
 #Data collection
 car_data_collector = CarDataCollector(car)
 
 #Controller
-contorller = Controller(car,steer_max,throttle_max)
+controller = Controller(car,steer_max,throttle_max)
 
 #Sensor 
 lidar = Lidar(car.body_id,[0,0,0.15])
@@ -37,7 +48,7 @@ try:
     while True:
 
         # Keyboard control on
-        contorller.control_keyboard()
+        controller.control_keyboard()
         
         # Lidar activate on 
         # lidar.ray_activate()
@@ -54,8 +65,6 @@ try:
 
         was_colliding = is_colliding
         time.sleep(sim.get_time_step())
-
-        step_count += 1
 
         step_count += 1
 

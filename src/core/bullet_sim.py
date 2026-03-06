@@ -88,3 +88,14 @@ class BulletSim():
     def close(self):
         """Clean up and disconnect from PyBullet."""
         p.disconnect()
+
+    def get_base_pose(self, body_id):
+        """Return position and orientation quaternion."""
+        pos, orn = p.getBasePositionAndOrientation(body_id)
+        return pos, orn
+
+
+    def get_base_velocity(self, body_id):
+        """Return linear and angular velocity."""
+        lin_vel, ang_vel = p.getBaseVelocity(body_id)
+        return lin_vel, ang_vel
