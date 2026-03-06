@@ -3,19 +3,17 @@ from gymnasium import spaces
 import numpy as np
 
 from src.core.bullet_sim import BulletSim
-from src.control.control import Controller
 from src.config import WORLD_SIZE
 from src.objects.arena import Arena
 from src.objects.car import Car
 
-half_size = WORLD_SIZE / 2
 
 # CarEnv inherits from gym.Env
 # This means our environment follows the standard RL interface
 # so libraries like Stable-Baselines3 can interact with it.
 class CarEnv(gym.Env):
     # render=True enables GUI visualization; False runs headless for faster training
-    def __init__(self, render=True):
+    def __init__(self, render=False):
         super().__init__()
         # Physics simulation backend (PyBullet wrapper)
         self.render = render
@@ -23,13 +21,20 @@ class CarEnv(gym.Env):
         self.arena = None
         self.car = None
 
+        self.half_size = WORLD_SIZE / 2
+
+        # TODO: Tune them later
+        self.max_steps = 1000
+        self.step_count = 0
+        self.goal_tolerance = 1.0
+
         # Define the action space. Here we define them as Physical units first
         # Acceleration range: [-5, 5]
         # Steering angle: [-30, 30], which is 0.52(pi / 6)
         self.action_space = spaces.Box(
-            low = np.array([-5.0, -0.52]),   # [min_accel, min_steer]
+            low = np.array([-5.0, -0.52], dtype=np.float32),   # [min_accel, min_steer]
 
-            high = np.array([ 5.0,  0.52]),  # [max_accel, max_steer]
+            high = np.array([ 5.0,  0.52], dtype=np.float32),  # [max_accel, max_steer]
             dtype=np.float32)
 
         
@@ -83,10 +88,10 @@ class CarEnv(gym.Env):
         # Wrap angle into [-pi, pi]
         alpha = np.arctan2(np.sin(alpha), np.cos(alpha))
 
-        d_left = x + half_size
-        d_right = half_size - x
-        d_down = y + half_size
-        d_up = half_size - y
+        d_left = x + self.half_size
+        d_right = self.half_size - x
+        d_down = y + self.half_size
+        d_up = self.half_size - y
 
         obs = np.array([
             v_forward,
@@ -112,7 +117,7 @@ class CarEnv(gym.Env):
         # self.controller = Controller(self.car, 2, 50)
 
         self.arena.spawn_goal_car("src/urdf/realistic_car.urdf")
-
+        self.step_count = 0
         obs = self._get_obs()
         info = {}
         return obs, info
@@ -125,11 +130,36 @@ class CarEnv(gym.Env):
         self.car.set_throttle(throttle)
         self.sim.step()
 
+        self.step_count += 1
         obs = self._get_obs()
 
         reward = 0.0
         terminated = False
         truncated = False
-        info = {}
+
+        state = self.car.get_state()
+        car_pos = np.array([state["x"], state["y"]], dtype=np.float32)
+        goal_pos = self.arena.get_goal_position()
+        dist_to_goal = np.linalg.norm(goal_pos - car_pos)
+
+        # TODO: Tune this later
+        # 1. collision ends episode
+        if self.arena.check_collision(self.car.body_id):
+            reward = -100.0
+            terminated = True
+
+        # 2. reaching goal ends episode
+        elif dist_to_goal < self.goal_tolerance:
+            reward = 100.0
+            terminated = True
+
+        # 3. max step limit truncates episode
+        elif self.step_count >= self.max_steps:
+            truncated = True
+
+        info = {
+            "distance_to_goal": float(dist_to_goal),
+            "step_count": self.step_count,
+        }
 
         return obs, reward, terminated, truncated, info

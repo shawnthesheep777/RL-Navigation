@@ -6,3 +6,6 @@ dependencies:
   - pybullet
   - gymnasium
   - pandas
+  - pip
+  - pip:
+      - stable-baselines3
