@@ -34,7 +34,6 @@ class CarEnv(gym.Env):
         self.throttle_max = 50                                  #arbitrary -- change later?
         self.current_steer = None
         self.current_throttle = None
-        self.goal = None
         self.num_random_walls = num_random_walls
         self.num_walls = 4 + self.num_random_walls              #the 4 comes from the boundary walls
         self.obs_dim = 8 + 4 * self.num_walls + 2               #8 is the car state stuff, and 2 is the goal position
@@ -43,8 +42,9 @@ class CarEnv(gym.Env):
         
         # simulation objects
         self.sim = BulletSim(gui=False)
-        self.arena = Arena(self.sim, num_random_walls=self.num_random_walls)
-        self.car = Car(self.sim, self.car_urdf, [0,0,0.01])         #need to change this to randomize initial position/heading
+        self.arena = None
+        self.car = None
+        self.goal = None
 
         # ACTION SPACE
         # steer, throttle
