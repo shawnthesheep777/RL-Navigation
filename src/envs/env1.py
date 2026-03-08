@@ -27,6 +27,8 @@ class CarEnv(gym.Env):
         # general parameters
         self.steer_max = .6                                     #in rad, from urdf
         self.throttle_max = 50                                  #arbitrary -- change later?
+        self.current_steer = None
+        self.current_throttle = None
         self.goal = None
         self.num_random_walls = num_random_walls
         self.num_walls = 4 + self.num_random_walls              #the 4 comes from the boundary walls
@@ -82,6 +84,8 @@ class CarEnv(gym.Env):
 
         steer = action[0] * self.steer_max
         throttle = action[1] * self.throttle_max
+        self.current_steer = steer
+        self.current_throttle = throttle
 
         self.car.set_steering(steer)
         self.car.set_throttle(throttle, steer)
