@@ -90,7 +90,7 @@ class Car:
         Returns:
             (left_angle, right_angle)
         """
-        if abs(steering_input) < 0.001:
+        if abs(steering_input) < 0.01:
             return 0.0, 0.0
 
         wheelbase = self.WHEELBASE
@@ -189,7 +189,7 @@ class Car:
             self.joint_dict["rear_left_wheel_joint"],
             p.VELOCITY_CONTROL,
             targetVelocity=left_speed,
-            force=1000,
+            force=1000,                                     #is 1000 too strong? reduce to 500?
         )
 
         p.setJointMotorControl2(
@@ -197,7 +197,7 @@ class Car:
             self.joint_dict["rear_right_wheel_joint"],
             p.VELOCITY_CONTROL,
             targetVelocity=right_speed,
-            force=1000,
+            force=1000,                                     #is 1000 too strong? reduce to 500?
         )
 
         # Front wheels free (minimal damping)
@@ -206,7 +206,7 @@ class Car:
             self.joint_dict["front_left_wheel_joint"],
             p.VELOCITY_CONTROL,
             targetVelocity=0,
-            force=0.5,
+            force=0.5,                                      #shouldn't force = 0??
         )
 
         p.setJointMotorControl2(
@@ -214,7 +214,7 @@ class Car:
             self.joint_dict["front_right_wheel_joint"],
             p.VELOCITY_CONTROL,
             targetVelocity=0,
-            force=0.5,
+            force=0.5,                                      #shouldn't force = 0??
         )
 
     def get_steering_angles(self, steering_input):

@@ -39,11 +39,12 @@ class CarEnv(gym.Env):
         self.num_walls = 4 + self.num_random_walls              #the 4 comes from the boundary walls
         self.obs_dim = 8 + 4 * self.num_walls + 2               #8 is the car state stuff, and 2 is the goal position
         self.steps_max = steps_max
+        self.car_urdf = "src/urdf/realistic_car.urdf"
         
         # simulation objects
         self.sim = BulletSim(gui=False)
         self.arena = Arena(self.sim, num_random_walls=self.num_random_walls)
-        self.car = Car(self.sim, "src/urdf/realistic_car.urdf", [0,0,0.01])         #need to change this to randomize initial position/heading
+        self.car = Car(self.sim, self.car_urdf, [0,0,0.01])         #need to change this to randomize initial position/heading
 
         # ACTION SPACE
         # steer, throttle
@@ -85,8 +86,16 @@ class CarEnv(gym.Env):
 
         self.sim.reset()
 
-        self.arena = Arena(self.sim, num_random_walls=self.num_random_walls)
-        self.car = Car(self.sim, "src/urdf/realistic_car.urdf", [0,0,0.01])     #we need to fix this so that the car is spawned randomly (pos/head)...
+        while True:
+            self.arena = Arena(self.sim)
+
+            try:
+                pos, orn = self._sample_spawn_pose()
+                break
+            except RuntimeError:
+                print("Arena too crowded, regenerating...")     
+                
+        self.car = Car(self.sim, self.car_urdf, pos, orn)
 
         self.goal = self.arena.generate_goal()                                  #change this so the goal is a spawned car...
         self.arena.create_goal_marker(self.goal)
@@ -292,3 +301,39 @@ class CarEnv(gym.Env):
     
     ######################################################################################
     
+    def _sample_spawn_pose(self):
+
+        half_size = self.arena.world_size / 2
+        margin = 0.8
+        max_attempts = 200
+
+        for _ in range(max_attempts):
+
+            x = np.random.uniform(-half_size + margin, half_size - margin)
+            y = np.random.uniform(-half_size + margin, half_size - margin)
+
+            yaw = np.random.uniform(-np.pi, np.pi)
+
+            pos = [x, y, 0.05]
+            orn = p.getQuaternionFromEuler([0, 0, yaw])
+
+            if not self._spawn_collides(pos, orn):
+                return pos, orn
+        
+        raise RuntimeError("Failed to find valid spawn location.")
+            
+    #######################################################################################
+    
+    def _spawn_collides(self, pos, orn):
+
+        temp_car = p.loadURDF(self.car_urdf, pos, orn)
+
+        colliding = False
+        for wall_id in self.arena.walls:
+            if p.getContactPoints(temp_car, wall_id):
+                colliding = True
+                break
+
+        p.removeBody(temp_car)
+
+        return colliding

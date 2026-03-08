@@ -50,7 +50,7 @@ class Arena:
             num_walls: # of walls
         """
         half_size = self.world_size / 2
-        spawn_safe_zone = 1.25
+        #spawn_safe_zone = 1.25
         margin = 0.5
         placed_segments = []
 
@@ -151,8 +151,8 @@ class Arena:
             for _ in range(max_attempts):
                 x = np.random.uniform(-half_size + margin + 2, half_size - margin - 2)
                 y = np.random.uniform(-half_size + margin + 2, half_size - margin - 2)
-                if np.abs(x) <= spawn_safe_zone and np.abs(y) <= spawn_safe_zone:
-                    continue
+                # if np.abs(x) <= spawn_safe_zone and np.abs(y) <= spawn_safe_zone:
+                #     continue
 
                 length = np.random.uniform(2, 5)
                 angle_choices = np.deg2rad([0, 45, 90, 130])
@@ -171,14 +171,14 @@ class Arena:
                 ymin = min(start[1], end[1])
                 ymax = max(start[1], end[1])
 
-                safe = spawn_safe_zone
+                # safe = spawn_safe_zone
 
-                intersects_safe_square = (
-                    xmax >= -safe and xmin <= safe and ymax >= -safe and ymin <= safe
-                )
+                # intersects_safe_square = (
+                #     xmax >= -safe and xmin <= safe and ymax >= -safe and ymin <= safe
+                # )
 
-                if intersects_safe_square:
-                    continue
+                # if intersects_safe_square:
+                #     continue
 
                 # Check both endpoints are inside arena
                 if (
