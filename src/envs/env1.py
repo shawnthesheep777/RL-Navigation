@@ -88,7 +88,6 @@ class CarEnv(gym.Env):
 
         while True:
             self.arena = Arena(self.sim)
-
             try:
                 pos, orn = self._sample_spawn_pose()
                 break

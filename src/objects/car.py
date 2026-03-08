@@ -5,7 +5,7 @@ import math
 class Car:
     """Car go vroom."""
 
-    def __init__(self, sim, urdf_path, start_pos):
+    def __init__(self, sim, urdf_path, start_pos, start_orn=None):
         # CONSTANTS
         self.WHEELBASE = 0.36
         self.TRACK_WIDTH = 0.3
@@ -17,7 +17,7 @@ class Car:
         ]
 
         self.sim = sim
-        self.body_id = sim.load_urdf("car", urdf_path, start_pos)
+        self.body_id = sim.load_urdf("car", urdf_path, start_pos, start_orn)
 
         self.joint_dict = {}
         self._setup_joints()
