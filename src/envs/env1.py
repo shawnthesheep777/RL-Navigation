@@ -9,6 +9,8 @@ from src.sensors.lidar import Lidar
 
 import pybullet as p
 
+from enums import Termination
+
 
 class CarEnv(gym.Env):
     """"Gymnasium environment for training a car navigation policy in PyBullet.
@@ -18,7 +20,7 @@ class CarEnv(gym.Env):
     receives observations consisting of vehicle state, wall geometry, and
     the goal location.
     """
-    def __init__(self, num_random_walls=15):
+    def __init__(self, num_random_walls=15, steps_max = 1000):
         """Initialize the simulation environment.
 
         Args:
@@ -36,12 +38,12 @@ class CarEnv(gym.Env):
         self.num_random_walls = num_random_walls
         self.num_walls = 4 + self.num_random_walls              #the 4 comes from the boundary walls
         self.obs_dim = 8 + 4 * self.num_walls + 2               #8 is the car state stuff, and 2 is the goal position
+        self.steps_max = steps_max
         
         # simulation objects
         self.sim = BulletSim(gui=False)
         self.arena = Arena(self.sim, num_random_walls=self.num_random_walls)
         self.car = Car(self.sim, "src/urdf/realistic_car.urdf", [0,0,0.01])         #need to change this to randomize initial position/heading
-        self.lidar = Lidar(self.car.body_id, [0,0,0.15])
 
         # ACTION SPACE
         # steer, throttle
@@ -85,7 +87,6 @@ class CarEnv(gym.Env):
 
         self.arena = Arena(self.sim, num_random_walls=self.num_random_walls)
         self.car = Car(self.sim, "src/urdf/realistic_car.urdf", [0,0,0.01])     #we need to fix this so that the car is spawned randomly (pos/head)...
-        self.lidar = Lidar(self.car.body_id,[0,0,0.15])
 
         self.goal = self.arena.generate_goal()                                  #change this so the goal is a spawned car...
         self.arena.create_goal_marker(self.goal)
@@ -117,7 +118,8 @@ class CarEnv(gym.Env):
                 truncated (bool): True if the episode ended due to a time limit.
                 info (dict): Additional diagnostic information.
         """
-
+        self.step_count += 1
+        
         steer = action[0] * self.steer_max
         throttle = action[1] * self.throttle_max
         self.current_steer = steer
@@ -129,14 +131,19 @@ class CarEnv(gym.Env):
         self.sim.step()
 
         obs = self._get_obs()
+        
+        termination = self._check_termination()
+        
+        terminated = termination in (
+            Termination.GOAL_REACHED,
+            Termination.COLLISION
+        )
+        
+        truncated = (termination == Termination.TIME_LIMIT)
+        
+        reward = self._compute_reward(termination)
 
-        reward = self._compute_reward()
-
-        terminated = self._check_collision()
-
-        truncated = False
-
-        info = {}
+        info = {"termination_reason": termination.name}
 
         return obs, reward, terminated, truncated, info
     
@@ -218,7 +225,7 @@ class CarEnv(gym.Env):
     
     #####################################################################################
     
-    def _compute_reward(self):
+    def _compute_reward(self, termination):
         
         """Compute the reward based on distance to the goal and collisions.
 
@@ -227,17 +234,16 @@ class CarEnv(gym.Env):
         """
         
         pos, _ = p.getBasePositionAndOrientation(self.car.body_id)
-
         car_xy = np.array(pos[:2])
 
         dist = np.linalg.norm(car_xy - self.goal)
 
         reward = -dist * 0.1
 
-        if dist < 0.75:
+        if termination == Termination.GOAL_REACHED:
             reward += 100
 
-        if self.arena.check_collision(self.car.body_id):
+        if termination == Termination.COLLISION:
             reward -= 100
 
         return reward
@@ -271,19 +277,18 @@ class CarEnv(gym.Env):
         """
         
         pos, _ = p.getBasePositionAndOrientation(self.car.body_id)
-
         car_xy = np.array(pos[:2])
 
         if np.linalg.norm(car_xy - self.goal) < 0.75:
-            return True
+            return Termination.GOAL_REACHED
 
         if self.arena.check_collision(self.car.body_id):
-            return True
+            return Termination.COLLISION
 
-        if self.step_count > 2000:
-            return True
+        if self.step_count > self.steps_max:
+            return Termination.TIME_LIMIT
 
-        return False
+        return Termination.NONE
     
     ######################################################################################
     
