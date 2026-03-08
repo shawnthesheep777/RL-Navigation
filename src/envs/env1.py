@@ -44,7 +44,7 @@ class CarEnv(gym.Env):
         self.sim = BulletSim(gui=False)
         self.arena = None
         self.car = None
-        self.goal = None
+        self.goal_car = None
 
         # ACTION SPACE
         # steer, throttle
@@ -86,18 +86,27 @@ class CarEnv(gym.Env):
 
         self.sim.reset()
 
+        #spawn seeker car
         while True:
-            self.arena = Arena(self.sim)
+            self.arena = Arena(self.sim, num_random_walls = self.num_random_walls)
             try:
                 pos, orn = self._sample_spawn_pose()
                 break
             except RuntimeError:
                 print("Arena too crowded, regenerating...")     
-                
         self.car = Car(self.sim, self.car_urdf, pos, orn)
+        pos_agent, orn_agent = pos, orn
 
-        self.goal = self.arena.generate_goal()                                  #change this so the goal is a spawned car...
-        self.arena.create_goal_marker(self.goal)
+        #spawn goal car
+        while True:
+            pos_goal, orn_goal = self._sample_spawn_pose()
+
+            agent_xy = np.array(pos_agent[:2])
+            goal_xy = np.array(pos_goal[:2])
+
+            if np.linalg.norm(agent_xy - goal_xy) > 3.0:
+                break
+        self.goal_car = Car(self.sim, self.car_urdf, pos_goal, orn_goal)
 
         self.step_count = 0
         
@@ -227,8 +236,12 @@ class CarEnv(gym.Env):
             ])
 
         walls = np.array(walls)
+        
+        # GOAL CAR
+        goal_pos, _ = p.getBasePositionAndOrientation(self.goal_car.body_id)
+        goal_xy = np.array(goal_pos[:2])
 
-        return np.concatenate([car_state, walls, self.goal]).astype(np.float32)
+        return np.concatenate([car_state, walls, goal_xy]).astype(np.float32)
     
     
     #####################################################################################
@@ -243,8 +256,11 @@ class CarEnv(gym.Env):
         
         pos, _ = p.getBasePositionAndOrientation(self.car.body_id)
         car_xy = np.array(pos[:2])
+        
+        goal_pos, _ = p.getBasePositionAndOrientation(self.goal_car.body_id)
+        goal_xy = np.array(goal_pos[:2])
 
-        dist = np.linalg.norm(car_xy - self.goal)
+        dist = np.linalg.norm(car_xy - goal_xy)
 
         reward = -dist * 0.1
 
@@ -283,11 +299,8 @@ class CarEnv(gym.Env):
         Returns:
             bool: True if the episode should end.
         """
-        
-        pos, _ = p.getBasePositionAndOrientation(self.car.body_id)
-        car_xy = np.array(pos[:2])
 
-        if np.linalg.norm(car_xy - self.goal) < 0.75:
+        if p.getContactPoints(self.car.body_id, self.goal_car.body_id):
             return Termination.GOAL_REACHED
 
         if self.arena.check_collision(self.car.body_id):
