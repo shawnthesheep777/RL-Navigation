@@ -12,7 +12,7 @@ import pybullet as p
 
 class CarEnv(gym.Env):
 
-    def __init__(self):
+    def __init__(self, num_random_walls=15):
         super().__init__()
         """
         Wrapper Environment conforming to the OpenAI Gymnasium Standards 
@@ -20,9 +20,17 @@ class CarEnv(gym.Env):
 
         # simulation objects
         self.sim = BulletSim(gui=False)
-        self.arena = Arena(self.sim)
-        self.car = Car(self.sim, "src/urdf/realistic_car.urdf", [0,0,0.01]) #need to change this to randomize initial position/heading
+        self.arena = Arena(self.sim, num_random_walls=self.num_random_walls)
+        self.car = Car(self.sim, "src/urdf/realistic_car.urdf", [0,0,0.01])         #need to change this to randomize initial position/heading
         self.lidar = Lidar(self.car.body_id, [0,0,0.15])
+        
+        # general parameters
+        self.steer_max = .6                                     #in rad, from urdf
+        self.throttle_max = 50                                  #arbitrary -- change later?
+        self.goal = None
+        self.num_random_walls = num_random_walls
+        self.num_walls = 4 + self.num_random_walls              #the 4 comes from the boundary walls
+        self.obs_dim = 8 + 4 * self.num_walls + 2               #8 is the car state stuff, and 2 is the goal position
 
         # ACTION SPACE
         # steer, throttle
@@ -36,14 +44,11 @@ class CarEnv(gym.Env):
         self.observation_space = spaces.Box(
             low=-np.inf,
             high=np.inf,
-            shape=(86,),
+            shape=(self.obs_dim,),
             dtype=np.float32
         )
         
-        # more parameters
-        self.steer_max = 2
-        self.throttle_max = 50
-        self.goal = None
+        
         
     ##################################################################################
         
@@ -57,11 +62,11 @@ class CarEnv(gym.Env):
 
         self.sim.reset()
 
-        self.arena = Arena(self.sim)
-        self.car = Car(self.sim, "src/urdf/realistic_car.urdf", [0,0,0.01]) #we need to fix this so that the car is spawned randomly (pos/head)...
+        self.arena = Arena(self.sim, num_random_walls=self.num_random_walls)
+        self.car = Car(self.sim, "src/urdf/realistic_car.urdf", [0,0,0.01])     #we need to fix this so that the car is spawned randomly (pos/head)...
         self.lidar = Lidar(self.car.body_id,[0,0,0.15])
 
-        self.goal = self.arena.generate_goal()
+        self.goal = self.arena.generate_goal()                                  #change this so the goal is a spawned car...
         self.arena.create_goal_marker(self.goal)
 
         self.step_count = 0
@@ -117,6 +122,12 @@ class CarEnv(gym.Env):
     
     
     def _get_obs(self):
+        
+        
+        """
+        returns observation:
+        
+        """
 
         #need to modify this method to utilize a distance to goal feature
         
