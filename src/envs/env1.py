@@ -11,18 +11,21 @@ import pybullet as p
 
 
 class CarEnv(gym.Env):
+    """"Gymnasium environment for training a car navigation policy in PyBullet.
 
+    The environment simulates a car driving in an arena with boundary and
+    randomly generated walls. The agent controls steering and throttle and
+    receives observations consisting of vehicle state, wall geometry, and
+    the goal location.
+    """
     def __init__(self, num_random_walls=15):
-        super().__init__()
-        """
-        Wrapper Environment conforming to the OpenAI Gymnasium Standards 
-        """
+        """Initialize the simulation environment.
 
-        # simulation objects
-        self.sim = BulletSim(gui=False)
-        self.arena = Arena(self.sim, num_random_walls=self.num_random_walls)
-        self.car = Car(self.sim, "src/urdf/realistic_car.urdf", [0,0,0.01])         #need to change this to randomize initial position/heading
-        self.lidar = Lidar(self.car.body_id, [0,0,0.15])
+        Args:
+            num_random_walls (int): Number of randomly generated walls
+                added to the arena in addition to the boundary walls.
+        """
+        super().__init__()
         
         # general parameters
         self.steer_max = .6                                     #in rad, from urdf
@@ -33,6 +36,12 @@ class CarEnv(gym.Env):
         self.num_random_walls = num_random_walls
         self.num_walls = 4 + self.num_random_walls              #the 4 comes from the boundary walls
         self.obs_dim = 8 + 4 * self.num_walls + 2               #8 is the car state stuff, and 2 is the goal position
+        
+        # simulation objects
+        self.sim = BulletSim(gui=False)
+        self.arena = Arena(self.sim, num_random_walls=self.num_random_walls)
+        self.car = Car(self.sim, "src/urdf/realistic_car.urdf", [0,0,0.01])         #need to change this to randomize initial position/heading
+        self.lidar = Lidar(self.car.body_id, [0,0,0.15])
 
         # ACTION SPACE
         # steer, throttle
@@ -43,6 +52,11 @@ class CarEnv(gym.Env):
         )
 
         # OBSERVATION SPACE
+            # Observation layout
+            # [x, y, yaw, vx, vy, yaw_rate, steering, throttle,
+            #  wall_1_start_x, wall_1_start_y, wall_1_end_x, wall_1_end_y,
+            #  ...
+            #  goal_x, goal_y]
         self.observation_space = spaces.Box(
             low=-np.inf,
             high=np.inf,
@@ -55,10 +69,15 @@ class CarEnv(gym.Env):
     ##################################################################################
         
     def reset(self, seed=None, options=None):
-        """
-        Reset method to be called at the start of every episode
-        
-        
+        """Reset the environment at the start of an episode.
+
+        This reloads the simulation, regenerates the arena and goal location,
+        and spawns the vehicle at its initial position.
+
+        Returns:
+            tuple:
+                observation (np.ndarray): Initial observation vector.
+                info (dict): Additional environment metadata.
         """
         super().reset(seed=seed)
 
@@ -81,6 +100,23 @@ class CarEnv(gym.Env):
     
     
     def step(self, action):
+        """Advance the simulation by one timestep.
+
+        The agent action controls steering and throttle, which are applied
+        to the car before stepping the physics simulation.
+
+        Args:
+            action (np.ndarray): Normalized action vector
+                [steer, throttle] in range [-1, 1].
+
+        Returns:
+            tuple:
+                observation (np.ndarray): Updated environment observation.
+                reward (float): Reward for this timestep.
+                terminated (bool): True if the episode ended due to success or collision.
+                truncated (bool): True if the episode ended due to a time limit.
+                info (dict): Additional diagnostic information.
+        """
 
         steer = action[0] * self.steer_max
         throttle = action[1] * self.throttle_max
@@ -108,7 +144,10 @@ class CarEnv(gym.Env):
     
     
     def render(self):
+        """Render the environment.
 
+        Currently unused since PyBullet GUI rendering is handled by BulletSim.
+        """
         pass
     
     
@@ -116,7 +155,7 @@ class CarEnv(gym.Env):
     
     
     def close(self):
-
+        """Shut down the simulation and release PyBullet resources."""
         self.sim.close()
     
     
@@ -127,10 +166,15 @@ class CarEnv(gym.Env):
     
     def _get_obs(self):
         
-        
-        """
-        returns observation:
-        
+        """Construct the observation vector for the agent.
+
+        The observation contains:
+        - Car state (position, velocity, orientation, controls)
+        - Arena wall segment endpoints
+        - Goal position
+
+        Returns:
+            np.ndarray: Flattened observation vector of size `obs_dim`.
         """
 
         #need to modify this method to utilize a distance to goal feature
@@ -175,7 +219,13 @@ class CarEnv(gym.Env):
     #####################################################################################
     
     def _compute_reward(self):
-                
+        
+        """Compute the reward based on distance to the goal and collisions.
+
+        Returns:
+            float: Reward for the current timestep.
+        """
+        
         pos, _ = p.getBasePositionAndOrientation(self.car.body_id)
 
         car_xy = np.array(pos[:2])
@@ -198,6 +248,12 @@ class CarEnv(gym.Env):
     
     def _check_collision(self):
 
+        """Check whether the car is colliding with any arena walls.
+
+        Returns:
+            bool: True if a collision is detected.
+        """
+        
         return self.arena.check_collision(self.car.body_id)
     
     
@@ -205,6 +261,15 @@ class CarEnv(gym.Env):
     
     def _check_termination(self):
 
+        """Determine whether the episode should terminate.
+
+        Termination occurs if the agent reaches the goal, collides with
+        a wall, or exceeds the maximum episode length.
+
+        Returns:
+            bool: True if the episode should end.
+        """
+        
         pos, _ = p.getBasePositionAndOrientation(self.car.body_id)
 
         car_xy = np.array(pos[:2])
