@@ -19,6 +19,7 @@ class BulletSim():
             p.configureDebugVisualizer(p.COV_ENABLE_KEYBOARD_SHORTCUTS, 0)
         else:
             p.connect(p.DIRECT)
+            p.configureDebugVisualizer(p.COV_ENABLE_RENDERING, 0)
 
         # Set search paths
         p.setAdditionalSearchPath(pybullet_data.getDataPath())
