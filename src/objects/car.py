@@ -5,7 +5,7 @@ import math
 class Car:
     """Car go vroom."""
 
-    def __init__(self, sim, urdf_path, start_pos, start_orn=None):
+    def __init__(self, sim, urdf_path, start_pos, start_orn=None, debug = False):
         # CONSTANTS
         self.WHEELBASE = 0.36
         self.TRACK_WIDTH = 0.3
@@ -15,7 +15,7 @@ class Car:
             "rear_left_wheel_joint",
             "rear_right_wheel_joint",
         ]
-
+        self.debug = debug
         self.sim = sim
         self.body_id = sim.load_urdf("car", urdf_path, start_pos, start_orn)
 
@@ -26,7 +26,8 @@ class Car:
     def _setup_joints(self):
         """Sets up joint mapping from URDF."""
         num_joints = p.getNumJoints(self.body_id)
-        print(f"\n=== Realistic Car: {num_joints} joints ===\n")
+        if self.debug: 
+            print(f"\n=== Realistic Car: {num_joints} joints ===\n")
 
         for i in range(num_joints):
             info = p.getJointInfo(self.body_id, i)
@@ -35,11 +36,12 @@ class Car:
             self.joint_dict[joint_name] = i
 
             type_names = {0: "REVOLUTE", 1: "PRISMATIC", 4: "FIXED"}
-            print(
-                f"Joint {i}: {joint_name} ({type_names.get(joint_type, 'CONTINUOUS')})"
-            )
+            if self.debug:   
+                print(
+                    f"Joint {i}: {joint_name} ({type_names.get(joint_type, 'CONTINUOUS')})"
+                )
 
-        print("\n")
+        if self.debug: print("\n")
 
         # Disable default motors
         for i in range(num_joints):

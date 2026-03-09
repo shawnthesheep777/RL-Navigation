@@ -260,7 +260,7 @@ class CarEnv(gym.Env):
         
         obs = np.concatenate([
             lidar,
-            min_lidar,
+            [min_lidar],
             [goal_dist],
             [goal_angle],
             [forward_vel],
