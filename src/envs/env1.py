@@ -5,7 +5,8 @@ import numpy as np
 from src.core.bullet_sim import BulletSim
 from src.objects.arena import Arena
 from src.objects.car import Car
-from src.sensors.lidar import Lidar
+#from src.sensors.lidar import Lidar
+from src.sensors.ben_lidar import Lidar
 
 import pybullet as p
 
@@ -30,21 +31,24 @@ class CarEnv(gym.Env):
         super().__init__()
         
         # general parameters
-        self.steer_max = .6                                     #in rad, from urdf
-        self.throttle_max = 50                                  #arbitrary -- change later?
+        self.steer_max = .6                                     # in rad, from urdf
+        self.throttle_max = 50                                  # arbitrary -- change later?
         self.current_steer = None
         self.current_throttle = None
         self.num_random_walls = num_random_walls
-        self.num_walls = 4 + self.num_random_walls              #the 4 comes from the boundary walls
-        self.obs_dim = 8 + 4 * self.num_walls + 2               #8 is the car state stuff, and 2 is the goal position
+        self.num_walls = 4 + self.num_random_walls              # the 4 comes from the boundary walls
         self.steps_max = steps_max
         self.car_urdf = "src/urdf/realistic_car.urdf"
+        self.lidar_beams = 36
+        self.lidar_dist = 25
+        self.obs_dim = self.lidar_beams + 6                     # +6 is the car state stuff and goal position
         
         # simulation objects
         self.sim = BulletSim(gui=False)
         self.arena = None
         self.car = None
         self.goal_car = None
+        self.lidar = None
 
         # ACTION SPACE
         # steer, throttle
@@ -61,8 +65,8 @@ class CarEnv(gym.Env):
             #  ...
             #  goal_x, goal_y]
         self.observation_space = spaces.Box(
-            low=-np.inf,
-            high=np.inf,
+            low=-1,
+            high=1,
             shape=(self.obs_dim,),
             dtype=np.float32
         )
@@ -109,6 +113,7 @@ class CarEnv(gym.Env):
                 print("Arena too crowded, regenerating...")
         self.car = Car(self.sim, self.car_urdf, pos_agent, orn_agent)
         self.goal_car = Car(self.sim, self.car_urdf, pos_goal, orn_goal)
+        self.lidar = Lidar(self.car.body_id, num_beams=self.lidar_beams, max_distance=self.lidar_dist)
 
         self.step_count = 0
         
@@ -203,7 +208,7 @@ class CarEnv(gym.Env):
             np.ndarray: Flattened observation vector of size `obs_dim`.
         """
        
-        dist_norm = np.sqrt(2*self.arena.world_size**2)
+        MAX_DISTANCE = np.sqrt(2) * self.arena.world_size
         MAX_SPEED = 10.0                                    # technically not true, but close enough
         MAX_YAW_RATE = 5.0                                  # technically not true, but close enough
         
@@ -211,52 +216,63 @@ class CarEnv(gym.Env):
         pos, orn = p.getBasePositionAndOrientation(self.car.body_id)
         vel, ang_vel = p.getBaseVelocity(self.car.body_id)
 
-        x, y, _ = pos
+        #x, y, _ = pos
         yaw = p.getEulerFromQuaternion(orn)[2]
 
         vx, vy, _ = vel
         yaw_rate = ang_vel[2]
+        forward_vel = np.cos(yaw) * vx + np.sin(yaw) * vy            # forward velocity in car frame
 
-        steering = self.current_steer
-        throttle = self.current_throttle
+        forward_vel = np.clip(forward_vel / MAX_SPEED, -1, 1)
+        yaw_rate = np.clip(yaw_rate / MAX_YAW_RATE, -1, 1)
+        steering = self.current_steer / self.steer_max
+        throttle = self.current_throttle / self.throttle_max
 
-        car_state = np.array([
-            x/dist_norm, 
-            y/dist_norm, 
-            yaw/np.pi,
-            np.clip(vx / MAX_SPEED, -1, 1), 
-            np.clip(vy / MAX_SPEED, -1, 1), 
-            np.clip(yaw_rate / MAX_YAW_RATE, -1, 1),
-            steering/self.steer_max,
-            throttle/self.throttle_max
-        ])
+        # car_state = np.array([
+        #     x/dist_norm, 
+        #     y/dist_norm, 
+        #     yaw/np.pi,
+        #     np.clip(vx / MAX_SPEED, -1, 1), 
+        #     np.clip(vy / MAX_SPEED, -1, 1), 
+        #     np.clip(yaw_rate / MAX_YAW_RATE, -1, 1),
+        #     steering/self.steer_max,
+        #     throttle/self.throttle_max
+        # ])
 
         # GOAL CAR
         goal_pos, _ = p.getBasePositionAndOrientation(self.goal_car.body_id)
-        dx = goal_pos[0] - x
-        dy = goal_pos[1] - y
+        dx = goal_pos[0] - pos[0]
+        dy = goal_pos[1] - pos[1]
         goal_dist = np.sqrt(dx**2 + dy**2)
         goal_angle = np.arctan2(dy, dx) - yaw
         goal_angle = np.arctan2(np.sin(goal_angle), np.cos(goal_angle))
+        
+        goal_dist = np.clip(goal_dist / MAX_DISTANCE, 0, 1)
+        goal_angle = goal_angle / np.pi
 
         # WALL DATA
-        walls = []
+        # walls = []
 
-        for wall in self.arena.wall_segments:
-            walls.extend([
-                wall["start_x"],
-                wall["start_y"],
-                wall["end_x"],
-                wall["end_y"]
-            ])
+        # for wall in self.arena.wall_segments:
+        #     walls.extend([
+        #         wall["start_x"],
+        #         wall["start_y"],
+        #         wall["end_x"],
+        #         wall["end_y"]
+        #     ])
 
-        walls = np.array(walls)
+        # walls = np.array(walls)
+        
+        lidar = self.lidar.scan()
         
         obs = np.concatenate([
-            car_state, 
-            walls / dist_norm, 
-           [goal_dist / dist_norm],
-           [goal_angle / np.pi]
+            lidar,
+            [goal_dist],
+            [goal_angle],
+            [forward_vel],
+            [yaw_rate],
+            [steering],
+            [throttle]
         ])
 
         return obs.astype(np.float32)
