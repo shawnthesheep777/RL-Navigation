@@ -86,26 +86,28 @@ class CarEnv(gym.Env):
 
         self.sim.reset()
 
-        #spawn seeker car
+        #create arenas and spawn cars
+        tries = 0
         while True:
-            self.arena = Arena(self.sim, num_random_walls = self.num_random_walls)
+            if tries >= 20: raise RuntimeError("Environment reset failed after 20 attempts.")
+            tries += 1
+            self.arena = Arena(self.sim, num_random_walls=self.num_random_walls)
             try:
-                pos, orn = self._sample_spawn_pose()
+                # spawn agent
+                pos_agent, orn_agent = self._sample_spawn_pose()
+                # spawn goal car
+                while True:
+                    pos_goal, orn_goal = self._sample_spawn_pose()
+
+                    agent_xy = np.array(pos_agent[:2])
+                    goal_xy = np.array(pos_goal[:2])
+
+                    if np.linalg.norm(agent_xy - goal_xy) > 3.0:
+                        break
                 break
             except RuntimeError:
-                print("Arena too crowded, regenerating...")     
-        self.car = Car(self.sim, self.car_urdf, pos, orn)
-        pos_agent, orn_agent = pos, orn
-
-        #spawn goal car
-        while True:
-            pos_goal, orn_goal = self._sample_spawn_pose()
-
-            agent_xy = np.array(pos_agent[:2])
-            goal_xy = np.array(pos_goal[:2])
-
-            if np.linalg.norm(agent_xy - goal_xy) > 3.0:
-                break
+                print("Arena too crowded, regenerating...")
+        self.car = Car(self.sim, self.car_urdf, pos_agent, orn_agent)
         self.goal_car = Car(self.sim, self.car_urdf, pos_goal, orn_goal)
 
         self.step_count = 0
