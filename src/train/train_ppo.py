@@ -1,3 +1,6 @@
+
+# to visualize training stats in real time, run: tensorboard --logdir ./ppo_car_tensorboard/
+
 import gymnasium as gym
 import numpy as np
 
@@ -22,63 +25,73 @@ def make_env(rank, seed=0):
 
 
 
-# Create vectorized environments
-NUM_ENVS = 8
-env = SubprocVecEnv([make_env(i) for i in range(NUM_ENVS)])     # create 8 environments running in parallel processes
+def main():
+
+    # Create vectorized environments
+    NUM_ENVS = 8
+    env = SubprocVecEnv([make_env(i) for i in range(NUM_ENVS)])     # create 8 environments running in parallel processes
 
 
-env = VecNormalize(
-    env,
-    norm_obs=True,                  # normalize observations
-    norm_reward=True,               # normalize rewards
-    clip_obs=10.0                   # clip extreme normalized values
-)
+    env = VecNormalize(
+        env,
+        norm_obs=True,                  # normalize observations
+        norm_reward=True,               # normalize rewards
+        clip_obs=10.0                   # clip extreme normalized values
+    )
 
 
-# PPO model
-model = PPO(
-    "MlpPolicy",                    # neural network policy (fully connected)
-    env,
-    verbose=1,                      # print training info to console
+    # PPO model
+    model = PPO(
+        "MlpPolicy",                    # neural network policy (fully connected)
+        env,
+        verbose=1,                      # print training info to console
+        device="cpu",                   # added this bc it was throwing a warning -- should i keep? idk if slows performance...
 
-    learning_rate=3e-4,             # optimizer step size
-    n_steps=2048,                   # rollout steps collected per environment before update
-    batch_size=512,                 # minibatch size during gradient updates
-    n_epochs=10,                    # number of passes over each rollout batch
+        learning_rate=3e-4,             # optimizer step size
+        n_steps=2048,                   # rollout steps collected per environment before update
+        batch_size=512,                 # minibatch size during gradient updates
+        n_epochs=10,                    # number of passes over each rollout batch
 
-    gamma=0.99,                     # reward discount factor (future reward importance)
-    gae_lambda=0.95,                # bias/variance tradeoff for advantage estimation
-    clip_range=0.2,                 # PPO policy update clipping threshold
+        gamma=0.99,                     # reward discount factor (future reward importance)
+        gae_lambda=0.95,                # bias/variance tradeoff for advantage estimation
+        clip_range=0.2,                 # PPO policy update clipping threshold
 
-    ent_coef=0.01,                  # entropy bonus (encourages exploration)
+        ent_coef=0.01,                  # entropy bonus (encourages exploration)
 
-    tensorboard_log="./ppo_car_tensorboard/"    # directory for TensorBoard training logs
-)
-
-
-
-# Save checkpoints (This prevents losing training progress if something crashes)
-checkpoint_callback = CheckpointCallback(
-    save_freq=200_000,
-    save_path="./models/",
-    name_prefix="ppo_car"
-)
+        tensorboard_log="./ppo_car_tensorboard/"    # directory for TensorBoard training logs
+    )
 
 
 
-# Train
-model.learn(
-    total_timesteps=10_000_000,             # total environment steps to train for
-    callback=checkpoint_callback            # save checkpoints during training
-)
-
-model.save("ppo_car_final")                 # save the trained policy network
-
-
-# save normalization statistics
-    # VecNormalize keeps running statistics for scaling obs/rewards.
-    # These MUST be saved or evaluation will break.
-env.save("vecnormalize.pkl")
+    # Save checkpoints (This prevents losing training progress if something crashes)
+    checkpoint_callback = CheckpointCallback(
+        save_freq=200_000,
+        save_path="./models/",
+        name_prefix="ppo_car"
+    )
 
 
-env.close()                                 # cleanly shut everything down
+
+    # Train
+    model.learn(
+        #total_timesteps=10_000_000,             # total environment steps to train for
+        total_timesteps=50_000,
+        callback=checkpoint_callback,           # save checkpoints during training
+        progress_bar=True
+    )
+
+    model.save("ppo_car_final")                 # save the trained policy network
+
+
+    # save normalization statistics
+        # VecNormalize keeps running statistics for scaling obs/rewards.
+        # These MUST be saved or evaluation will break.
+    env.save("vecnormalize.pkl")
+
+
+    env.close()                                 # cleanly shut everything down
+    
+    
+
+if __name__ == "__main__":
+    main()   
