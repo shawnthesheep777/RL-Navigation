@@ -42,9 +42,10 @@ class CarEnv(gym.Env):
         self.lidar_beams = 36
         self.lidar_dist = 25
         self.obs_dim = self.lidar_beams + 6                     # +6 is the car state stuff and goal position
+        self.gui = False
         
         # simulation objects
-        self.sim = BulletSim(gui=False)
+        self.sim = BulletSim(gui=self.gui)
         self.arena = None
         self.car = None
         self.goal_car = None
@@ -90,7 +91,7 @@ class CarEnv(gym.Env):
 
         self.sim.reset()
 
-        #create arenas and spawn cars
+        #create arenas and spawn cars                           # should i make this separate function(s) for readability?
         tries = 0
         while True:
             if tries >= 20: raise RuntimeError("Environment reset failed after 20 attempts.")
@@ -113,7 +114,12 @@ class CarEnv(gym.Env):
                 print("Arena too crowded, regenerating...")
         self.car = Car(self.sim, self.car_urdf, pos_agent, orn_agent)
         self.goal_car = Car(self.sim, self.car_urdf, pos_goal, orn_goal)
-        self.lidar = Lidar(self.car.body_id, num_beams=self.lidar_beams, max_distance=self.lidar_dist)
+        self.lidar = Lidar(
+            self.car.body_id, 
+            num_beams=self.lidar_beams, 
+            max_distance=self.lidar_dist,
+            gui = self.gui
+        )
 
         self.step_count = 0
         

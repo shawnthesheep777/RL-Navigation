@@ -8,12 +8,14 @@ class Lidar:
     def __init__(self, body_id,
                  num_beams=36,
                  max_distance=25.0,
-                 fov=2*np.pi):
+                 fov=2*np.pi,
+                 gui = False):
 
         self.body_id = body_id
         self.num_beams = num_beams
         self.max_distance = max_distance
         self.fov = fov
+        self.gui = gui
 
         self.angles = np.linspace(-fov/2, fov/2, num_beams)
 
@@ -39,6 +41,9 @@ class Lidar:
 
             ray_starts.append(start)
             ray_ends.append(end)
+            
+            if (self.gui):
+                p.addUserDebugLine(start, end, [1,0,0], lifeTime=0)
 
         results = p.rayTestBatch(ray_starts, ray_ends)
 
