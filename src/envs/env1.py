@@ -202,8 +202,10 @@ class CarEnv(gym.Env):
         Returns:
             np.ndarray: Flattened observation vector of size `obs_dim`.
         """
-
-        #need to modify this method to utilize a distance to goal feature
+       
+        dist_norm = np.sqrt(2*self.arena.world_size**2)
+        MAX_SPEED = 10.0                                    # technically not true, but close enough
+        MAX_YAW_RATE = 5.0                                  # technically not true, but close enough
         
         # CAR STATE
         pos, orn = p.getBasePositionAndOrientation(self.car.body_id)
@@ -219,11 +221,14 @@ class CarEnv(gym.Env):
         throttle = self.current_throttle
 
         car_state = np.array([
-            x, y, yaw,
-            vx, vy,
-            yaw_rate,
-            steering,
-            throttle
+            x/dist_norm, 
+            y/dist_norm, 
+            yaw/np.pi,
+            np.clip(vx / MAX_SPEED, -1, 1), 
+            np.clip(vy / MAX_SPEED, -1, 1), 
+            np.clip(yaw_rate / MAX_YAW_RATE, -1, 1),
+            steering/self.steer_max,
+            throttle/self.throttle_max
         ])
 
         # GOAL CAR
@@ -249,8 +254,8 @@ class CarEnv(gym.Env):
         
         obs = np.concatenate([
             car_state, 
-            walls, 
-           [goal_dist / np.sqrt(2*self.arena.world_size)],
+            walls / dist_norm, 
+           [goal_dist / dist_norm],
            [goal_angle / np.pi]
         ])
 
