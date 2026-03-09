@@ -6,7 +6,8 @@ from src.core.bullet_sim import BulletSim
 from src.objects.arena import Arena
 from src.objects.car import Car
 #from src.sensors.lidar import Lidar
-from src.sensors.ben_lidar import Lidar
+#from src.sensors.ben_lidar import Lidar
+from src.sensors.fast_lidar import Lidar
 
 import pybullet as p
 
