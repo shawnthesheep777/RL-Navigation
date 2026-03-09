@@ -11,7 +11,7 @@ from src.sensors.fast_lidar import Lidar
 
 import pybullet as p
 
-from enums import Termination
+from src.enums import Termination
 
 
 class CarEnv(gym.Env):
