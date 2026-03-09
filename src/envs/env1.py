@@ -226,6 +226,14 @@ class CarEnv(gym.Env):
             throttle
         ])
 
+        # GOAL CAR
+        goal_pos, _ = p.getBasePositionAndOrientation(self.goal_car.body_id)
+        dx = goal_pos[0] - x
+        dy = goal_pos[1] - y
+        goal_dist = np.sqrt(dx**2 + dy**2)
+        goal_angle = np.arctan2(dy, dx) - yaw
+        goal_angle = np.arctan2(np.sin(goal_angle), np.cos(goal_angle))
+
         # WALL DATA
         walls = []
 
@@ -239,11 +247,14 @@ class CarEnv(gym.Env):
 
         walls = np.array(walls)
         
-        # GOAL CAR
-        goal_pos, _ = p.getBasePositionAndOrientation(self.goal_car.body_id)
-        goal_xy = np.array(goal_pos[:2])
+        obs = np.concatenate([
+            car_state, 
+            walls, 
+           [goal_dist / np.sqrt(2*self.arena.world_size)],
+           [goal_angle / np.pi]
+        ])
 
-        return np.concatenate([car_state, walls, goal_xy]).astype(np.float32)
+        return obs.astype(np.float32)
     
     
     #####################################################################################
