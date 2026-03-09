@@ -34,16 +34,18 @@ class CarEnv(gym.Env):
         # general parameters
         self.steer_max = .6                                     # in rad, from urdf
         self.throttle_max = 50                                  # arbitrary -- change later?
-        self.current_steer = None
-        self.current_throttle = None
+        self.current_steer = 0.0
+        self.current_throttle = 0.0
         self.num_random_walls = num_random_walls
         self.num_walls = 4 + self.num_random_walls              # the 4 comes from the boundary walls
         self.steps_max = steps_max
         self.car_urdf = "src/urdf/realistic_car.urdf"
         self.lidar_beams = 36
         self.lidar_dist = 25
-        self.obs_dim = self.lidar_beams + 6                     # +6 is the car state stuff and goal position
+        self.obs_dim = self.lidar_beams + 7                     # +7 is the car state stuff, goal position, min_lidar
         self.gui = False
+        self.step_penalty = 0.01
+        self.progress_weight = 5
         
         # simulation objects
         self.sim = BulletSim(gui=self.gui)
@@ -86,6 +88,8 @@ class CarEnv(gym.Env):
         super().reset(seed=seed)
 
         self.sim.reset()
+        self.current_steer = 0.0
+        self.current_throttle = 0.0
 
         #create arena and spawn cars                           # should i make this separate function(s) for readability?
         tries = 0
@@ -118,6 +122,13 @@ class CarEnv(gym.Env):
         )
 
         self.step_count = 0
+        
+        # calculate intitial distance to goal
+        pos, _ = p.getBasePositionAndOrientation(self.car.body_id)
+        car_xy = np.array(pos[:2])
+        goal_pos, _ = p.getBasePositionAndOrientation(self.goal_car.body_id)
+        goal_xy = np.array(goal_pos[:2])
+        self.prev_goal_dist = np.linalg.norm(car_xy - goal_xy)
         
         obs = self._get_obs()
 
@@ -245,9 +256,11 @@ class CarEnv(gym.Env):
         
         # lidar state
         lidar = self.lidar.scan()
+        min_lidar = np.min(lidar)
         
         obs = np.concatenate([
             lidar,
+            min_lidar,
             [goal_dist],
             [goal_angle],
             [forward_vel],
@@ -276,8 +289,12 @@ class CarEnv(gym.Env):
         goal_xy = np.array(goal_pos[:2])
 
         dist = np.linalg.norm(car_xy - goal_xy)
-
-        reward = -dist * 0.1            # penalize reward for every time step taken (no success)
+        progress =  self.prev_goal_dist - dist
+        progress = np.clip(progress, -1, 1)                 # prevents explosions if the car teleports
+        reward = progress * self.progress_weight
+        self.prev_goal_dist = dist    
+        
+        reward -= self.step_penalty
 
         if termination == Termination.GOAL_REACHED:
             reward += 100
@@ -290,16 +307,17 @@ class CarEnv(gym.Env):
     
     #####################################################################################
     
+    # UNUSED
     
-    def _check_collision(self):
+    # def _check_collision(self):
 
-        """Check whether the car is colliding with any arena walls.
+    #     """Check whether the car is colliding with any arena walls.
 
-        Returns:
-            bool: True if a collision is detected.
-        """
+    #     Returns:
+    #         bool: True if a collision is detected.
+    #     """
         
-        return self.arena.check_collision(self.car.body_id)
+    #     return self.arena.check_collision(self.car.body_id)
     
     
     #####################################################################################
