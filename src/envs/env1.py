@@ -46,6 +46,7 @@ class CarEnv(gym.Env):
         self.gui = False
         self.step_penalty = 0.01
         self.progress_weight = 5
+        self.action_repeat = 12
         
         # simulation objects
         self.sim = BulletSim(gui=self.gui)
@@ -162,13 +163,12 @@ class CarEnv(gym.Env):
         self.current_steer = steer
         self.current_throttle = throttle
 
-        self.car.set_steering(steer)
-        self.car.set_throttle(throttle, steer)
-
-        self.sim.step()
-
-        obs = self._get_obs()
+        for _ in range(self.action_repeat):                     # run multiple physics steps per policy execution -- time saver 
+            self.car.set_steering(steer)
+            self.car.set_throttle(throttle, steer)
+            self.sim.step()
         
+        obs = self._get_obs()
         termination = self._check_termination()
         
         terminated = termination in (
