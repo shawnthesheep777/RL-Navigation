@@ -16,6 +16,7 @@ class Lidar:
         self.num_beams = num_beams
         self.max_distance = max_distance
         self.gui = gui
+        self.debug_ids = None
 
         # Precompute beam angles
         self.angles = np.linspace(-fov/2, fov/2, num_beams)
@@ -63,12 +64,25 @@ class Lidar:
             self.distances[i] = r[2]  # hit_fraction
             
         if self.gui:
-            for i in range(self.num_beams):
-                p.addUserDebugLine(
-                    self.ray_starts[i],
-                    self.ray_ends[i],
-                    [1, 0, 0],
-                    lifeTime=0
-                )
+            if self.debug_ids is None:
+                self.debug_ids = []
+                for i in range(self.num_beams):
+                    line_id = p.addUserDebugLine(
+                        self.ray_starts[i],
+                        self.ray_ends[i],
+                        [1, 0, 0],
+                        lifeTime=0
+                    )
+                    self.debug_ids.append(line_id)
+
+            else:
+                for i in range(self.num_beams):
+                    p.addUserDebugLine(
+                        self.ray_starts[i],
+                        self.ray_ends[i],
+                        [1, 0, 0],
+                        replaceItemUniqueId=self.debug_ids[i]
+                    )
+            
 
         return self.distances  # already normalized

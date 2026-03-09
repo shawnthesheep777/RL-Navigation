@@ -22,7 +22,7 @@ class CarEnv(gym.Env):
     receives observations consisting of vehicle state, wall geometry, and
     the goal location.
     """
-    def __init__(self, num_random_walls=15, steps_max = 1000):
+    def __init__(self, num_random_walls=15, steps_max = 1000, gui=False):
         """Initialize the simulation environment.
 
         Args:
@@ -43,7 +43,7 @@ class CarEnv(gym.Env):
         self.lidar_beams = 36
         self.lidar_dist = 25
         self.obs_dim = self.lidar_beams + 7                     # +7 is the car state stuff, goal position, min_lidar
-        self.gui = False
+        self.gui = gui
         self.step_penalty = 0.01
         self.progress_weight = 5
         self.action_repeat = 12

@@ -7,8 +7,7 @@ import numpy as np
 from src.envs.env1 import CarEnv
 
 # run environment with GUI so you can visually inspect behavior
-env = CarEnv(num_random_walls=15)
-env.gui = True
+env = CarEnv(num_random_walls=15, gui=True)
 
 obs, info = env.reset()
 
