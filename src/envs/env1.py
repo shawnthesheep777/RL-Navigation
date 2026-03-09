@@ -61,11 +61,6 @@ class CarEnv(gym.Env):
         )
 
         # OBSERVATION SPACE
-            # Observation layout
-            # [x, y, yaw, vx, vy, yaw_rate, steering, throttle,
-            #  wall_1_start_x, wall_1_start_y, wall_1_end_x, wall_1_end_y,
-            #  ...
-            #  goal_x, goal_y]
         self.observation_space = spaces.Box(
             low=-1,
             high=1,
@@ -207,9 +202,12 @@ class CarEnv(gym.Env):
         """Construct the observation vector for the agent.
 
         The observation contains:
-        - Car state (position, velocity, orientation, controls)
-        - Arena wall segment endpoints
-        - Goal position
+        - lidar beam distances
+        - distance to goal, heading angle difference to goal
+        - forward velocity of car in its frame
+        - yaw rate of car
+        - steering angle
+        - throttle value
 
         Returns:
             np.ndarray: Flattened observation vector of size `obs_dim`.
@@ -223,7 +221,6 @@ class CarEnv(gym.Env):
         pos, orn = p.getBasePositionAndOrientation(self.car.body_id)
         vel, ang_vel = p.getBaseVelocity(self.car.body_id)
 
-        #x, y, _ = pos
         yaw = p.getEulerFromQuaternion(orn)[2]
 
         vx, vy, _ = vel
@@ -235,18 +232,7 @@ class CarEnv(gym.Env):
         steering = self.current_steer / self.steer_max
         throttle = self.current_throttle / self.throttle_max
 
-        # car_state = np.array([
-        #     x/dist_norm, 
-        #     y/dist_norm, 
-        #     yaw/np.pi,
-        #     np.clip(vx / MAX_SPEED, -1, 1), 
-        #     np.clip(vy / MAX_SPEED, -1, 1), 
-        #     np.clip(yaw_rate / MAX_YAW_RATE, -1, 1),
-        #     steering/self.steer_max,
-        #     throttle/self.throttle_max
-        # ])
-
-        # GOAL CAR
+        # GOAL CAR state
         goal_pos, _ = p.getBasePositionAndOrientation(self.goal_car.body_id)
         dx = goal_pos[0] - pos[0]
         dy = goal_pos[1] - pos[1]
@@ -256,20 +242,8 @@ class CarEnv(gym.Env):
         
         goal_dist = np.clip(goal_dist / MAX_DISTANCE, 0, 1)
         goal_angle = goal_angle / np.pi
-
-        # WALL DATA
-        # walls = []
-
-        # for wall in self.arena.wall_segments:
-        #     walls.extend([
-        #         wall["start_x"],
-        #         wall["start_y"],
-        #         wall["end_x"],
-        #         wall["end_y"]
-        #     ])
-
-        # walls = np.array(walls)
         
+        # lidar state
         lidar = self.lidar.scan()
         
         obs = np.concatenate([
@@ -303,7 +277,7 @@ class CarEnv(gym.Env):
 
         dist = np.linalg.norm(car_xy - goal_xy)
 
-        reward = -dist * 0.1
+        reward = -dist * 0.1            # penalize reward for every time step taken (no success)
 
         if termination == Termination.GOAL_REACHED:
             reward += 100
@@ -355,7 +329,7 @@ class CarEnv(gym.Env):
     ######################################################################################
     
     def _sample_spawn_pose(self):
-
+        """ search for a valid spawn location and try to spawn something there until no collision """
         half_size = self.arena.world_size / 2
         margin = 0.8
         max_attempts = 200
@@ -378,7 +352,7 @@ class CarEnv(gym.Env):
     #######################################################################################
     
     def _spawn_collides(self, pos, orn):
-
+        """ spawn a car and see if it collides with anything """
         temp_car = p.loadURDF(self.car_urdf, pos, orn)
 
         colliding = False
