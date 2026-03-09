@@ -82,9 +82,32 @@ class BulletSim():
         return 1.0 / 240.0
 
     def reset(self):
-        """Reset the simulation (disconnect and reconnect)."""
-        p.disconnect()
-        self.__init__(self.gui)
+        """Fast reset of the simulation without reconnecting."""
+    
+        p.resetSimulation()
+
+        # restore search path
+        p.setAdditionalSearchPath(pybullet_data.getDataPath())
+
+        # restore physics
+        p.setGravity(0, 0, -9.81)
+
+        p.setPhysicsEngineParameter(
+            fixedTimeStep=1.0 / 240.0,
+            numSolverIterations=100,
+            numSubSteps=4,
+            contactBreakingThreshold=0.001,
+            enableConeFriction=True,
+            constraintSolverType=p.CONSTRAINT_SOLVER_LCP_SI,
+            globalCFM=0.00001,
+        )
+
+        # reload plane
+        self.plane = p.loadURDF("plane.urdf")
+        self._setup_ground_friction()
+
+        # clear object tracking
+        self.objects = {}
 
     def close(self):
         """Clean up and disconnect from PyBullet."""
