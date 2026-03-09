@@ -25,7 +25,7 @@ class Controller:
         if keys.get(ord("d"), 0) & p.KEY_IS_DOWN:
             self.init_steer += (-self.steer_max - self.init_steer) * self.increase_rate_control
         # If no input of a and d, the angle will gradaully decrease and set to zero under threshold 
-        if not keys.get(ord("a"), 0) and not keys.get(ord("d"), 0) and self.init_steer < self.threshold:
+        if not keys.get(ord("a"), 0) and not keys.get(ord("d"), 0) and abs(self.init_steer) < self.threshold:  # changed these to abs bc there was a negative error that made it only work turning one side
             self.init_steer = 0
         else:
             self.init_steer  -=  self.init_steer * self.decrease_rate_control
@@ -37,7 +37,7 @@ class Controller:
         if keys.get(ord("s"), 0) & p.KEY_IS_DOWN:
             self.init_throttle += (-self.throttle_max  - self.init_throttle) * self.increase_rate_control
         # If no input of w and s, the throttle will gradaully decrease and set to zero under threshold 
-        if not keys.get(ord("w"), 0) and not keys.get(ord("s"), 0) and self.init_throttle < self.threshold:
+        if not keys.get(ord("w"), 0) and not keys.get(ord("s"), 0) and abs(self.init_throttle) < self.threshold:
             self.init_throttle = 0
         else:
             self.init_throttle  -=  self.init_throttle * self.decrease_rate_control
