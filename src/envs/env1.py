@@ -91,7 +91,7 @@ class CarEnv(gym.Env):
 
         self.sim.reset()
 
-        #create arenas and spawn cars                           # should i make this separate function(s) for readability?
+        #create arena and spawn cars                           # should i make this separate function(s) for readability?
         tries = 0
         while True:
             if tries >= 20: raise RuntimeError("Environment reset failed after 20 attempts.")
