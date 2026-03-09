@@ -61,5 +61,14 @@ class Lidar:
 
         for i, r in enumerate(results):
             self.distances[i] = r[2]  # hit_fraction
+            
+        if self.gui:
+            for i in range(self.num_beams):
+                p.addUserDebugLine(
+                    self.ray_starts[i],
+                    self.ray_ends[i],
+                    [1, 0, 0],
+                    lifeTime=0
+                )
 
         return self.distances  # already normalized
