@@ -6,3 +6,10 @@ dependencies:
   - pybullet
   - gymnasium
   - pandas
+  - numpy
+  - stable-baselines3
+  - tensorboard
+  - matplotlib
+  - tqdm
+  - rich
+  - ffmpeg

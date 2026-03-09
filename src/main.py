@@ -57,7 +57,7 @@ try:
 
         step_count += 1
 
-        step_count += 1
+        #step_count += 1
 
 except KeyboardInterrupt:
     # car_data_collector.export()

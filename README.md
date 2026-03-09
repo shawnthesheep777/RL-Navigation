@@ -9,6 +9,11 @@ conda env create -f environment.yaml
 conda activate bullet_env
 ```
 
+### Update Environment:
+```bash
+conda env update -f environment.yaml
+```
+
 ### Run:
 ```bash
 python3 -m src.main
