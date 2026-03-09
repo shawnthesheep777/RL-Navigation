@@ -29,7 +29,7 @@ class BulletSim():
         p.setPhysicsEngineParameter(
             fixedTimeStep=1.0 / 240.0,
             numSolverIterations=100,
-            numSubSteps=4,
+            numSubSteps=32,   # raised this to reduce wheel in ground penetration, which makes the car seem like its moving in steps, janky, not smooth ( was 4)
             contactBreakingThreshold=0.001,
             enableConeFriction=True,
             constraintSolverType=p.CONSTRAINT_SOLVER_LCP_SI,

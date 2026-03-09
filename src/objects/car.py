@@ -121,8 +121,10 @@ class Car:
         Returns:
             (left_speed, right_speed)
         """
-        if abs(steering_angle) < 0.001:
-            return base_speed, base_speed
+        if abs(steering_angle) < 0.01:
+            return base_speed*1.8, base_speed*1.8
+        #there was an issue that the car actually traveled faster while turning due to the 
+        # calculations right below, this is a primative fix
 
         wheelbase = self.WHEELBASE
         track_width = self.TRACK_WIDTH

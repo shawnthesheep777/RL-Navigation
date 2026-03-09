@@ -10,7 +10,7 @@ from src.sensors.lidar import Lidar
 
 # Maximum allowable throttle(speed) and rotation
 steer_max = 2
-throttle_max = 50
+throttle_max = 70   # adj from 50 to 70 
 
 #Basic Simulation setting
 sim = BulletSim()
