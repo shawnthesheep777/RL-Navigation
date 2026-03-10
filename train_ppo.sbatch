@@ -3,7 +3,7 @@
 #SBATCH -N1                            # 1 node
 #SBATCH --ntasks=16                    # 16 CPU cores
 #SBATCH --gres=gpu:1                   # request 1 GPU
-#SBATCH --mem=0                        # use all memory on node
+#SBATCH --mem=32G                      # use all memory on node
 #SBATCH -t16:00:00                     # max GPU walltime (16 hours)
 #SBATCH -oppo_train_%j.out             # output log file
 #SBATCH --mail-type=BEGIN,END,FAIL
