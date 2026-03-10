@@ -6,8 +6,13 @@ Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-tea
 ### Setup:
 ```bash
 conda env create -f environment.yaml
+
+module load anaconda3 # on Pace
 conda activate bullet_env
 ```
+
+### Pace:
+- If you are getting `Permission Denied`, do `chmod +x train_gpu.sh`
 
 ### Update Environment:
 ```bash

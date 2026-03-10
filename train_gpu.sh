@@ -7,7 +7,9 @@
 #SBATCH --time=04:00:00
 #SBATCH --output=ppo_car.out
 
-source ~/.bashrc
+module load anaconda3
 conda activate bullet_env
-cd ~/CS4641-team12
-python3 -m src.train.train_ppo
+
+cd ~/cs4641-team12
+
+python -m src.train.train_ppo
