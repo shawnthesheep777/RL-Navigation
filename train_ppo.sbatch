@@ -7,7 +7,7 @@
 #SBATCH -t16:00:00                     # max GPU walltime (16 hours)
 #SBATCH -oppo_train_%j.out             # output log file
 #SBATCH --mail-type=BEGIN,END,FAIL
-#SBATCH --mail-user=your_email@gatech.edu
+#SBATCH --mail-user=bdavis382@gatech.edu
 
 cd $SLURM_SUBMIT_DIR
 
