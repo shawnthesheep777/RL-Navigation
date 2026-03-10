@@ -11,9 +11,9 @@ conda activate bullet_env
 
 ### PACE:
 1. Visit: https://ondemand-ice.pace.gatech.edu/pun/sys/dashboard/ and navigate to files on the top
-2. Git clone the project in the pace terminal
-3. cd into project (ls to check)
-4. Run below:
+2. Git clone the project in the pace terminal (Note: Run git pull origin main to update if needed)
+4. cd into project (ls to check)
+5. Run below:
 ```bash
 sbatch train_gpu.sh
 sacct -u <gtID> # view job status
