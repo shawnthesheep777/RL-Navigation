@@ -28,7 +28,8 @@ def make_env(rank, seed=0):
 def main():
 
     # Create vectorized environments
-    NUM_ENVS = 8
+    # NUM_ENVS = 8
+    NUM_ENVS = 16 #!!!!DO NOT LEAVE THIS HERE!!!!
     env = SubprocVecEnv([make_env(i) for i in range(NUM_ENVS)])     # create 8 environments running in parallel processes
 
 
@@ -45,7 +46,7 @@ def main():
         "MlpPolicy",                    # neural network policy (fully connected)
         env,
         verbose=1,                      # print training info to console
-        device="cuda",                   # added this bc it was throwing a warning -- should i keep? idk if slows performance...
+        device="auto",                   # added this bc it was throwing a warning -- should i keep? idk if slows performance...
 
         learning_rate=3e-4,             # optimizer step size
         n_steps=2048,                   # rollout steps collected per environment before update
