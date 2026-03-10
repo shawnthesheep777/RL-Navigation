@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH -Jppo_car_train                # Job name
 #SBATCH -N1                            # 1 node
-#SBATCH --ntasks=8                     # 8 CPU cores
+#SBATCH --ntasks=16                    # 16 CPU cores
 #SBATCH --gres=gpu:1                   # request 1 GPU
 #SBATCH --mem=64G                      # use all memory on node
 #SBATCH -t16:00:00                     # max GPU walltime (16 hours)
