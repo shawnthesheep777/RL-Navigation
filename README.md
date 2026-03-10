@@ -10,13 +10,18 @@ conda activate bullet_env
 ```
 
 ### PACE:
-If you are getting `Permission Denied`, do `chmod +x train_gpu.sh` <br>
-Conda Errors: `module load anaconda3`
+1. Visit: https://ondemand-ice.pace.gatech.edu/pun/sys/dashboard/ and navigate to files on the top
+2. Git clone the project in the pace terminal (Note: Run git pull origin main to update if needed)
+4. cd into project (ls to check)
+5. Run below:
 ```bash
 sbatch train_gpu.sh
 sacct -u <gtID> # view job status
 cat ppo_car.out # output
 ```
+
+If you are getting `Permission Denied`, do `chmod +x train_gpu.sh` <br>
+Conda Errors: `module load anaconda3`
 
 ### Update Environment:
 ```bash
