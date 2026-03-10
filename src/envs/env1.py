@@ -34,19 +34,20 @@ class CarEnv(gym.Env):
         # general parameters
         self.steer_max = .6                                     # in rad, from urdf
         self.throttle_max = 50                                  # arbitrary -- change later?
-        self.current_steer = 0.0
-        self.current_throttle = 0.0
-        self.num_random_walls = num_random_walls
+        self.current_steer = 0.0                                # keep track of current input steering value
+        self.current_throttle = 0.0                             # keep track of current input throttle value
+        self.num_random_walls = num_random_walls                # number of random walls to generate in the arena
         self.num_walls = 4 + self.num_random_walls              # the 4 comes from the boundary walls
-        self.steps_max = steps_max
-        self.car_urdf = "src/urdf/realistic_car.urdf"
-        self.lidar_beams = 36
-        self.lidar_dist = 25
+        self.steps_max = steps_max                              # simulation step limit
+        self.car_urdf = "src/urdf/realistic_car.urdf"           # path to car urdf file
+        self.lidar_beams = 36                                   # number of lidar beams to generate
+        self.lidar_dist = 25                                    # distance each lidar beam shoots out
         self.obs_dim = self.lidar_beams + 7                     # +7 is the car state stuff, goal position, min_lidar
-        self.gui = gui
-        self.step_penalty = 0.01
-        self.progress_weight = 5
-        self.action_repeat = 12
+        self.gui = gui                                          # gui = True means visualize the sim
+        self.step_penalty = 0.01                                # weight to penalize each step taken
+        self.progress_weight = 5                                # weight to reward getting closer to the goal
+        self.action_repeat = 12                                 # number of times to step the simulation before updating the policy -- supposed to train faster...
+        self.prev_goal_dist = None                              # last step's distance to the goal (from the car)
         
         # simulation objects
         self.sim = BulletSim(gui=self.gui)
@@ -56,15 +57,15 @@ class CarEnv(gym.Env):
         self.lidar = None
 
         # ACTION SPACE
-        # steer, throttle
-        self.action_space = spaces.Box(
+        # steer, throttle                                       # defines an "action space" that conforms to the desired gymnasium layout
+        self.action_space = spaces.Box(                         # these values are normalized (max throttle = 1, min throttle = -1). scaled later in the step function
             low=np.array([-1, -1]),
             high=np.array([1, 1]),
             dtype=np.float32
         )
 
-        # OBSERVATION SPACE
-        self.observation_space = spaces.Box(
+        # OBSERVATION SPACE                                     # defines an "action space" that conforms to the desired gymnasium layout
+        self.observation_space = spaces.Box(                    # contains lidar beam distances (self.lidar_beams of them), distance to goal, heading angle difference to goal, forward velocity of car in its frame, yaw rate of car, steering angle, throttle value, and min lidar distance 
             low=-1,
             high=1,
             shape=(self.obs_dim,),
@@ -88,11 +89,12 @@ class CarEnv(gym.Env):
         """
         super().reset(seed=seed)
 
-        self.sim.reset()
+        self.sim.reset()                    # reset sim and relavant parameters
         self.current_steer = 0.0
         self.current_throttle = 0.0
 
-        #create arena and spawn cars                           # should i make this separate function(s) for readability?
+        #create arena and spawn cars
+        #   essentially what this while loop does is attempt to randomly spawn the goal and agent cars. if they spawn inside of something, it tries again. there is a limit to the number of tries
         tries = 0
         while True:
             if tries >= 20: raise RuntimeError("Environment reset failed after 20 attempts.")
@@ -113,25 +115,25 @@ class CarEnv(gym.Env):
                 break
             except RuntimeError:
                 print("Arena too crowded, regenerating...")
-        self.car = Car(self.sim, self.car_urdf, pos_agent, orn_agent)
+        self.car = Car(self.sim, self.car_urdf, pos_agent, orn_agent)           #coords from the while loop are passed into the car constructors
         self.goal_car = Car(self.sim, self.car_urdf, pos_goal, orn_goal)
-        self.lidar = Lidar(
-            self.car.body_id, 
+        self.lidar = Lidar(                                                     #init lidar - duh
+            self.car.body_id,                                                   #pass in car body id so lidar knows where to attach itself
             num_beams=self.lidar_beams, 
             max_distance=self.lidar_dist,
             gui = self.gui
         )
 
-        self.step_count = 0
+        self.step_count = 0                                                         # reset step count
         
         # calculate intitial distance to goal
-        pos, _ = p.getBasePositionAndOrientation(self.car.body_id)
+        pos, _ = p.getBasePositionAndOrientation(self.car.body_id)                  
         car_xy = np.array(pos[:2])
         goal_pos, _ = p.getBasePositionAndOrientation(self.goal_car.body_id)
         goal_xy = np.array(goal_pos[:2])
-        self.prev_goal_dist = np.linalg.norm(car_xy - goal_xy)
+        self.prev_goal_dist = np.linalg.norm(car_xy - goal_xy)                      # set the initial distance to the goal (for reward calcs)
         
-        obs = self._get_obs()
+        obs = self._get_obs()                                                       # get the initial observation
 
         return obs, {}
     
@@ -158,9 +160,9 @@ class CarEnv(gym.Env):
         """
         self.step_count += 1
         
-        steer = action[0] * self.steer_max
+        steer = action[0] * self.steer_max                      # convert normalized action commands into actual values
         throttle = action[1] * self.throttle_max
-        self.current_steer = steer
+        self.current_steer = steer                              # record current action commands
         self.current_throttle = throttle
 
         for _ in range(self.action_repeat):                     # run multiple physics steps per policy execution -- time saver 
@@ -168,19 +170,19 @@ class CarEnv(gym.Env):
             self.car.set_throttle(throttle, steer)
             self.sim.step()
         
-        obs = self._get_obs()
+        obs = self._get_obs()                                   # duh
         termination = self._check_termination()
         
-        terminated = termination in (
+        terminated = termination in (                           # if car has reached goal or collided with a wall, simulation ends
             Termination.GOAL_REACHED,
             Termination.COLLISION
         )
         
-        truncated = (termination == Termination.TIME_LIMIT)
+        truncated = (termination == Termination.TIME_LIMIT)     # has time limit of sim been reached?
         
-        reward = self._compute_reward(termination)
+        reward = self._compute_reward(termination)              # compute reward for this time step
 
-        info = {"termination_reason": termination.name}
+        info = {"termination_reason": termination.name}         # debug stuff
 
         return obs, reward, terminated, truncated, info
     
@@ -219,32 +221,33 @@ class CarEnv(gym.Env):
         - yaw rate of car
         - steering angle
         - throttle value
+        - minimum returned lidar distance (helps with collision avoidance)
 
         Returns:
             np.ndarray: Flattened observation vector of size `obs_dim`.
         """
        
-        MAX_DISTANCE = np.sqrt(2) * self.arena.world_size
+        MAX_DISTANCE = np.sqrt(2) * self.arena.world_size   # corner to corner dist of arena -- for normalizing positions
         MAX_SPEED = 10.0                                    # technically not true, but close enough
         MAX_YAW_RATE = 5.0                                  # technically not true, but close enough
         
-        # CAR STATE
-        pos, orn = p.getBasePositionAndOrientation(self.car.body_id)
+        # Seeker CAR STATE
+        pos, orn = p.getBasePositionAndOrientation(self.car.body_id)        # get car position and velocity (linear and angular)
         vel, ang_vel = p.getBaseVelocity(self.car.body_id)
 
         yaw = p.getEulerFromQuaternion(orn)[2]
 
         vx, vy, _ = vel
         yaw_rate = ang_vel[2]
-        forward_vel = np.cos(yaw) * vx + np.sin(yaw) * vy            # forward velocity in car frame
+        forward_vel = np.cos(yaw) * vx + np.sin(yaw) * vy                   # compute forward velocity in car frame
 
-        forward_vel = np.clip(forward_vel / MAX_SPEED, -1, 1)
+        forward_vel = np.clip(forward_vel / MAX_SPEED, -1, 1)               # clip state values - helps with training
         yaw_rate = np.clip(yaw_rate / MAX_YAW_RATE, -1, 1)
-        steering = self.current_steer / self.steer_max
+        steering = self.current_steer / self.steer_max                      # normalize current action/control values
         throttle = self.current_throttle / self.throttle_max
 
         # GOAL CAR state
-        goal_pos, _ = p.getBasePositionAndOrientation(self.goal_car.body_id)
+        goal_pos, _ = p.getBasePositionAndOrientation(self.goal_car.body_id)        # find distance between goal car and seeker car
         dx = goal_pos[0] - pos[0]
         dy = goal_pos[1] - pos[1]
         goal_dist = np.sqrt(dx**2 + dy**2)
@@ -255,9 +258,10 @@ class CarEnv(gym.Env):
         goal_angle = goal_angle / np.pi
         
         # lidar state
-        lidar = self.lidar.scan()
-        min_lidar = np.min(lidar)
+        lidar = self.lidar.scan()           # generate an array of returned lidar distances
+        min_lidar = np.min(lidar)           # this is the min returned lidar distance -- helps with training
         
+        # final observation vector
         obs = np.concatenate([
             lidar,
             [min_lidar],
@@ -282,20 +286,21 @@ class CarEnv(gym.Env):
             float: Reward for the current timestep.
         """
         
-        pos, _ = p.getBasePositionAndOrientation(self.car.body_id)
+        pos, _ = p.getBasePositionAndOrientation(self.car.body_id)                  # get seeker car position
         car_xy = np.array(pos[:2])
         
-        goal_pos, _ = p.getBasePositionAndOrientation(self.goal_car.body_id)
+        goal_pos, _ = p.getBasePositionAndOrientation(self.goal_car.body_id)        # get goal car position
         goal_xy = np.array(goal_pos[:2])
 
-        dist = np.linalg.norm(car_xy - goal_xy)
-        progress =  self.prev_goal_dist - dist
+        dist = np.linalg.norm(car_xy - goal_xy)             # distance between goal car and seeker car
+        progress =  self.prev_goal_dist - dist              # how much progress toward goal was made this time step?
         progress = np.clip(progress, -1, 1)                 # prevents explosions if the car teleports
         reward = progress * self.progress_weight
         self.prev_goal_dist = dist    
         
-        reward -= self.step_penalty
+        reward -= self.step_penalty                         # penalize every step taken to incentivize faster training
 
+        # final rewards given on termination
         if termination == Termination.GOAL_REACHED:
             reward += 100
 
@@ -333,13 +338,13 @@ class CarEnv(gym.Env):
             bool: True if the episode should end.
         """
 
-        if p.getContactPoints(self.car.body_id, self.goal_car.body_id):
+        if p.getContactPoints(self.car.body_id, self.goal_car.body_id):         # has the seeker reached the goal?
             return Termination.GOAL_REACHED
 
-        if self.arena.check_collision(self.car.body_id):
+        if self.arena.check_collision(self.car.body_id):                        # has the seeker collided with a wall?
             return Termination.COLLISION
 
-        if self.step_count > self.steps_max:
+        if self.step_count > self.steps_max:                                    # has the time limit been reached?
             return Termination.TIME_LIMIT
 
         return Termination.NONE
@@ -347,7 +352,7 @@ class CarEnv(gym.Env):
     ######################################################################################
     
     def _sample_spawn_pose(self):
-        """ search for a valid spawn location and try to spawn something there until no collision """
+        """ search for a valid spawn location and try to spawn a car there until no collision """
         half_size = self.arena.world_size / 2
         margin = 0.8
         max_attempts = 200
@@ -363,13 +368,13 @@ class CarEnv(gym.Env):
             orn = p.getQuaternionFromEuler([0, 0, yaw])
 
             if not self._spawn_collides(pos, orn):
-                return pos, orn
+                return pos, orn                                         # returns position of successful spawn location to be used for spawning the actual car
         
         raise RuntimeError("Failed to find valid spawn location.")
             
     #######################################################################################
     
-    def _spawn_collides(self, pos, orn):
+    def _spawn_collides(self, pos, orn):                                # helper method for _sample_spawn_pose()
         """ spawn a car and see if it collides with anything """
         temp_car = p.loadURDF(self.car_urdf, pos, orn)
 
