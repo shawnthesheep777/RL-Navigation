@@ -16,5 +16,6 @@ conda env update -f environment.yaml
 
 ### Run:
 ```bash
-python3 -m src.main
+python3 -m src.main            # initial testing
+python3 -m src.train.train_ppo # training
 ```

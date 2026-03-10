@@ -45,7 +45,7 @@ def main():
         "MlpPolicy",                    # neural network policy (fully connected)
         env,
         verbose=1,                      # print training info to console
-        device="cpu",                   # added this bc it was throwing a warning -- should i keep? idk if slows performance...
+        device="cuda",                   # added this bc it was throwing a warning -- should i keep? idk if slows performance...
 
         learning_rate=3e-4,             # optimizer step size
         n_steps=2048,                   # rollout steps collected per environment before update
