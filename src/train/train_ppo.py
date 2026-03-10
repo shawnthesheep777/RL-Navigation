@@ -75,8 +75,8 @@ def main():
 
     # Train
     model.learn(
-        #total_timesteps=10_000_000,             # total environment steps to train for
-        total_timesteps=50_000,
+        total_timesteps=10_000_000,             # total environment steps to train for
+        #total_timesteps=50_000,
         callback=checkpoint_callback,           # save checkpoints during training
         progress_bar=True
     )
