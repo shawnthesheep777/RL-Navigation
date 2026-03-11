@@ -60,7 +60,7 @@ def main():
     }
     
     NUM_ENVS = 8
-    total_timesteps = 200_000
+    total_timesteps = 2_000_000
     
     
     # Create vectorized environments
