@@ -9,6 +9,17 @@ conda env create -f environment.yaml
 conda activate bullet_env
 ```
 
+### Update Environment:
+```bash
+conda env update -f environment.yaml
+```
+
+### Run:
+```bash
+python3 -m src.main            # initial testing
+python3 -m src.train.train_ppo # training
+```
+
 ### PACE:
 1. Visit: https://ondemand-ice.pace.gatech.edu/pun/sys/dashboard/ and navigate to files on the top
 2. Git clone the project in the pace terminal (Note: Run git pull origin main to update if needed)
@@ -23,20 +34,45 @@ cat ppo_car.out # output
 If you are getting `Permission Denied`, do `chmod +x train_gpu.sh` <br>
 Conda Errors: `module load anaconda3`
 
-### Update Environment:
-```bash
-conda env update -f environment.yaml
-```
 
-### Run:
+### Pace flow ben's using
+-ssh into pace
 ```bash
-python3 -m src.main            # initial testing
-python3 -m src.train.train_ppo # training
+ssh gburdell3@login-ice.pace.gatech.edu
 ```
+-make sure repo on pace is updated to the branch you want (if doing this for the first time, must clone the repo onto pace)<br>
+-now request access for compute node
+```bash
+srun --pty --partition=coc-gpu --gres=gpu:1 --mem=32G --cpus-per-task=16 bash
+```
+-load anaconda module to use conda env <br>
+-cd into the repo location on the cluster
+```bash
+module load anaconda3
+conda activate bullet_env
+```
+-train
+```bash
+python -m src.train.train_ppo
+```
+*after training, one option to visualize stuff is to push the created log files back to the origin branch, and then do gui stuff (plotting, model-visualization) on my pc...
 
 
 ### Plot training results
 ```bash
 python -m src.train.plot_results                            # plot all runs
-python -m src.train.plot_results run_2026_03_11_14_02_33    # plot specific run
+python -m src.train.plot_results run_2026_03_11_14_02_33    # plot specific run -- change run to match desired
+```
+*Note: runs can be found in the logs folder. every iteration of train_ppo creates a new run
+
+### visualize a trained model
+```bash
+python -m src.train.vis_trained_policy --run run_2026_03_11_13_31_24    #change run to match desired
+```
+
+### git reminders
+```bash
+git add .       #stage all current changes
+git commit -m   #commit changes
+git push        #push commit to remote
 ```
