@@ -15,13 +15,12 @@ from src.envs.env1 import CarEnv
 
 # Environment factory
 def make_env(rank, seed=0):
-    """ This allows it to spawn multiple env copies for parallel training. """
     def _init():
-        env = CarEnv(num_random_walls=15)           # create car navigation environment
-        env = Monitor(env)                          # record episode reward, length, etc.
-        env.reset(seed=seed + rank)                 # give each environment a different random seed
+        env = CarEnv(num_random_walls=15)
+        env = Monitor(env, f"./logs/monitor_{rank}.csv")
+        env.reset(seed=seed + rank)
         return env
-    return _init                                    # return the function itself (not the env)
+    return _init                           # return the function itself (not the env)
 
 
 
@@ -46,7 +45,7 @@ def main():
         "MlpPolicy",                    # neural network policy (fully connected)
         env,
         verbose=1,                      # print training info to console
-        device="auto",                   # added this bc it was throwing a warning -- should i keep? idk if slows performance...
+        device="cpu",                   # added this bc it was throwing a warning -- should i keep? idk if slows performance...
 
         learning_rate=3e-4,             # optimizer step size
         n_steps=2048,                   # rollout steps collected per environment before update
@@ -76,7 +75,7 @@ def main():
     # Train
     model.learn(
         #total_timesteps=10_000_000,             # total environment steps to train for
-        total_timesteps=20_000,
+        total_timesteps=10_000,
         callback=checkpoint_callback,           # save checkpoints during training
         progress_bar=True
     )
