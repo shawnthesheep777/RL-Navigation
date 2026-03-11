@@ -41,19 +41,19 @@ Conda Errors: `module load anaconda3`
 ssh gburdell3@login-ice.pace.gatech.edu
 ```
 -make sure repo on pace is updated to the branch you want (if doing this for the first time, must clone the repo onto pace)<br>
--now request access for compute node
-```bash
-srun --pty --partition=coc-gpu --gres=gpu:1 --mem=32G --cpus-per-task=16 bash
-```
--load anaconda module to use conda env <br>
--cd into the repo location on the cluster
+-cd into the repo location on the cluster<br>
+-load anaconda module to use conda env 
 ```bash
 module load anaconda3
 conda activate bullet_env
 ```
 -train
 ```bash
-python -m src.train.train_ppo
+sbatch train_ppo.sbatch
+```
+-check to see if job is still running
+```bash
+watch squeue -u $USER
 ```
 *after training, one option to visualize stuff is to push the created log files back to the origin branch, and then do gui stuff (plotting, model-visualization) on my pc...
 
@@ -63,7 +63,8 @@ python -m src.train.train_ppo
 python -m src.train.plot_results                            # plot all runs
 python -m src.train.plot_results run_2026_03_11_14_02_33    # plot specific run -- change run to match desired
 ```
-*Note: runs can be found in the logs folder. every iteration of train_ppo creates a new run
+*Note: runs can be found in the logs folder. every iteration of train_ppo creates a new run<br>
+**Also, the plot_results.py script generates a plot and saves it in the logs folder under the pertinent run...
 
 ### visualize a trained model
 ```bash

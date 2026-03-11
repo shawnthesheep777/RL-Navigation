@@ -15,6 +15,8 @@ from stable_baselines3.common.callbacks import CheckpointCallback
 
 from src.envs.env1 import CarEnv
 
+#from src.train.plot_results import plot_run
+
 
 
 # Environment factory
@@ -124,6 +126,7 @@ def main():
     model.save(f"{log_dir}/ppo_car_final")
     env.save(f"{log_dir}/vecnormalize.pkl")
 
+    #plot_run(log_dir)      #add this in later after testing. for now, just call manually
 
     env.close()                                 # cleanly shut everything down
     
