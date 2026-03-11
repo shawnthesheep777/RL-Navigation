@@ -33,3 +33,10 @@ conda env update -f environment.yaml
 python3 -m src.main            # initial testing
 python3 -m src.train.train_ppo # training
 ```
+
+
+### Plot training results
+```bash
+python -m src.train.plot_results                            # plot all runs
+python -m src.train.plot_results run_2026_03_11_14_02_33    # plot specific run
+```

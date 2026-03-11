@@ -1,5 +1,9 @@
 
 # to visualize training stats in real time, run: tensorboard --logdir ./ppo_car_tensorboard/
+import time
+import os
+import json
+from datetime import datetime
 
 import gymnasium as gym
 import numpy as np
@@ -14,22 +18,53 @@ from src.envs.env1 import CarEnv
 
 
 # Environment factory
-def make_env(rank, seed=0):
+def make_env(rank, log_dir, env_params, seed=0):
     def _init():
-        env = CarEnv(num_random_walls=15)
-        env = Monitor(env, f"./logs/monitor_{rank}.csv")
+        env = CarEnv(**env_params)
+        env = Monitor(
+            env,
+            f"{log_dir}/monitor_{rank}.csv",
+            info_keywords=("termination_reason",)
+        )
         env.reset(seed=seed + rank)
         return env
-    return _init                           # return the function itself (not the env)
+    return _init
 
 
 
 def main():
+    timestamp = datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
+    log_dir = f"./logs/run_{timestamp}"
+    os.makedirs(log_dir, exist_ok=True)
 
-    # Create vectorized environments
+    env_params = {
+        "num_random_walls": 15,
+        "steps_max": 1000,
+        "step_penalty": 0.01,
+        "progress_weight": 5,
+        "collision_weight" : 100,
+        "goal_reached_weight" : 100
+    }
+    
+    ppo_params = {
+        "learning_rate": 3e-4,
+        "n_steps": 2048,
+        "batch_size": 512,
+        "n_epochs": 10,
+        "gamma": 0.99,
+        "gae_lambda": 0.95,
+        "clip_range": 0.2,
+        "ent_coef": 0.01
+    }
+    
     NUM_ENVS = 8
-    #NUM_ENVS = 16 #!!!!DO NOT LEAVE THIS HERE!!!!
-    env = SubprocVecEnv([make_env(i) for i in range(NUM_ENVS)])     # create 8 environments running in parallel processes
+    total_timesteps = 10_000
+    
+    
+    # Create vectorized environments
+    env = SubprocVecEnv(
+        [make_env(i, log_dir, env_params) for i in range(NUM_ENVS)]
+    )                                                                    # create 8 environments running in parallel processes
 
 
     env = VecNormalize(
@@ -42,23 +77,12 @@ def main():
 
     # PPO model
     model = PPO(
-        "MlpPolicy",                    # neural network policy (fully connected)
+        "MlpPolicy",
         env,
-        verbose=1,                      # print training info to console
-        device="cpu",                   # added this bc it was throwing a warning -- should i keep? idk if slows performance...
-
-        learning_rate=3e-4,             # optimizer step size
-        n_steps=2048,                   # rollout steps collected per environment before update
-        batch_size=512,                 # minibatch size during gradient updates
-        n_epochs=10,                    # number of passes over each rollout batch
-
-        gamma=0.99,                     # reward discount factor (future reward importance)
-        gae_lambda=0.95,                # bias/variance tradeoff for advantage estimation
-        clip_range=0.2,                 # PPO policy update clipping threshold
-
-        ent_coef=0.01,                  # entropy bonus (encourages exploration)
-
-        tensorboard_log="./ppo_car_tensorboard/"    # directory for TensorBoard training logs
+        verbose=1,
+        device="cpu",
+        tensorboard_log=log_dir,
+        **ppo_params
     )
 
 
@@ -73,20 +97,32 @@ def main():
 
 
     # Train
+    start_time = time.time()
     model.learn(
         #total_timesteps=10_000_000,             # total environment steps to train for
-        total_timesteps=10_000,
+        total_timesteps=total_timesteps,
         callback=checkpoint_callback,           # save checkpoints during training
         progress_bar=True
     )
+    elapsed_time = time.time() - start_time  # in seconds
+    
+    
+    with open(f"{log_dir}/config.json", "w") as f:
+        json.dump(
+            {
+                "env_params": env_params,
+                "ppo_params": ppo_params,
+                "num_envs": NUM_ENVS,
+                "total_timesteps": total_timesteps,
+                "training_time_sec": elapsed_time
+            },
+            f,
+            indent=4
+        )
 
-    model.save("ppo_car_final")                 # save the trained policy network
-
-
-    # save normalization statistics
-        # VecNormalize keeps running statistics for scaling obs/rewards.
-        # These MUST be saved or evaluation will break.
-    env.save("vecnormalize.pkl")
+    # save models
+    model.save(f"{log_dir}/ppo_car_final")
+    env.save(f"{log_dir}/vecnormalize.pkl")
 
 
     env.close()                                 # cleanly shut everything down

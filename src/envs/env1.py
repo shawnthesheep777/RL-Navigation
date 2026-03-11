@@ -22,7 +22,16 @@ class CarEnv(gym.Env):
     receives observations consisting of vehicle state, wall geometry, and
     the goal location.
     """
-    def __init__(self, num_random_walls=15, steps_max = 1000, gui=False):
+    def __init__(
+        self, 
+        num_random_walls=15, 
+        steps_max = 1000, 
+        gui=False,
+        step_penalty=0.01,
+        progress_weight = 5,
+        collision_weight = 100,
+        goal_reached_weight = 100
+    ):
         """Initialize the simulation environment.
 
         Args:
@@ -44,8 +53,10 @@ class CarEnv(gym.Env):
         self.lidar_dist = 25                                    # distance each lidar beam shoots out
         self.obs_dim = self.lidar_beams + 7                     # +7 is the car state stuff, goal position, min_lidar
         self.gui = gui                                          # gui = True means visualize the sim
-        self.step_penalty = 0.01                                # weight to penalize each step taken
-        self.progress_weight = 5                                # weight to reward getting closer to the goal
+        self.step_penalty = step_penalty                        # weight to penalize each step taken
+        self.progress_weight = progress_weight                  # weight to reward getting closer to the goal
+        self.collision_weight = collision_weight
+        self.goal_reached_weight = goal_reached_weight
         self.action_repeat = 12                                 # number of times to step the simulation before updating the policy -- supposed to train faster...
         self.prev_goal_dist = None                              # last step's distance to the goal (from the car)
         
@@ -302,10 +313,10 @@ class CarEnv(gym.Env):
 
         # final rewards given on termination
         if termination == Termination.GOAL_REACHED:
-            reward += 100
+            reward += self.goal_reached_weight
 
         if termination == Termination.COLLISION:
-            reward -= 100
+            reward -= self.collision_weight
 
         return reward
     
