@@ -25,7 +25,7 @@ class Lidar:
         self.directions = np.stack(
             [np.cos(self.angles), np.sin(self.angles)], axis=1
         )
-
+        print(self.directions.shape)
         # Preallocate ray buffers
         self.ray_starts = np.zeros((num_beams, 3))
         self.ray_ends = np.zeros((num_beams, 3))
@@ -62,6 +62,10 @@ class Lidar:
 
         for i, r in enumerate(results):
             self.distances[i] = r[2]  # hit_fraction
+            
+            # Update raycaster end position 
+            self.ray_ends[i, 0] = pos[0] + world_dirs[i, 0] * self.max_distance * r[2]
+            self.ray_ends[i, 1] = pos[1] + world_dirs[i, 1] * self.max_distance * r[2]
             
         if self.gui:
             if self.debug_ids is None:
