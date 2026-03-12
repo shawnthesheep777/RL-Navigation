@@ -63,7 +63,8 @@ def main():
         "progress_weight": 5,
         "collision_weight": 100,
         "goal_reached_weight": 100,
-        "lidar_beams": 8
+        "lidar_beams": 36,
+        "heading_weight": 0.5
     }
 
     ppo_params = {

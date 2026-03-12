@@ -14,12 +14,17 @@ def plot_run(run_path):
 
     df = load_results(run_path)
 
+    # reward
     x, y = ts2xy(df, "timesteps")
-
     reward_smooth = pd.Series(y).rolling(50).mean()
 
+    # success rate
     success = (df["termination_reason"] == "GOAL_REACHED").astype(int)
     success_rate = success.rolling(50).mean()
+
+    # episode length
+    ep_len = df["l"]
+    ep_len_smooth = ep_len.rolling(50).mean()
 
     with open(os.path.join(run_path, "config.json")) as f:
         config = json.load(f)
@@ -28,6 +33,9 @@ def plot_run(run_path):
 
     plt.plot(x, reward_smooth, label="Reward (smoothed)")
     plt.plot(x[:len(success_rate)], success_rate, label="Success Rate")
+
+    # NEW: episode length
+    plt.plot(x[:len(ep_len_smooth)], ep_len_smooth, label="Episode Length")
 
     plt.xlabel("Timesteps")
     plt.ylabel("Value")
