@@ -1,6 +1,5 @@
 #!/bin/bash
 #SBATCH --job-name=ppo_car
-#SBATCH --partition=coc-gpu
 #SBATCH --gres=gpu:4
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
