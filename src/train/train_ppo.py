@@ -77,7 +77,7 @@ def main():
     }
 
     NUM_ENVS = 8
-    total_timesteps = 5_000_000
+    total_timesteps = 200_000
 
 
     with open(f"{log_dir}/config.json", "w") as f:
