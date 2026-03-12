@@ -30,7 +30,8 @@ class CarEnv(gym.Env):
         step_penalty=0.01,
         progress_weight = 5,
         collision_weight = 100,
-        goal_reached_weight = 100
+        goal_reached_weight = 100,
+        lidar_beams = 36
     ):
         """Initialize the simulation environment.
 
@@ -49,7 +50,7 @@ class CarEnv(gym.Env):
         self.num_walls = 4 + self.num_random_walls              # the 4 comes from the boundary walls
         self.steps_max = steps_max                              # simulation step limit
         self.car_urdf = "src/urdf/realistic_car.urdf"           # path to car urdf file
-        self.lidar_beams = 36                                   # number of lidar beams to generate
+        self.lidar_beams = lidar_beams                          # number of lidar beams to generate
         self.lidar_dist = 25                                    # distance each lidar beam shoots out
         self.obs_dim = self.lidar_beams + 7                     # +7 is the car state stuff, goal position, min_lidar
         self.gui = gui                                          # gui = True means visualize the sim
