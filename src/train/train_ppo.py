@@ -45,9 +45,9 @@ def main():
         "MlpPolicy",                    # neural network policy (fully connected)
         env,
         verbose=1,                      # print training info to console
-        device="cuda",                   # added this bc it was throwing a warning -- should i keep? idk if slows performance...
+        device="auto",                  
 
-        learning_rate=3e-4,             # optimizer step size
+        learning_rate=1e-3,             # optimizer step size
         n_steps=2048,                   # rollout steps collected per environment before update
         batch_size=512,                 # minibatch size during gradient updates
         n_epochs=10,                    # number of passes over each rollout batch
@@ -56,7 +56,7 @@ def main():
         gae_lambda=0.95,                # bias/variance tradeoff for advantage estimation
         clip_range=0.2,                 # PPO policy update clipping threshold
 
-        ent_coef=0.01,                  # entropy bonus (encourages exploration)
+        ent_coef=0.005,                  # entropy bonus (encourages exploration)
 
         tensorboard_log="./ppo_car_tensorboard/"    # directory for TensorBoard training logs
     )
@@ -74,8 +74,7 @@ def main():
 
     # Train
     model.learn(
-        #total_timesteps=10_000_000,             # total environment steps to train for
-        total_timesteps=50_000,
+        total_timesteps=2_000_000,
         callback=checkpoint_callback,           # save checkpoints during training
         progress_bar=True
     )

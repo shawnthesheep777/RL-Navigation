@@ -302,10 +302,10 @@ class CarEnv(gym.Env):
 
         # final rewards given on termination
         if termination == Termination.GOAL_REACHED:
-            reward += 100
+            reward += 5
 
         if termination == Termination.COLLISION:
-            reward -= 100
+            reward -= 5
 
         return reward
     
