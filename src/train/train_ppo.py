@@ -60,7 +60,7 @@ def main():
         "num_random_walls": 15,
         "steps_max": 1000,
         "step_penalty": 0.01,
-        "progress_weight": 5,
+        "progress_weight": 10,
         "collision_weight": 100,
         "goal_reached_weight": 100
     }
@@ -99,33 +99,40 @@ def main():
     )
 
 
-    # Load normalization stats from previous run
-    env = VecNormalize.load(
-        "logs/run_2026_03_11_15_51_58/vecnormalize.pkl",
-        env
-    )
-
-    env.training = True
-    env.norm_reward = True
-
-
-    # Resume training from checkpoint
-    model = PPO.load(
-        "models/ppo_car_9600000_steps.zip",  # <-- change to latest checkpoint
-        env=env,
-        device="cpu"
-    )
-
-
-    # Original training call (for fresh runs)
-    # model = PPO(
-    #     "MlpPolicy",
-    #     env,
-    #     verbose=1,
-    #     device="cpu",
-    #     tensorboard_log=log_dir,
-    #     **ppo_params
+    # # Load normalization stats from previous run
+    # env = VecNormalize.load(
+    #     "logs/run_2026_03_11_15_51_58/vecnormalize.pkl",
+    #     env
     # )
+
+    # env.training = True
+    # env.norm_reward = True
+
+
+    # # Resume training from checkpoint
+    # model = PPO.load(
+    #     "models/ppo_car_9600000_steps.zip",  # <-- change to latest checkpoint
+    #     env=env,
+    #     device="cpu"
+    # )
+
+
+    #Original training call (for fresh runs)
+    env = VecNormalize(
+        env,
+        norm_obs=True,                  # normalize observations
+        norm_reward=True,               # normalize rewards
+        clip_obs=10.0                   # clip extreme normalized values
+    )
+    
+    model = PPO(
+        "MlpPolicy",
+        env,
+        verbose=1,
+        device="cpu",
+        tensorboard_log=log_dir,
+        **ppo_params
+    )
 
 
     # Save intermediate models inside run directory
