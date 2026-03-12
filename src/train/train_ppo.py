@@ -11,8 +11,6 @@ from stable_baselines3.common.callbacks import CheckpointCallback
 
 from src.envs.env1 import CarEnv
 
-
-
 # Environment factory
 def make_env(rank, seed=0):
     """ This allows it to spawn multiple env copies for parallel training. """
@@ -23,15 +21,11 @@ def make_env(rank, seed=0):
         return env
     return _init                                    # return the function itself (not the env)
 
-
-
 def main():
 
     # Create vectorized environments
     NUM_ENVS = 8
     env = SubprocVecEnv([make_env(i) for i in range(NUM_ENVS)])     # create 8 environments running in parallel processes
-
-
     env = VecNormalize(
         env,
         norm_obs=True,                  # normalize observations
@@ -61,8 +55,6 @@ def main():
         tensorboard_log="./ppo_car_tensorboard/"    # directory for TensorBoard training logs
     )
 
-
-
     # Save checkpoints (This prevents losing training progress if something crashes)
     checkpoint_callback = CheckpointCallback(
         save_freq=200_000,
@@ -70,24 +62,19 @@ def main():
         name_prefix="ppo_car"
     )
 
-
-
     # Train
     model.learn(
         #total_timesteps=10_000_000,             # total environment steps to train for
-        total_timesteps=50_000,
+        total_timesteps=20_000_000,
         callback=checkpoint_callback,           # save checkpoints during training
         progress_bar=True
     )
 
     model.save("ppo_car_final")                 # save the trained policy network
-
-
     # save normalization statistics
         # VecNormalize keeps running statistics for scaling obs/rewards.
         # These MUST be saved or evaluation will break.
     env.save("vecnormalize.pkl")
-
 
     env.close()                                 # cleanly shut everything down
     

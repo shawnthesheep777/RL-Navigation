@@ -41,7 +41,7 @@ class CarEnv(gym.Env):
         self.steps_max = steps_max                              # simulation step limit
         self.car_urdf = "src/urdf/realistic_car.urdf"           # path to car urdf file
         self.lidar_beams = 36                                   # number of lidar beams to generate
-        self.lidar_dist = 25                                    # distance each lidar beam shoots out
+        self.lidar_dist = 9                                    # distance each lidar beam shoots out
         self.obs_dim = self.lidar_beams + 7                     # +7 is the car state stuff, goal position, min_lidar
         self.gui = gui                                          # gui = True means visualize the sim
         self.step_penalty = 0.01                                # weight to penalize each step taken
@@ -305,31 +305,27 @@ class CarEnv(gym.Env):
 
         # Creating Reward Term for obstacle 
         if np.any(self.obstacle):
-
+            print("Obstacle Activation")
             # When obstacle in the front
             if self.obstacle[0]:
                 if self.current_steer != 0 and self.current_throttle > 0:
-                    reward -= 10
+                    reward -= 5
 
             # When obstacle in the back
             if self.obstacle[1]:
                 if self.current_throttle < 0:
-                    reward -= 10
+                    reward -= 5
 
             # When obstacle on the right
             if self.obstacle[2]:
                 if self.current_steer > 0:   # steering right toward obstacle
-                    reward -= 10
+                    reward -= 5
 
             # When obstacle on the left
             if self.obstacle[3]:
                 if self.current_steer < 0:   # steering left toward obstacle
-                    reward -= 10
+                    reward -= 5
             
-
-            
-
-
         # final rewards given on termination
         if termination == Termination.GOAL_REACHED:
             reward += 100
