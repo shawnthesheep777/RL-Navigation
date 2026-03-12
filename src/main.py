@@ -5,7 +5,7 @@ from src.objects.arena import Arena
 from src.objects.car import Car
 from src.objects.data import CarDataCollector
 from src.control.control import Controller
-from src.sensors.lidar import Lidar
+from src.sensors.fast_lidar import Lidar
 # from src.objects.hills import Hills
 
 # Maximum allowable throttle(speed) and rotation
@@ -27,20 +27,28 @@ car_data_collector = CarDataCollector(car)
 contorller = Controller(car,steer_max,throttle_max)
 
 #Sensor 
-lidar = Lidar(car.body_id,[0,0,0.15])
+lidar = Lidar(body_id=car.body_id,gui = True)
 
 # Main loop
 time.sleep(2)  # keep this to initialize everything before starting
 step_count = 0
 was_colliding = False
+
+
 try:
     while True:
+
 
         # Keyboard control on
         contorller.control_keyboard()
         
         # Lidar activate on 
-        # lidar.ray_activate()
+        distance,obstacle = lidar.scan()
+        #if step_count % 100 == 0:
+        #    print(obstacle)
+        
+        
+
 
         if step_count % 240 == 0:
             car_data_collector.save_car_state()

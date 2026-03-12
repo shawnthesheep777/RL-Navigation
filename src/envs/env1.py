@@ -71,6 +71,9 @@ class CarEnv(gym.Env):
             shape=(self.obs_dim,),
             dtype=np.float32
         )
+
+        # Obstacle 
+        self.obstacle  = []
         
         
         
@@ -258,7 +261,7 @@ class CarEnv(gym.Env):
         goal_angle = goal_angle / np.pi
         
         # lidar state
-        lidar = self.lidar.scan()           # generate an array of returned lidar distances
+        lidar, self.obstacle = self.lidar.scan()           # generate an array of returned lidar distances
         min_lidar = np.min(lidar)           # this is the min returned lidar distance -- helps with training
         
         # final observation vector
@@ -299,6 +302,33 @@ class CarEnv(gym.Env):
         self.prev_goal_dist = dist    
         
         reward -= self.step_penalty                         # penalize every step taken to incentivize faster training
+
+        # Creating Reward Term for obstacle 
+        if np.any(self.obstacle):
+
+            # When obstacle in the front
+            if self.obstacle[0]:
+                if self.current_steer != 0 and self.current_throttle > 0:
+                    reward -= 10
+
+            # When obstacle in the back
+            if self.obstacle[1]:
+                if self.current_throttle < 0:
+                    reward -= 10
+
+            # When obstacle on the right
+            if self.obstacle[2]:
+                if self.current_steer > 0:   # steering right toward obstacle
+                    reward -= 10
+
+            # When obstacle on the left
+            if self.obstacle[3]:
+                if self.current_steer < 0:   # steering left toward obstacle
+                    reward -= 10
+            
+
+            
+
 
         # final rewards given on termination
         if termination == Termination.GOAL_REACHED:

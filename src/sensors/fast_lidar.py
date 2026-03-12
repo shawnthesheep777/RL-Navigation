@@ -1,5 +1,6 @@
 import pybullet as p
 import numpy as np
+import math
 
 
 class Lidar:
@@ -8,8 +9,8 @@ class Lidar:
     def __init__(self, 
                  body_id, 
                  num_beams=36, 
-                 max_distance=25.0, 
-                 fov=2*np.pi,
+                 max_distance=10.0, 
+                 fov=np.pi,
                  gui = False):
 
         self.body_id = body_id
@@ -19,19 +20,46 @@ class Lidar:
         self.debug_ids = None
 
         # Precompute beam angles
-        self.angles = np.linspace(-fov/2, fov/2, num_beams)
+        self.angles = np.linspace(0, 2*fov, num_beams, endpoint=False)
 
         # Precompute unit directions
         self.directions = np.stack(
             [np.cos(self.angles), np.sin(self.angles)], axis=1
         )
-        print(self.directions.shape)
+
+        # 70 100, 160 200, 250 290, 20 340 
+        self.Left_degree = np.deg2rad([70,100])  
+        self.Back_degree = np.deg2rad([160,200])
+        self.Right_degree = np.deg2rad([250,290])
+        self.Front_degree = np.deg2rad([20,340])
+
+        # Create boolean masks for each direction
+        Front_mask = (np.abs(self.angles) <= self.Front_degree[0]) | (np.abs(self.angles) >= self.Front_degree[1])
+        Left_mask  = (np.abs(self.angles) >= self.Left_degree[0])  & (np.abs(self.angles) <= self.Left_degree[1])
+        Back_mask  = (np.abs(self.angles) >= self.Back_degree[0])  & (np.abs(self.angles) <= self.Back_degree[1])
+        Right_mask = (np.abs(self.angles) >= self.Right_degree[0]) & (np.abs(self.angles) <= self.Right_degree[1])
+
+        # Get indices directly using np.where
+        self.Front_index = np.where(Front_mask)[0]
+        #print("self.Front_index",self.Front_index)
+        self.Left_index  = np.where(Left_mask)[0]
+        #print("self.Left_index ",self.Left_index )
+        self.Back_index  = np.where(Back_mask)[0]
+        #print("self.Back_index", self.Back_index)
+        self.Right_index = np.where(Right_mask)[0]
+        #print("self.Right_index",self.Right_index)
+
+        # Combine all indices
+        self.All_index = np.concatenate([self.Front_index, self.Left_index, self.Back_index, self.Right_index])
+        #print(" self.All_index",self.All_index)
+
         # Preallocate ray buffers
         self.ray_starts = np.zeros((num_beams, 3))
         self.ray_ends = np.zeros((num_beams, 3))
 
         # Distance output buffer
         self.distances = np.zeros(num_beams)
+
 
     def scan(self):
         """Perform lidar scan."""
@@ -61,32 +89,57 @@ class Lidar:
         results = p.rayTestBatch(self.ray_starts, self.ray_ends)
 
         for i, r in enumerate(results):
-            self.distances[i] = r[2]  # hit_fraction
             
             # Update raycaster end position 
             self.ray_ends[i, 0] = pos[0] + world_dirs[i, 0] * self.max_distance * r[2]
             self.ray_ends[i, 1] = pos[1] + world_dirs[i, 1] * self.max_distance * r[2]
             
+            # Update distance from body to object distance
+            self.distances[i] = r[2]
+
+        
+        self.front_obstacle = np.any(self.distances[self.Front_index] <= 0.17)
+        self.back_obstacle  = np.any(self.distances[self.Back_index] <= 0.17)
+        self.right_obstacle = np.any(self.distances[self.Right_index] <= 0.17)
+        self.left_obstacle  = np.any(self.distances[self.Left_index] <= 0.17)
+        self.detect_obstacle = np.array([self.front_obstacle,self.back_obstacle,self.right_obstacle,self.left_obstacle])        
+        
         if self.gui:
             if self.debug_ids is None:
                 self.debug_ids = []
                 for i in range(self.num_beams):
-                    line_id = p.addUserDebugLine(
-                        self.ray_starts[i],
-                        self.ray_ends[i],
-                        [1, 0, 0],
-                        lifeTime=0
-                    )
+                    if i in self.Front_index:
+                        line_id = p.addUserDebugLine(
+                            self.ray_starts[i],
+                            self.ray_ends[i],
+                            [1, 0, 0],
+                            lifeTime=0
+                        )
+                    else:
+                          line_id = p.addUserDebugLine(
+                            self.ray_starts[i],
+                            self.ray_ends[i],
+                            [1, 1, 1],
+                            lifeTime=0
+                        )
                     self.debug_ids.append(line_id)
 
             else:
                 for i in range(self.num_beams):
-                    p.addUserDebugLine(
-                        self.ray_starts[i],
-                        self.ray_ends[i],
-                        [1, 0, 0],
-                        replaceItemUniqueId=self.debug_ids[i]
-                    )
+                    if i in self.Front_index:
+                        p.addUserDebugLine(
+                            self.ray_starts[i],
+                            self.ray_ends[i],
+                            [1, 0, 0],
+                            replaceItemUniqueId=self.debug_ids[i]
+                        )
+                    else:
+                        p.addUserDebugLine(
+                            self.ray_starts[i],
+                            self.ray_ends[i],
+                            [1, 1, 1],
+                            replaceItemUniqueId=self.debug_ids[i]
+                        )
             
 
-        return self.distances  # already normalized
+        return self.distances, self.detect_obstacle # already normalized
