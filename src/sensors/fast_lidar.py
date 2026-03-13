@@ -8,12 +8,14 @@ class Lidar:
 
     def __init__(self, 
                  body_id, 
+                 goal_id,
                  num_beams=36, 
-                 max_distance=10.0, 
+                 max_distance=1.0, 
                  fov=np.pi,
                  gui = False):
 
         self.body_id = body_id
+        self.goal_body_id = goal_id
         self.num_beams = num_beams
         self.max_distance = max_distance
         self.gui = gui
@@ -97,21 +99,53 @@ class Lidar:
             # Update distance from body to object distance
             self.distances[i] = r[2]
 
+        # Get the object IDs hit by rays in each direction
+        front_hits = np.array([results[i][0] for i in self.Front_index])
+        back_hits  = np.array([results[i][0] for i in self.Back_index])
+        right_hits = np.array([results[i][0] for i in self.Right_index])
+        left_hits  = np.array([results[i][0] for i in self.Left_index])
 
-        # Lidar laser index that is in the boundary 
-        self.Front_obstacle_index = self.Front_index[self.distances[self.Front_index] <= 0.17]
-        self.Back_obstacle_index = self.Back_index[self.distances[self.Back_index] <= 0.17]
-        self.Right_obstacle_index = self.Right_index[self.distances[self.Right_index] <= 0.17]
-        self.Left_obstacle_index = self.Left_index[self.distances[self.Left_index] <= 0.17]
-        self.All_obstacle_index = np.concatenate([ self.Front_obstacle_index ,self.Back_obstacle_index,self.Right_obstacle_index,self.Left_obstacle_index ])
+        # Filter rays that are within distance and NOT hitting goal
+        self.Front_obstacle_index = self.Front_index[(self.distances[self.Front_index] <= 0.17) & (front_hits != self.goal_body_id)]
+        self.Back_obstacle_index  = self.Back_index[(self.distances[self.Back_index] <= 0.17) & (back_hits  != self.goal_body_id)]
+        self.Right_obstacle_index = self.Right_index[(self.distances[self.Right_index] <= 0.17) & (right_hits != self.goal_body_id)]
+        self.Left_obstacle_index  = self.Left_index[(self.distances[self.Left_index] <= 0.17) & (left_hits  != self.goal_body_id)]
 
-        # Check if there is obstacle at each direction 
-        self.front_obstacle = np.any(self.distances[self.Front_index] <= 0.17)
-        self.back_obstacle  = np.any(self.distances[self.Back_index] <= 0.17)
-        self.right_obstacle = np.any(self.distances[self.Right_index] <= 0.17)
-        self.left_obstacle  = np.any(self.distances[self.Left_index] <= 0.17)
+        # Combine all obstacle indices
+        self.All_obstacle_index = np.concatenate([self.Front_obstacle_index,
+                                                self.Back_obstacle_index,
+                                                self.Right_obstacle_index,
+                                                self.Left_obstacle_index])
+        
+
+
+        # Check if there is obstacle in each direction
+        # FRONT
+        if np.any(front_hits == self.goal_body_id):
+            self.front_obstacle = False
+        else:
+            self.front_obstacle = np.any((self.distances[self.Front_index] <= 0.17))
+
+        # BACK
+        if np.any(back_hits == self.goal_body_id):
+            self.back_obstacle = False
+        else:
+            self.back_obstacle = np.any((self.distances[self.Back_index] <= 0.17))
+
+        # RIGHT
+        if np.any(right_hits == self.goal_body_id):
+            self.right_obstacle = False
+        else:
+            self.right_obstacle = np.any((self.distances[self.Right_index] <= 0.17))
+
+        # LEFT
+        if np.any(left_hits == self.goal_body_id):
+            self.left_obstacle = False
+        else:
+            self.left_obstacle = np.any((self.distances[self.Left_index] <= 0.17))
 
         self.detect_obstacle = np.array([self.front_obstacle,self.back_obstacle,self.right_obstacle,self.left_obstacle])   
+        
         self.obstacle_distances = {
             "Front_obstacle_distance": self.distances[self.Front_index],
             "Back_obstacle_distance" : self.distances[self.Back_index],

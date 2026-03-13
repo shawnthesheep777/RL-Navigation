@@ -1,9 +1,9 @@
 #!/bin/bash
 #SBATCH --job-name=ppo_car
-#SBATCH --partition=ice-cpu        # CPU partition
-#SBATCH --cpus-per-task=16         # use 16 CPU cores
-#SBATCH --mem=32G                  # adjust memory as needed
-#SBATCH --time=04:00:00
+#SBATCH --partition=ice-cpu
+#SBATCH --cpus-per-task=32
+#SBATCH --mem=64G
+#SBATCH --time=08:00:00
 #SBATCH --output=ppo_car.out
 
 
