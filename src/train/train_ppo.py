@@ -47,9 +47,9 @@ def main():
         verbose=1,                      # print training info to console
         device="auto",                  
 
-        learning_rate=1e-3,             # optimizer step size
+        learning_rate=3e-4,             # optimizer step size
         n_steps=2048,                   # rollout steps collected per environment before update
-        batch_size=512,                 # minibatch size during gradient updates
+        batch_size=256,                 # minibatch size during gradient updates
         n_epochs=10,                    # number of passes over each rollout batch
 
         gamma=0.99,                     # reward discount factor (future reward importance)
@@ -58,7 +58,7 @@ def main():
 
         ent_coef=0.005,                  # entropy bonus (encourages exploration)
 
-        tensorboard_log="./ppo_car_tensorboard/"    # directory for TensorBoard training logs
+        tensorboard_log=f"./ppo_car_tensorboard/"    # directory for TensorBoard training logs
     )
 
 
@@ -74,7 +74,7 @@ def main():
 
     # Train
     model.learn(
-        total_timesteps=2_000_000,
+        total_timesteps=5_000_000,
         callback=checkpoint_callback,           # save checkpoints during training
         progress_bar=True
     )

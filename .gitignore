@@ -4,3 +4,4 @@ __pycache__
 ppo_car_tensorboard/
 __pycache__/
 *.py[cod]
+old_models

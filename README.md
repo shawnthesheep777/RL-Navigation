@@ -16,8 +16,9 @@ conda activate bullet_env
 5. Run below:
 ```bash
 sbatch train_gpu.sh
-sacct -u <gtID> # view job status
-cat ppo_car.out # output
+sacct -u <gtID>         # view job status
+cat ppo_car.out         # output
+scancel <job-number>    #cancel
 ```
 
 If you are getting `Permission Denied`, do `chmod +x train_gpu.sh` <br>

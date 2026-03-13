@@ -300,9 +300,15 @@ class CarEnv(gym.Env):
         
         reward -= self.step_penalty                         # penalize every step taken to incentivize faster training
 
+        min_lidar = np.min(self.lidar.scan())
+        if min_lidar < 0.15:
+            reward -= 0.5
+        elif min_lidar < 0.3:
+            reward -= 0.1
+
         # final rewards given on termination
         if termination == Termination.GOAL_REACHED:
-            reward += 5
+            reward += 9
 
         if termination == Termination.COLLISION:
             reward -= 5
@@ -359,10 +365,10 @@ class CarEnv(gym.Env):
 
         for _ in range(max_attempts):
 
-            x = np.random.uniform(-half_size + margin, half_size - margin)
-            y = np.random.uniform(-half_size + margin, half_size - margin)
+            x = self.np_random.uniform(-half_size + margin, half_size - margin)
+            y = self.np_random.uniform(-half_size + margin, half_size - margin)
 
-            yaw = np.random.uniform(-np.pi, np.pi)
+            yaw = self.np_random.uniform(-np.pi, np.pi)
 
             pos = [x, y, 0.05]
             orn = p.getQuaternionFromEuler([0, 0, yaw])
