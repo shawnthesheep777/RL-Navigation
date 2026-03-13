@@ -35,12 +35,11 @@ class CarEnv(gym.Env):
         self.obstacle  = []
         self.obstacle_distance = []
         self.obstacle_beams_number = 17                         #Need to manually adjusted the number
-        self.previous_pos = np.zeros(3)                         #Previous position
         self.stuck_penalty = 0.2 
         self.penalty_count= 1
         self.boundary_coordinate = np.zeros(4)
         self.boundary_counting = 0
-        self.car_and_goal_pos = 4
+        self.car_pos = 2
         
         # general parameters
         self.steer_max = 2                                      # in rad, from urdf
@@ -53,7 +52,7 @@ class CarEnv(gym.Env):
         self.car_urdf = "src/urdf/realistic_car.urdf"           # path to car urdf file
         self.lidar_beams = 36                                   # number of lidar beams to generate
         self.lidar_dist = 9                                     # distance each lidar beam shoots out
-        self.obs_dim = self.lidar_beams + 7 + self.obstacle_beams_number + self.car_and_goal_pos    # +7 is the car state stuff, goal position, min_lidar
+        self.obs_dim = self.lidar_beams + 7 + self.obstacle_beams_number + self.car_pos    # +7 is the car state stuff, goal position, min_lidar
         self.gui = gui                                          # gui = True means visualize the sim
         self.step_penalty = 0.01                                # weight to penalize each step taken
         self.progress_weight = 60                               # weight to reward getting closer to the goal
@@ -143,9 +142,6 @@ class CarEnv(gym.Env):
         goal_xy = np.array(goal_pos[:2])
         self.prev_goal_dist = np.linalg.norm(car_xy - goal_xy)                      # set the initial distance to the goal (for reward calcs)
 
-        # Get previous pos 
-        self.previous_pos = pos
-        
         # Create Area 
         self.boundary_coordinate = np.array([pos[0]+0.7, pos[1]+0.7, pos[0]-0.7, pos[1]-0.7])
         self.penalty_count= 1
@@ -294,8 +290,6 @@ class CarEnv(gym.Env):
             [steering],
             [throttle],
             pos[0:2],
-            goal_pos[0:2],
-
         ])
 
         return obs.astype(np.float32)
@@ -359,19 +353,19 @@ class CarEnv(gym.Env):
                     #print("Penalty Activated!!")
                 else:
                     # Resest self boundary conditiohn 
-                    self.boundary_coordinate = np.array([pos[0]+ 0.7, pos[1]+0.7, pos[0]-0.7, pos[1]-0.7])
+                    self.boundary_coordinate = np.array([pos[0]+ 0.5, pos[1]+0.5, pos[0]-0.5, pos[1]-0.5])
                     # Reset penalty_count 
                     self.penalty_count = 1
                     # Add reward
-                    reward += 0.05
+                    reward += 0.1
                     #print("y Axis get out!!")
             else:
                 # Resest self boundary conditiohn 
-                self.boundary_coordinate = np.array([pos[0]+0.7, pos[1]+0.7, pos[0]-0.7, pos[1]-0.7])
+                self.boundary_coordinate = np.array([pos[0]+0.5, pos[1]+0.5, pos[0]-0.5, pos[1]-0.5])
                 # Reset penalty_count 
                 self.penalty_count = 1
                 # Add reward
-                reward += 0.05
+                reward += 0.1
                 #print("X Axis get out!!")
             self.boundary_counting = 0
             
@@ -380,28 +374,28 @@ class CarEnv(gym.Env):
         if np.any(self.obstacle):
             # When obstacle in the front
             if self.obstacle[0]:
-                if self.current_steer != 0 and self.current_throttle > 0:
+                if self.current_steer != 0 or self.current_throttle >= 0:
                     reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Front_obstacle_distance"]))
                 else:
                     reward += self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Front_obstacle_distance"]))
 
             # When obstacle in the back
             if self.obstacle[1]:
-                if self.current_throttle < 0:
+                if self.current_throttle <= 0:
                     reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Back_obstacle_distance"]))
                 else:
                     reward += self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Back_obstacle_distance"]))
 
             # When obstacle on the right
             if self.obstacle[2]:
-                if self.current_steer < 0:   # steering right toward obstacle
+                if self.current_steer < 0 or np.abs(self.current_throttle) <= np.random.normal(self.steer_max/2,self.steer_max/5):   # steering right toward obstacle
                     reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Right_obstacle_distance"]))
                 else:
                     reward += self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Right_obstacle_distance"]))
 
             # When obstacle on the left
             if self.obstacle[3]:
-                if self.current_steer > 0:   # steering left toward obstacle
+                if self.current_steer > 0 or np.abs(self.current_throttle) <=  np.random.normal(self.steer_max/2,self.steer_max/5):   # steering left toward obstacle
                     reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Left_obstacle_distance"]))
                 else:
                     reward += self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Left_obstacle_distance"]))
@@ -410,10 +404,10 @@ class CarEnv(gym.Env):
             
         # final rewards given on termination
         if termination == Termination.GOAL_REACHED:
-            reward += 200
+            reward += 300
 
         if termination == Termination.COLLISION:
-            reward -= 200
+            reward -= 300
 
 
         return reward

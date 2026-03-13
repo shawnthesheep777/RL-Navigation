@@ -29,7 +29,7 @@ def make_env(rank, seed=0):
 def main():
 
     # Create vectorized environments
-    NUM_ENVS = 10
+    NUM_ENVS = 24
     env = SubprocVecEnv([make_env(i) for i in range(NUM_ENVS)])     # create 8 environments running in parallel processes
     env = VecNormalize(
         env,
@@ -70,7 +70,7 @@ def main():
     # Train
     model.learn(
         #total_timesteps=10_000_000,             # total environment steps to train for
-        total_timesteps=1200000,
+        total_timesteps=2000000,
         callback=checkpoint_callback,           # save checkpoints during training
         progress_bar=True
     )
