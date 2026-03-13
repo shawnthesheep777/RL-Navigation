@@ -61,7 +61,7 @@ def main():
         "steps_max": 1000,
         "step_penalty": 0.05,
         "progress_weight": 7,
-        "collision_weight": 100,
+        "collision_weight": 50,
         "goal_reached_weight": 100,
         "lidar_beams": 8,
         "heading_weight": 0.5
