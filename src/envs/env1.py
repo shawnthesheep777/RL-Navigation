@@ -30,10 +30,15 @@ class CarEnv(gym.Env):
                 added to the arena in addition to the boundary walls.
         """
         super().__init__()
+
+        # Obstacle parameter 
+        self.obstacle  = []
+        self.obstacle_distance = []
+        self.obstacle_beams_number = 17                         #Need to manually adjusted the number
         
         # general parameters
-        self.steer_max = .6                                     # in rad, from urdf
-        self.throttle_max = 50                                  # arbitrary -- change later?
+        self.steer_max = 2                                      # in rad, from urdf
+        self.throttle_max = 30                                  # arbitrary -- change later?
         self.current_steer = 0.0                                # keep track of current input steering value
         self.current_throttle = 0.0                             # keep track of current input throttle value
         self.num_random_walls = num_random_walls                # number of random walls to generate in the arena
@@ -41,12 +46,13 @@ class CarEnv(gym.Env):
         self.steps_max = steps_max                              # simulation step limit
         self.car_urdf = "src/urdf/realistic_car.urdf"           # path to car urdf file
         self.lidar_beams = 36                                   # number of lidar beams to generate
-        self.lidar_dist = 9                                    # distance each lidar beam shoots out
-        self.obs_dim = self.lidar_beams + 7                     # +7 is the car state stuff, goal position, min_lidar
+        self.lidar_dist = 9                                     # distance each lidar beam shoots out
+        self.obs_dim = self.lidar_beams + 7 + self.obstacle_beams_number      # +7 is the car state stuff, goal position, min_lidar
         self.gui = gui                                          # gui = True means visualize the sim
         self.step_penalty = 0.01                                # weight to penalize each step taken
-        self.progress_weight = 5                                # weight to reward getting closer to the goal
-        self.action_repeat = 12                                 # number of times to step the simulation before updating the policy -- supposed to train faster...
+        self.progress_weight = 10                               # weight to reward getting closer to the goal
+        self.obstacle_avoidance_weight = 3                      # Obstacle avoidance weight 
+        self.action_repeat = 5                                  # number of times to step the simulation before updating the policy -- supposed to train faster...
         self.prev_goal_dist = None                              # last step's distance to the goal (from the car)
         
         # simulation objects
@@ -72,8 +78,7 @@ class CarEnv(gym.Env):
             dtype=np.float32
         )
 
-        # Obstacle 
-        self.obstacle  = []
+        
         
         
         
@@ -261,13 +266,17 @@ class CarEnv(gym.Env):
         goal_angle = goal_angle / np.pi
         
         # lidar state
-        lidar, self.obstacle = self.lidar.scan()           # generate an array of returned lidar distances
-        min_lidar = np.min(lidar)           # this is the min returned lidar distance -- helps with training
+        lidar, self.obstacle, self.obstacle_distance = self.lidar.scan()     # generate an array of returned lidar distances
+        # Create array of concatenated self.obstacle_distance
+        obs_distance = np.concatenate(list(self.obstacle_distance.values()))
+
+        min_lidar = np.min(lidar)                                            # this is the min returned lidar distance -- helps with training
         
         # final observation vector
         obs = np.concatenate([
             lidar,
             [min_lidar],
+            obs_distance,
             [goal_dist],
             [goal_angle],
             [forward_vel],
@@ -298,40 +307,58 @@ class CarEnv(gym.Env):
         dist = np.linalg.norm(car_xy - goal_xy)             # distance between goal car and seeker car
         progress =  self.prev_goal_dist - dist              # how much progress toward goal was made this time step?
         progress = np.clip(progress, -1, 1)                 # prevents explosions if the car teleports
+        
         reward = progress * self.progress_weight
+        print("=================================")
+        print("car_xy:", car_xy)
+        print("goal_xy:", goal_xy)
+        print("dist:", dist)
+        print("prev:", self.prev_goal_dist)
+        print("progress:", progress)
+        print("progress reward",reward)
+    
         self.prev_goal_dist = dist    
         
         reward -= self.step_penalty                         # penalize every step taken to incentivize faster training
 
         # Creating Reward Term for obstacle 
         if np.any(self.obstacle):
-            print("Obstacle Activation")
             # When obstacle in the front
             if self.obstacle[0]:
                 if self.current_steer != 0 and self.current_throttle > 0:
-                    reward -= 5
+                    reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Front_obstacle_distance"]))
+                else:
+                    reward += self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Front_obstacle_distance"]))
 
             # When obstacle in the back
             if self.obstacle[1]:
                 if self.current_throttle < 0:
-                    reward -= 5
+                    reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Back_obstacle_distance"]))
+                else:
+                    reward += self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Back_obstacle_distance"]))
 
             # When obstacle on the right
             if self.obstacle[2]:
-                if self.current_steer > 0:   # steering right toward obstacle
-                    reward -= 5
+                if self.current_steer < 0:   # steering right toward obstacle
+                    reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Right_obstacle_distance"]))
+                else:
+                    reward += self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Right_obstacle_distance"]))
 
             # When obstacle on the left
             if self.obstacle[3]:
-                if self.current_steer < 0:   # steering left toward obstacle
-                    reward -= 5
+                if self.current_steer > 0:   # steering left toward obstacle
+                    reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Left_obstacle_distance"]))
+                else:
+                    reward += self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Left_obstacle_distance"]))
+        else:
+            reward += self.obstacle_avoidance_weight
             
         # final rewards given on termination
         if termination == Termination.GOAL_REACHED:
-            reward += 100
+            reward += 200
 
         if termination == Termination.COLLISION:
-            reward -= 100
+            reward -= 200
 
         return reward
     

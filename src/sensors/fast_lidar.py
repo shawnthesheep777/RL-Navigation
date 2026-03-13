@@ -40,13 +40,13 @@ class Lidar:
         Right_mask = (np.abs(self.angles) >= self.Right_degree[0]) & (np.abs(self.angles) <= self.Right_degree[1])
 
         # Get indices directly using np.where
-        self.Front_index = np.where(Front_mask)[0]
-        #print("self.Front_index",self.Front_index)
-        self.Left_index  = np.where(Left_mask)[0]
+        self.Front_index = np.sort(np.where(Front_mask)[0])
+        self.Left_index  = np.sort(np.where(Left_mask)[0])
+        self.Back_index  = np.sort(np.where(Back_mask)[0])
+        self.Right_index = np.sort(np.where(Right_mask)[0])
         #print("self.Left_index ",self.Left_index )
-        self.Back_index  = np.where(Back_mask)[0]
         #print("self.Back_index", self.Back_index)
-        self.Right_index = np.where(Right_mask)[0]
+        #print("self.Front_index",self.Front_index)
         #print("self.Right_index",self.Right_index)
 
         # Combine all indices
@@ -97,18 +97,35 @@ class Lidar:
             # Update distance from body to object distance
             self.distances[i] = r[2]
 
-        
+
+        # Lidar laser index that is in the boundary 
+        self.Front_obstacle_index = self.Front_index[self.distances[self.Front_index] <= 0.17]
+        self.Back_obstacle_index = self.Back_index[self.distances[self.Back_index] <= 0.17]
+        self.Right_obstacle_index = self.Right_index[self.distances[self.Right_index] <= 0.17]
+        self.Left_obstacle_index = self.Left_index[self.distances[self.Left_index] <= 0.17]
+        self.All_obstacle_index = np.concatenate([ self.Front_obstacle_index ,self.Back_obstacle_index,self.Right_obstacle_index,self.Left_obstacle_index ])
+
+        # Check if there is obstacle at each direction 
         self.front_obstacle = np.any(self.distances[self.Front_index] <= 0.17)
         self.back_obstacle  = np.any(self.distances[self.Back_index] <= 0.17)
         self.right_obstacle = np.any(self.distances[self.Right_index] <= 0.17)
         self.left_obstacle  = np.any(self.distances[self.Left_index] <= 0.17)
-        self.detect_obstacle = np.array([self.front_obstacle,self.back_obstacle,self.right_obstacle,self.left_obstacle])        
+
+        self.detect_obstacle = np.array([self.front_obstacle,self.back_obstacle,self.right_obstacle,self.left_obstacle])   
+        self.obstacle_distances = {
+            "Front_obstacle_distance": self.distances[self.Front_index],
+            "Back_obstacle_distance" : self.distances[self.Back_index],
+            "Right_obstacle_distance": self.distances[self.Right_index],
+            "Left_obstacle_distance" : self.distances[self.Left_index],
+        }
+        
+   
         
         if self.gui:
             if self.debug_ids is None:
                 self.debug_ids = []
                 for i in range(self.num_beams):
-                    if i in self.Front_index:
+                    if i in self.All_obstacle_index :
                         line_id = p.addUserDebugLine(
                             self.ray_starts[i],
                             self.ray_ends[i],
@@ -126,7 +143,7 @@ class Lidar:
 
             else:
                 for i in range(self.num_beams):
-                    if i in self.Front_index:
+                    if i in self.All_obstacle_index :
                         p.addUserDebugLine(
                             self.ray_starts[i],
                             self.ray_ends[i],
@@ -142,4 +159,4 @@ class Lidar:
                         )
             
 
-        return self.distances, self.detect_obstacle # already normalized
+        return self.distances, self.detect_obstacle, self.obstacle_distances  # already normalized

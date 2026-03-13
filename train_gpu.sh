@@ -1,11 +1,10 @@
 #!/bin/bash
 #SBATCH --job-name=ppo_car
-#SBATCH --partition=coc-gpu
-#SBATCH --gres=gpu:4
-#SBATCH --cpus-per-task=8
-#SBATCH --mem=16G
+#SBATCH --partition=ice-cpu       # CPU partition
+#SBATCH --cpus-per-task=16         # use 16 CPU cores
+#SBATCH --mem=32G                  # adjust memory as needed
 #SBATCH --time=04:00:00
-#SBATCH --output=ppo_car.out
+#SBATCH --output=ppo_car_cpu.out
 
 module load anaconda3
 conda activate bullet_env
