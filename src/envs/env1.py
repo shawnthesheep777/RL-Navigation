@@ -30,7 +30,8 @@ class CarEnv(gym.Env):
         step_penalty=0.01,
         progress_weight = 5,
         collision_weight = 100,
-        goal_reached_weight = 100
+        goal_reached_weight = 100,
+        use_lidar=False
     ):
         """Initialize the simulation environment.
 
@@ -51,7 +52,11 @@ class CarEnv(gym.Env):
         self.car_urdf = "src/urdf/realistic_car.urdf"           # path to car urdf file
         self.lidar_beams = 36                                   # number of lidar beams to generate
         self.lidar_dist = 25                                    # distance each lidar beam shoots out
-        self.obs_dim = self.lidar_beams + 7                     # +7 is the car state stuff, goal position, min_lidar
+        self.use_lidar = use_lidar
+        if self.use_lidar:
+            self.obs_dim = self.lidar_beams + 7                     # +7 is the car state stuff, goal position, min_lidar
+        else:
+            self.obs_dim = 6
         self.gui = gui                                          # gui = True means visualize the sim
         self.step_penalty = step_penalty                        # weight to penalize each step taken
         self.progress_weight = progress_weight                  # weight to reward getting closer to the goal
@@ -66,6 +71,7 @@ class CarEnv(gym.Env):
         self.car = None
         self.goal_car = None
         self.lidar = None
+        self.use_lidar = use_lidar
 
         # ACTION SPACE
         # steer, throttle                                       # defines an "action space" that conforms to the desired gymnasium layout
@@ -184,12 +190,15 @@ class CarEnv(gym.Env):
         else:
             raise RuntimeError("Environment reset failed after 20 attempts.")
 
-        self.lidar = Lidar(
+        if self.use_lidar:
+            self.lidar = Lidar(
             self.car.body_id,
             num_beams=self.lidar_beams,
             max_distance=self.lidar_dist,
             gui=self.gui
         )
+        else:
+            self.lidar = None
 
         self.step_count = 0
 
@@ -323,21 +332,29 @@ class CarEnv(gym.Env):
         goal_dist = np.clip(goal_dist / MAX_DISTANCE, 0, 1)
         goal_angle = goal_angle / np.pi
         
-        # lidar state
-        lidar = self.lidar.scan()           # generate an array of returned lidar distances
-        min_lidar = np.min(lidar)           # this is the min returned lidar distance -- helps with training
-        
-        # final observation vector
-        obs = np.concatenate([
-            lidar,
-            [min_lidar],
-            [goal_dist],
-            [goal_angle],
-            [forward_vel],
-            [yaw_rate],
-            [steering],
-            [throttle]
-        ])
+        if self.use_lidar:
+            lidar = self.lidar.scan()
+            min_lidar = np.min(lidar)
+
+            obs = np.concatenate([
+                lidar,
+                [min_lidar],
+                [goal_dist],
+                [goal_angle],
+                [forward_vel],
+                [yaw_rate],
+                [steering],
+                [throttle]
+            ])
+        else:
+            obs = np.array([
+                goal_dist,
+                goal_angle,
+                forward_vel,
+                yaw_rate,
+                steering,
+                throttle
+            ], dtype=np.float32)
 
         return obs.astype(np.float32)
     

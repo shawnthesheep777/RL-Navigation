@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 from stable_baselines3.common.monitor import load_results
 from stable_baselines3.common.results_plotter import ts2xy
 
-LOG_ROOT = "./logs"
+LOG_ROOT = "./slurm_logs"
 
 
 def plot_run(run_path):

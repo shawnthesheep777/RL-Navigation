@@ -36,7 +36,15 @@ def make_env(rank, log_dir, env_params, seed=0):
 
 def main():
     timestamp = datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
-    log_dir = f"./logs/run_{timestamp}"
+    run_name = (
+        f"walls{args.num_random_walls}_"
+        f"lidar{int(args.use_lidar)}_"
+        f"lr{args.learning_rate}_"
+        f"ent{args.ent_coef}_"
+        f"ns{args.n_steps}_"
+        f"{timestamp}"
+    )
+    log_dir = f"./logs/{run_name}"
     os.makedirs(log_dir, exist_ok=True)
 
     env_params = {

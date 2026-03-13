@@ -5,7 +5,7 @@ from datetime import datetime
 
 import gymnasium as gym
 import numpy as np
-
+import argparse
 from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import SubprocVecEnv, VecNormalize
 from stable_baselines3.common.monitor import Monitor
@@ -77,9 +77,21 @@ def make_env(rank, log_dir, env_params, seed=0):
 
 
 def main():
+    args = parse_args()
+
+    if (args.resume_model is None) != (args.resume_vecnorm is None):
+        raise ValueError("Please provide both --resume_model and --resume_vecnorm, or neither.")
 
     timestamp = datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
-    log_dir = f"./logs/run_{timestamp}"
+    run_name = (
+        f"walls{args.num_random_walls}_"
+        f"lidar{int(args.use_lidar)}_"
+        f"lr{args.learning_rate}_"
+        f"ent{args.ent_coef}_"
+        f"ns{args.n_steps}_"
+        f"{timestamp}"
+    )
+    log_dir = f"./logs/{run_name}"
     os.makedirs(log_dir, exist_ok=True)
 
     # NEW: directory for intermediate checkpoints
@@ -88,28 +100,28 @@ def main():
 
 
     env_params = {
-        "num_random_walls": 15,
-        "steps_max": 1000,
-        "step_penalty": 0.01,
-        "progress_weight": 5,
-        "collision_weight": 100,
-        "goal_reached_weight": 100
+        "num_random_walls": args.num_random_walls,
+        "steps_max": args.steps_max,
+        "step_penalty": args.step_penalty,
+        "progress_weight": args.progress_weight,
+        "collision_weight": args.collision_weight,
+        "goal_reached_weight": args.goal_reached_weight,
+        "use_lidar": args.use_lidar
     }
 
     ppo_params = {
-        "learning_rate": 3e-4,
-        "n_steps": 2048,
-        "batch_size": 512,
-        "n_epochs": 10,
-        "gamma": 0.99,
-        "gae_lambda": 0.95,
-        "clip_range": 0.2,
-        "ent_coef": 0.01
+        "learning_rate": args.learning_rate,
+        "n_steps": args.n_steps,
+        "batch_size": args.batch_size,
+        "n_epochs": args.n_epochs,
+        "gamma": args.gamma,
+        "gae_lambda": args.gae_lambda,
+        "clip_range": args.clip_range,
+        "ent_coef": args.ent_coef
     }
 
-    NUM_ENVS = 8
-    total_timesteps = 5_000_000
-
+    NUM_ENVS = args.num_envs
+    total_timesteps = args.total_timesteps
 
     with open(f"{log_dir}/config.json", "w") as f:
         json.dump(
@@ -126,26 +138,42 @@ def main():
 
 
     env = SubprocVecEnv(
-        [make_env(i, log_dir, env_params) for i in range(NUM_ENVS)]
+        [make_env(i, log_dir, env_params, seed=args.seed) for i in range(NUM_ENVS)]
     )
 
-
-    # Load normalization stats from previous run
-    env = VecNormalize.load(
-        "logs/run_2026_03_11_15_51_58/vecnormalize.pkl",
-        env
-    )
+    if args.resume_vecnorm is not None:
+        env = VecNormalize.load(args.resume_vecnorm, env)
+        print(f"Loaded VecNormalize stats from {args.resume_vecnorm}")
+    else:
+        env = VecNormalize(
+            env,
+            norm_obs=True,
+            norm_reward=True,
+            clip_obs=10.0
+        )
+        print("Created new VecNormalize wrapper")
 
     env.training = True
     env.norm_reward = True
 
-
     # Resume training from checkpoint
-    model = PPO.load(
-        "models/ppo_car_9600000_steps.zip",  # <-- change to latest checkpoint
-        env=env,
-        device="cpu"
-    )
+    if args.resume_model is not None:
+        model = PPO.load(
+            args.resume_model,
+            env=env,
+            device=args.device
+        )
+        print(f"Resumed model from {args.resume_model}")
+    else:
+        model = PPO(
+            "MlpPolicy",
+            env,
+            verbose=1,
+            device=args.device,
+            tensorboard_log=log_dir,
+            **ppo_params
+        )
+        print("Created new PPO model")
 
 
     # Original training call (for fresh runs)
@@ -188,7 +216,6 @@ def main():
 
     elapsed_time = time.time() - start_time
 
-
     with open(f"{log_dir}/config.json", "w") as f:
         json.dump(
             {
@@ -196,7 +223,11 @@ def main():
                 "ppo_params": ppo_params,
                 "num_envs": NUM_ENVS,
                 "total_timesteps": total_timesteps,
-                "training_time_sec": elapsed_time
+                "training_time_sec": elapsed_time,
+                "seed": args.seed,
+                "device": args.device,
+                "resume_model": args.resume_model,
+                "resume_vecnorm": args.resume_vecnorm
             },
             f,
             indent=4
@@ -208,6 +239,39 @@ def main():
     env.save(f"{log_dir}/vecnormalize.pkl")
 
     env.close()
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Train PPO for car navigation")
+
+    # environment params
+    parser.add_argument("--num_random_walls", type=int, default=3)
+    parser.add_argument("--steps_max", type=int, default=1000)
+    parser.add_argument("--step_penalty", type=float, default=0.01)
+    parser.add_argument("--progress_weight", type=float, default=5.0)
+    parser.add_argument("--collision_weight", type=float, default=100.0)
+    parser.add_argument("--goal_reached_weight", type=float, default=100.0)
+    parser.add_argument("--use_lidar", action="store_true")  
+
+    # PPO params
+    parser.add_argument("--learning_rate", type=float, default=3e-4)
+    parser.add_argument("--n_steps", type=int, default=2048)
+    parser.add_argument("--batch_size", type=int, default=512)
+    parser.add_argument("--n_epochs", type=int, default=10)
+    parser.add_argument("--gamma", type=float, default=0.99)
+    parser.add_argument("--gae_lambda", type=float, default=0.95)
+    parser.add_argument("--clip_range", type=float, default=0.2)
+    parser.add_argument("--ent_coef", type=float, default=0.01)
+
+    # training params
+    parser.add_argument("--num_envs", type=int, default=8)
+    parser.add_argument("--total_timesteps", type=int, default=5_000_000)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--device", type=str, default="cuda")
+    parser.add_argument("--resume_model", type=str, default=None)
+    parser.add_argument("--resume_vecnorm", type=str, default=None)
+
+    return parser.parse_args()
 
 
 if __name__ == "__main__":
