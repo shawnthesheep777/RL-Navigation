@@ -71,13 +71,13 @@ def main():
 
     ppo_params = {
         "learning_rate": 3e-4,
-        "n_steps": 2048,
+        "n_steps": 4096,
         "batch_size": 512,
         "n_epochs": 10,
         "gamma": 0.99,
         "gae_lambda": 0.95,
         "clip_range": 0.2,
-        "ent_coef": 0.03
+        "ent_coef": 0.01
     }
 
     NUM_ENVS = 8
