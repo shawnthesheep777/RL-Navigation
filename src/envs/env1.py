@@ -33,7 +33,8 @@ class CarEnv(gym.Env):
         goal_reached_weight = 100,
         lidar_beams = 36,
         heading_weight=0,
-        action_repeat = 12
+        action_repeat = 12,
+        min_lidar_weight = 0
     ):
         """Initialize the simulation environment.
 
@@ -56,13 +57,15 @@ class CarEnv(gym.Env):
         self.lidar_dist = 25                                    # distance each lidar beam shoots out
         self.obs_dim = self.lidar_beams + 8                     # +7 is the car state stuff, goal position, min_lidar
         self.gui = gui                                          # gui = True means visualize the sim
+        self.action_repeat = action_repeat                      # number of times to step the simulation before updating the policy -- supposed to train faster...
+
         
         self.step_penalty = step_penalty                        # weight to penalize each step taken
         self.progress_weight = progress_weight                  # weight to reward getting closer to the goal
         self.collision_weight = collision_weight
         self.goal_reached_weight = goal_reached_weight
         self.heading_weight = heading_weight
-        self.action_repeat = action_repeat                      # number of times to step the simulation before updating the policy -- supposed to train faster...
+        self.min_lidar_weight = min_lidar_weight
         
         self.prev_goal_dist = None                              # last step's distance to the goal (from the car)
         self.goal_xy = None
@@ -71,6 +74,7 @@ class CarEnv(gym.Env):
         self.car_yaw = None
         self.goal_dist_raw = None
         self.goal_angle = None
+        self.min_lidar = .01
         
         # simulation objects
         self.sim = BulletSim(gui=self.gui)
@@ -289,6 +293,7 @@ class CarEnv(gym.Env):
         # lidar state
         lidar = self.lidar.scan()           # generate an array of returned lidar distances
         min_lidar = np.min(lidar)           # this is the min returned lidar distance -- helps with training
+        self.min_lidar = min_lidar
         
         # final observation vector
         obs = np.concatenate([
@@ -329,6 +334,9 @@ class CarEnv(gym.Env):
         
         #step penalty
         reward -= self.step_penalty                         # penalize every step taken to incentivize faster training
+        
+        #near wall penalty
+        reward -=self.min_lidar_weight * max(0, 1 - self.min_lidar)
 
         # final rewards given on termination
         if termination == Termination.GOAL_REACHED:
