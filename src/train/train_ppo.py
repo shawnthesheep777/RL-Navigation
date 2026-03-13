@@ -61,8 +61,8 @@ def main():
         "steps_max": 1000,
         "step_penalty": 0.05,
         "progress_weight": 7,
-        "collision_weight": 50,
-        "goal_reached_weight": 100,
+        "collision_weight": 100,
+        "goal_reached_weight": 500,
         "lidar_beams": 8,
         "heading_weight": 0.5
     }
@@ -79,7 +79,7 @@ def main():
     }
 
     NUM_ENVS = 8
-    total_timesteps = 200_000
+    total_timesteps = 10_000_000
 
 
     with open(f"{log_dir}/config.json", "w") as f:
