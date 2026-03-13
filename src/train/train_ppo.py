@@ -29,7 +29,7 @@ def make_env(rank, seed=0):
 def main():
 
     # Create vectorized environments
-    NUM_ENVS = 8
+    NUM_ENVS = 10
     env = SubprocVecEnv([make_env(i) for i in range(NUM_ENVS)])     # create 8 environments running in parallel processes
     env = VecNormalize(
         env,

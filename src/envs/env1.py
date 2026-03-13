@@ -36,8 +36,11 @@ class CarEnv(gym.Env):
         self.obstacle_distance = []
         self.obstacle_beams_number = 17                         #Need to manually adjusted the number
         self.previous_pos = np.zeros(3)                         #Previous position
-        self.stuck_penalty = 0.02 
-        self.displacement_threshold = 0.01
+        self.stuck_penalty = 0.2 
+        self.penalty_count= 1
+        self.boundary_coordinate = np.zeros(4)
+        self.boundary_counting = 0
+        self.car_and_goal_pos = 4
         
         # general parameters
         self.steer_max = 2                                      # in rad, from urdf
@@ -50,10 +53,10 @@ class CarEnv(gym.Env):
         self.car_urdf = "src/urdf/realistic_car.urdf"           # path to car urdf file
         self.lidar_beams = 36                                   # number of lidar beams to generate
         self.lidar_dist = 9                                     # distance each lidar beam shoots out
-        self.obs_dim = self.lidar_beams + 7 + self.obstacle_beams_number      # +7 is the car state stuff, goal position, min_lidar
+        self.obs_dim = self.lidar_beams + 7 + self.obstacle_beams_number + self.car_and_goal_pos    # +7 is the car state stuff, goal position, min_lidar
         self.gui = gui                                          # gui = True means visualize the sim
         self.step_penalty = 0.01                                # weight to penalize each step taken
-        self.progress_weight = 20                               # weight to reward getting closer to the goal
+        self.progress_weight = 60                               # weight to reward getting closer to the goal
         self.obstacle_avoidance_weight = 0.1                    # Obstacle avoidance weight 
         self.action_repeat = 5                                  # number of times to step the simulation before updating the policy -- supposed to train faster...
         self.prev_goal_dist = None                              # last step's distance to the goal (from the car)
@@ -81,10 +84,6 @@ class CarEnv(gym.Env):
             dtype=np.float32
         )
 
-        
-        
-        
-        
     ##################################################################################
         
     def reset(self, seed=None, options=None):
@@ -147,6 +146,11 @@ class CarEnv(gym.Env):
         # Get previous pos 
         self.previous_pos = pos
         
+        # Create Area 
+        self.boundary_coordinate = np.array([pos[0]+0.7, pos[1]+0.7, pos[0]-0.7, pos[1]-0.7])
+        self.penalty_count= 1
+        self.boundary_counting = 0
+
         obs = self._get_obs()                                                       # get the initial observation
 
         return obs, {}
@@ -289,6 +293,9 @@ class CarEnv(gym.Env):
             [yaw_rate],
             [steering],
             [throttle],
+            pos[0:2],
+            goal_pos[0:2],
+
         ])
 
         return obs.astype(np.float32)
@@ -304,30 +311,71 @@ class CarEnv(gym.Env):
             float: Reward for the current timestep.
         """
 
-
-        pos, _ = p.getBasePositionAndOrientation(self.car.body_id)                  # get seeker car position
+        #-----------------Position Distance Reward-----------------
+        '''
+        self.progress_weight = 20 
+        Max Reward = 20 
+        Min Reward = -20 
+        '''
+        # Current Position 
+        pos, _ = p.getBasePositionAndOrientation(self.car.body_id)                  
         car_xy = np.array(pos[:2])
-        
-        goal_pos, _ = p.getBasePositionAndOrientation(self.goal_car.body_id)        # get goal car position
+        # Goal Position 
+        goal_pos, _ = p.getBasePositionAndOrientation(self.goal_car.body_id)        
         goal_xy = np.array(goal_pos[:2])
-
+        # Calculating the distance between Car and Goal 
         dist = np.linalg.norm(car_xy - goal_xy)             # distance between goal car and seeker car
         progress =  self.prev_goal_dist - dist              # how much progress toward goal was made this time step?
         progress = np.clip(progress, -1, 1)                 # prevents explosions if the car teleports
-        
-        reward = progress * self.progress_weight    
+        # Calculate the Reward 
+        reward = progress * self.progress_weight  
         self.prev_goal_dist = dist    
-        
+
+        #-----------------Step Penalty Reward-----------------
+        '''
+        Consistenly giving negative reward
+        self.step_penalty = -0.01
+        '''
         reward -= self.step_penalty                         # penalize every step taken to incentivize faster training
 
+        #-----------------Displacement Reward-----------------
+        '''
+        The goal is penalizing staying at one area 
+        The reward should negate the self.obstacle_avoidance_weight
+        I'm worried that car would just move back and forth. Need better algorithms to penalize staying at certain the area.
+        What will be optimal value for moving outside of the boundary?
+        I think its updating so fast
+
+        Consistenly giving negative reward
+        self.stuck_penalty = -0.002 
+        '''
         # Compute displacement since last step
-        displacement_vector = car_xy - self.previous_pos[:2]
-        displacement_magnitude = np.linalg.norm(displacement_vector)
-
-        # Penalizing staying at one area 
-        if displacement_magnitude < self.isplacement_threshold:
-            reward -= self.stuck_penalty
-
+        self.boundary_counting +=1
+        if self.boundary_counting % 10 == 0:
+            if self.boundary_coordinate[0] >= pos[0] and pos[0] >= self.boundary_coordinate[2]:
+                if self.boundary_coordinate[1] >= pos[1] and pos[1] >= self.boundary_coordinate[3]:
+                    reward -= self.stuck_penalty * (1 + self.penalty_count * 0.5)
+                    self.penalty_count += 1
+                    #print("Penalty Activated!!")
+                else:
+                    # Resest self boundary conditiohn 
+                    self.boundary_coordinate = np.array([pos[0]+ 0.7, pos[1]+0.7, pos[0]-0.7, pos[1]-0.7])
+                    # Reset penalty_count 
+                    self.penalty_count = 1
+                    # Add reward
+                    reward += 0.05
+                    #print("y Axis get out!!")
+            else:
+                # Resest self boundary conditiohn 
+                self.boundary_coordinate = np.array([pos[0]+0.7, pos[1]+0.7, pos[0]-0.7, pos[1]-0.7])
+                # Reset penalty_count 
+                self.penalty_count = 1
+                # Add reward
+                reward += 0.05
+                #print("X Axis get out!!")
+            self.boundary_counting = 0
+            
+            
         # Creating Reward Term for obstacle 
         if np.any(self.obstacle):
             # When obstacle in the front
@@ -366,9 +414,6 @@ class CarEnv(gym.Env):
 
         if termination == Termination.COLLISION:
             reward -= 200
-
-        # Update previous pos
-        self.previous_pos = pos
 
 
         return reward
