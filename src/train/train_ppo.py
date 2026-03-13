@@ -63,7 +63,7 @@ def main():
         "progress_weight": 5,
         "collision_weight": 150,
         "goal_reached_weight": 100,
-        "lidar_beams": 36,
+        "lidar_beams": 8,
         "heading_weight": 0.5
     }
 
