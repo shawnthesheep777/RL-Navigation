@@ -59,10 +59,10 @@ def main():
     env_params = {
         "num_random_walls": 15,
         "steps_max": 1000,
-        "step_penalty": 0.05,
-        "progress_weight": 7,
-        "collision_weight": 100,
-        "goal_reached_weight": 500,
+        "step_penalty": 0.1,
+        "progress_weight": 20,
+        "collision_weight": 150,
+        "goal_reached_weight": 1000,
         "lidar_beams": 8,
         "heading_weight": 0.5
     }
