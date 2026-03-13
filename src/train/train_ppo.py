@@ -14,6 +14,37 @@ from stable_baselines3.common.callbacks import CheckpointCallback, BaseCallback
 from src.envs.env1 import CarEnv
 
 
+class ProgressPrintCallback(BaseCallback):
+    def __init__(self, total_timesteps, print_freq=10000):
+        super().__init__()
+        self.total_timesteps = total_timesteps
+        self.print_freq = print_freq
+        self.start_time = None
+        self.next_print = print_freq
+
+    def _on_training_start(self):
+        self.start_time = time.time()
+
+    def _on_step(self):
+        if self.num_timesteps >= self.next_print:
+            elapsed = time.time() - self.start_time
+            progress = self.num_timesteps / self.total_timesteps
+            eta = elapsed / progress - elapsed if progress > 0 else 0
+
+            print(
+                f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] "
+                f"timesteps={self.num_timesteps}/{self.total_timesteps} "
+                f"({progress*100:.1f}%) | "
+                f"elapsed={elapsed/60:.1f} min | "
+                f"eta={eta/60:.1f} min",
+                flush=True
+            )
+
+            self.next_print += self.print_freq
+        return True
+
+
+
 # Callback to save VecNormalize stats during training
 class SaveVecNormalizeCallback(BaseCallback):
     def __init__(self, save_path, save_freq):
@@ -144,9 +175,14 @@ def main():
 
     start_time = time.time()
 
+    progress_callback = ProgressPrintCallback(
+    total_timesteps=total_timesteps,
+    print_freq=10000
+    )
+
     model.learn(
         total_timesteps=total_timesteps,
-        callback=[checkpoint_callback, vecnorm_callback],
+        callback=[checkpoint_callback, vecnorm_callback, progress_callback],
         progress_bar=True
     )
 

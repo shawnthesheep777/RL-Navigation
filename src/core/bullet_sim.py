@@ -5,7 +5,7 @@ import pybullet_data
 class BulletSim():
     """Manager for PyBullet physics simulation."""
 
-    def __init__(self, gui=True):
+    def __init__(self, gui=False):
         """Initialize PyBullet simulation.
 
         Args:
