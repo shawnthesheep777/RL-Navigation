@@ -41,3 +41,57 @@ pybullet build time: Oct 21 2025 10:44:10
   gmpy = import_module('gmpy2', min_module_version=_GMPY2_MIN_VERSION,
 Using cpu device
 Logging to ./logs/run_2026_03_12_20_22_32/PPO_1
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 38.8     |
+|    ep_rew_mean     | -124     |
+| time/              |          |
+|    fps             | 137      |
+|    iterations      | 1        |
+|    time_elapsed    | 119      |
+|    total_timesteps | 16384    |
+---------------------------------
+------------------------------------------
+| rollout/                |              |
+|    ep_len_mean          | 40.9         |
+|    ep_rew_mean          | -138         |
+| time/                   |              |
+|    fps                  | 131          |
+|    iterations           | 2            |
+|    time_elapsed         | 248          |
+|    total_timesteps      | 32768        |
+| train/                  |              |
+|    approx_kl            | 0.0046643317 |
+|    clip_fraction        | 0.0397       |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -2.83        |
+|    explained_variance   | -0.0895      |
+|    learning_rate        | 0.0003       |
+|    loss                 | 0.37         |
+|    n_updates            | 10           |
+|    policy_gradient_loss | -0.00474     |
+|    std                  | 0.996        |
+|    value_loss           | 1.27         |
+------------------------------------------
+-----------------------------------------
+| rollout/                |             |
+|    ep_len_mean          | 59.8        |
+|    ep_rew_mean          | -125        |
+| time/                   |             |
+|    fps                  | 132         |
+|    iterations           | 3           |
+|    time_elapsed         | 371         |
+|    total_timesteps      | 49152       |
+| train/                  |             |
+|    approx_kl            | 0.007099443 |
+|    clip_fraction        | 0.0712      |
+|    clip_range           | 0.2         |
+|    entropy_loss         | -2.81       |
+|    explained_variance   | 0.594       |
+|    learning_rate        | 0.0003      |
+|    loss                 | 0.251       |
+|    n_updates            | 20          |
+|    policy_gradient_loss | -0.00797    |
+|    std                  | 0.981       |
+|    value_loss           | 0.651       |
+-----------------------------------------

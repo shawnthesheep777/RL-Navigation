@@ -164,3 +164,148 @@ Logging to ./logs/run_2026_03_12_20_11_35/PPO_1
 |    std                  | 0.954       |
 |    value_loss           | 0.725       |
 -----------------------------------------
+-----------------------------------------
+| rollout/                |             |
+|    ep_len_mean          | 101         |
+|    ep_rew_mean          | -110        |
+| time/                   |             |
+|    fps                  | 200         |
+|    iterations           | 8           |
+|    time_elapsed         | 654         |
+|    total_timesteps      | 131072      |
+| train/                  |             |
+|    approx_kl            | 0.007480745 |
+|    clip_fraction        | 0.0734      |
+|    clip_range           | 0.2         |
+|    entropy_loss         | -2.72       |
+|    explained_variance   | 0.569       |
+|    learning_rate        | 0.0003      |
+|    loss                 | 0.258       |
+|    n_updates            | 70          |
+|    policy_gradient_loss | -0.00774    |
+|    std                  | 0.937       |
+|    value_loss           | 0.603       |
+-----------------------------------------
+------------------------------------------
+| rollout/                |              |
+|    ep_len_mean          | 153          |
+|    ep_rew_mean          | -85.9        |
+| time/                   |              |
+|    fps                  | 201          |
+|    iterations           | 9            |
+|    time_elapsed         | 730          |
+|    total_timesteps      | 147456       |
+| train/                  |              |
+|    approx_kl            | 0.0060636653 |
+|    clip_fraction        | 0.0597       |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -2.68        |
+|    explained_variance   | 0.58         |
+|    learning_rate        | 0.0003       |
+|    loss                 | 0.202        |
+|    n_updates            | 80           |
+|    policy_gradient_loss | -0.00749     |
+|    std                  | 0.922        |
+|    value_loss           | 0.576        |
+------------------------------------------
+------------------------------------------
+| rollout/                |              |
+|    ep_len_mean          | 178          |
+|    ep_rew_mean          | -60.6        |
+| time/                   |              |
+|    fps                  | 202          |
+|    iterations           | 10           |
+|    time_elapsed         | 808          |
+|    total_timesteps      | 163840       |
+| train/                  |              |
+|    approx_kl            | 0.0063682897 |
+|    clip_fraction        | 0.074        |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -2.66        |
+|    explained_variance   | 0.509        |
+|    learning_rate        | 0.0003       |
+|    loss                 | 0.315        |
+|    n_updates            | 90           |
+|    policy_gradient_loss | -0.00902     |
+|    std                  | 0.912        |
+|    value_loss           | 0.652        |
+------------------------------------------
+-----------------------------------------
+| rollout/                |             |
+|    ep_len_mean          | 216         |
+|    ep_rew_mean          | -49.9       |
+| time/                   |             |
+|    fps                  | 200         |
+|    iterations           | 11          |
+|    time_elapsed         | 897         |
+|    total_timesteps      | 180224      |
+| train/                  |             |
+|    approx_kl            | 0.006395422 |
+|    clip_fraction        | 0.0573      |
+|    clip_range           | 0.2         |
+|    entropy_loss         | -2.64       |
+|    explained_variance   | 0.446       |
+|    learning_rate        | 0.0003      |
+|    loss                 | 0.258       |
+|    n_updates            | 100         |
+|    policy_gradient_loss | -0.00735    |
+|    std                  | 0.903       |
+|    value_loss           | 0.597       |
+-----------------------------------------
+-----------------------------------------
+| rollout/                |             |
+|    ep_len_mean          | 306         |
+|    ep_rew_mean          | 3.6         |
+| time/                   |             |
+|    fps                  | 201         |
+|    iterations           | 12          |
+|    time_elapsed         | 974         |
+|    total_timesteps      | 196608      |
+| train/                  |             |
+|    approx_kl            | 0.005988666 |
+|    clip_fraction        | 0.0575      |
+|    clip_range           | 0.2         |
+|    entropy_loss         | -2.6        |
+|    explained_variance   | 0.483       |
+|    learning_rate        | 0.0003      |
+|    loss                 | 0.185       |
+|    n_updates            | 110         |
+|    policy_gradient_loss | -0.00774    |
+|    std                  | 0.885       |
+|    value_loss           | 0.496       |
+-----------------------------------------
+-----------------------------------------
+| rollout/                |             |
+|    ep_len_mean          | 356         |
+|    ep_rew_mean          | 27.1        |
+| time/                   |             |
+|    fps                  | 202         |
+|    iterations           | 13          |
+|    time_elapsed         | 1050        |
+|    total_timesteps      | 212992      |
+| train/                  |             |
+|    approx_kl            | 0.006859849 |
+|    clip_fraction        | 0.0765      |
+|    clip_range           | 0.2         |
+|    entropy_loss         | -2.57       |
+|    explained_variance   | 0.406       |
+|    learning_rate        | 0.0003      |
+|    loss                 | 0.133       |
+|    n_updates            | 120         |
+|    policy_gradient_loss | -0.00774    |
+|    std                  | 0.874       |
+|    value_loss           | 0.352       |
+-----------------------------------------
+ 100% ━━━━━━━━━━━━━━━━━━━━━━━━ 212,992/200,000  [ 0:16:31 < 0:00:00 , 219 it/s ]
+---------------------------------------
+Begin Slurm Epilog: Mar-12-2026 20:29:19
+Job ID:        4405167
+User ID:       bdavis382
+Account:       me
+Job name:      ppo_car_train
+Resources:     cpu=16,gres/gpu:mi210=1,mem=64G,node=1
+Rsrc Used:     cput=04:47:12,vmem=0,walltime=00:17:57,mem=3876400K,energy_used=0
+Partition:     coc-gpu
+QOS:           coc-ice
+Nodes:         atl1-1-01-005-19-0
+---------------------------------------
