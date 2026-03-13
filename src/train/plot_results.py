@@ -16,15 +16,19 @@ def plot_run(run_path):
 
     # ----- reward data -----
     x, y = ts2xy(df, "timesteps")
-    reward_smooth = pd.Series(y).rolling(50).mean()
+    reward_smooth = pd.Series(y).rolling(50, min_periods=1).mean()
 
+    # ----- success rate -----
     success = (df["termination_reason"] == "GOAL_REACHED").astype(int)
-    success_rate = success.rolling(50).mean()
+    success_rate = success.rolling(50, min_periods=1).mean()
+    success_x = x[:len(success_rate)]
 
-    # ----- episode length data -----
+    # ----- episode length -----
     ep_len = df["l"]
-    ep_len_smooth = ep_len.rolling(50).mean()
+    ep_len_smooth = ep_len.rolling(50, min_periods=1).mean()
+    ep_x = x[:len(ep_len_smooth)]
 
+    # ----- load config text -----
     with open(os.path.join(run_path, "config.json")) as f:
         config = json.load(f)
 
@@ -35,18 +39,19 @@ def plot_run(run_path):
 
     text = f"ENV PARAMS\n{env_text}\n\nPPO PARAMS\n{ppo_text}\n\n{timesteps_text}\n{time_text}"
 
+    run_name = os.path.basename(run_path)
+
     # =========================
     # FIGURE 1: REWARD
     # =========================
 
-    plt.figure(figsize=(10,6))
+    plt.figure(figsize=(10, 6))
 
     plt.plot(x, reward_smooth, label="Reward (smoothed)")
-    plt.plot(x[:len(success_rate)], success_rate, label="Success Rate")
 
     plt.xlabel("Timesteps")
-    plt.ylabel("Value")
-    plt.title(os.path.basename(run_path) + " - Reward")
+    plt.ylabel("Reward")
+    plt.title(f"{run_name} - Reward")
 
     plt.figtext(0.99, 0.01, text, horizontalalignment="right")
 
@@ -62,13 +67,13 @@ def plot_run(run_path):
     # FIGURE 2: EPISODE LENGTH
     # =========================
 
-    plt.figure(figsize=(10,6))
+    plt.figure(figsize=(10, 6))
 
-    plt.plot(x[:len(ep_len_smooth)], ep_len_smooth, label="Episode Length (smoothed)")
+    plt.plot(ep_x, ep_len_smooth, label="Episode Length (smoothed)")
 
     plt.xlabel("Timesteps")
     plt.ylabel("Steps per Episode")
-    plt.title(os.path.basename(run_path) + " - Episode Length")
+    plt.title(f"{run_name} - Episode Length")
 
     plt.figtext(0.99, 0.01, text, horizontalalignment="right")
 
@@ -79,6 +84,29 @@ def plot_run(run_path):
     plt.close()
 
     print("Saved episode length plot to", length_path)
+
+    # =========================
+    # FIGURE 3: SUCCESS RATE
+    # =========================
+
+    plt.figure(figsize=(10, 6))
+
+    plt.step(success_x, success_rate, where="post", label="Success Rate")
+
+    plt.xlabel("Timesteps")
+    plt.ylabel("Success Rate")
+    plt.ylim(0, 1)
+    plt.title(f"{run_name} - Success Rate")
+
+    plt.figtext(0.99, 0.01, text, horizontalalignment="right")
+
+    plt.legend()
+
+    success_path = os.path.join(run_path, "success_rate_plot.png")
+    plt.savefig(success_path)
+    plt.close()
+
+    print("Saved success rate plot to", success_path)
 
 
 def main():
