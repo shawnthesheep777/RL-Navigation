@@ -53,8 +53,9 @@ class CarEnv(gym.Env):
         self.car_urdf = "src/urdf/realistic_car.urdf"           # path to car urdf file
         self.lidar_beams = lidar_beams                          # number of lidar beams to generate
         self.lidar_dist = 25                                    # distance each lidar beam shoots out
-        self.obs_dim = self.lidar_beams + 7                     # +7 is the car state stuff, goal position, min_lidar
+        self.obs_dim = self.lidar_beams + 8                     # +7 is the car state stuff, goal position, min_lidar
         self.gui = gui                                          # gui = True means visualize the sim
+        
         self.step_penalty = step_penalty                        # weight to penalize each step taken
         self.progress_weight = progress_weight                  # weight to reward getting closer to the goal
         self.collision_weight = collision_weight
@@ -293,7 +294,8 @@ class CarEnv(gym.Env):
             lidar,
             [min_lidar],
             [goal_dist],
-            [goal_angle],
+            [np.cos(goal_angle)],
+            [np.sin(goal_angle)],
             [forward_vel],
             [yaw_rate],
             [steering],
