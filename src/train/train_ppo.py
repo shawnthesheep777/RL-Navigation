@@ -60,7 +60,7 @@ def main():
         "num_random_walls": 15,
         "steps_max": 1000,
         "step_penalty": 0.01,
-        "progress_weight": 5,
+        "progress_weight": 10,
         "collision_weight": 150,
         "goal_reached_weight": 100,
         "lidar_beams": 8,
