@@ -4,7 +4,8 @@
 #SBATCH --cpus-per-task=16         # use 16 CPU cores
 #SBATCH --mem=32G                  # adjust memory as needed
 #SBATCH --time=04:00:00
-#SBATCH --output=ppo_car_cpu.out
+#SBATCH --output=ppo_car.out
+
 
 module load anaconda3
 conda activate bullet_env

@@ -3,6 +3,7 @@
 
 import gymnasium as gym
 import numpy as np
+import os
 
 from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import SubprocVecEnv, VecNormalize
@@ -10,6 +11,10 @@ from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.callbacks import CheckpointCallback
 
 from src.envs.env1 import CarEnv
+
+# Ensure save directories exist
+os.makedirs("./models/", exist_ok=True)
+os.makedirs("./ppo_car_tensorboard/", exist_ok=True)
 
 # Environment factory
 def make_env(rank, seed=0):
@@ -41,7 +46,7 @@ def main():
         verbose=1,                      # print training info to console
         device="cuda",                   # added this bc it was throwing a warning -- should i keep? idk if slows performance...
 
-        learning_rate=3e-4,             # optimizer step size
+        learning_rate=1e-4,             # optimizer step size
         n_steps=2048,                   # rollout steps collected per environment before update
         batch_size=512,                 # minibatch size during gradient updates
         n_epochs=10,                    # number of passes over each rollout batch
@@ -57,7 +62,7 @@ def main():
 
     # Save checkpoints (This prevents losing training progress if something crashes)
     checkpoint_callback = CheckpointCallback(
-        save_freq=200_000,
+        save_freq=50000,
         save_path="./models/",
         name_prefix="ppo_car"
     )
@@ -65,7 +70,7 @@ def main():
     # Train
     model.learn(
         #total_timesteps=10_000_000,             # total environment steps to train for
-        total_timesteps=2_000_000,
+        total_timesteps=1200000,
         callback=checkpoint_callback,           # save checkpoints during training
         progress_bar=True
     )

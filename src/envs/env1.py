@@ -35,6 +35,9 @@ class CarEnv(gym.Env):
         self.obstacle  = []
         self.obstacle_distance = []
         self.obstacle_beams_number = 17                         #Need to manually adjusted the number
+        self.previous_pos = np.zeros(3)                         #Previous position
+        self.stuck_penalty = 0.02 
+        self.displacement_threshold = 0.01
         
         # general parameters
         self.steer_max = 2                                      # in rad, from urdf
@@ -50,8 +53,8 @@ class CarEnv(gym.Env):
         self.obs_dim = self.lidar_beams + 7 + self.obstacle_beams_number      # +7 is the car state stuff, goal position, min_lidar
         self.gui = gui                                          # gui = True means visualize the sim
         self.step_penalty = 0.01                                # weight to penalize each step taken
-        self.progress_weight = 10                               # weight to reward getting closer to the goal
-        self.obstacle_avoidance_weight = 3                      # Obstacle avoidance weight 
+        self.progress_weight = 20                               # weight to reward getting closer to the goal
+        self.obstacle_avoidance_weight = 0.1                    # Obstacle avoidance weight 
         self.action_repeat = 5                                  # number of times to step the simulation before updating the policy -- supposed to train faster...
         self.prev_goal_dist = None                              # last step's distance to the goal (from the car)
         
@@ -140,6 +143,9 @@ class CarEnv(gym.Env):
         goal_pos, _ = p.getBasePositionAndOrientation(self.goal_car.body_id)
         goal_xy = np.array(goal_pos[:2])
         self.prev_goal_dist = np.linalg.norm(car_xy - goal_xy)                      # set the initial distance to the goal (for reward calcs)
+
+        # Get previous pos 
+        self.previous_pos = pos
         
         obs = self._get_obs()                                                       # get the initial observation
 
@@ -282,7 +288,7 @@ class CarEnv(gym.Env):
             [forward_vel],
             [yaw_rate],
             [steering],
-            [throttle]
+            [throttle],
         ])
 
         return obs.astype(np.float32)
@@ -297,7 +303,8 @@ class CarEnv(gym.Env):
         Returns:
             float: Reward for the current timestep.
         """
-        
+
+
         pos, _ = p.getBasePositionAndOrientation(self.car.body_id)                  # get seeker car position
         car_xy = np.array(pos[:2])
         
@@ -308,18 +315,18 @@ class CarEnv(gym.Env):
         progress =  self.prev_goal_dist - dist              # how much progress toward goal was made this time step?
         progress = np.clip(progress, -1, 1)                 # prevents explosions if the car teleports
         
-        reward = progress * self.progress_weight
-        print("=================================")
-        print("car_xy:", car_xy)
-        print("goal_xy:", goal_xy)
-        print("dist:", dist)
-        print("prev:", self.prev_goal_dist)
-        print("progress:", progress)
-        print("progress reward",reward)
-    
+        reward = progress * self.progress_weight    
         self.prev_goal_dist = dist    
         
         reward -= self.step_penalty                         # penalize every step taken to incentivize faster training
+
+        # Compute displacement since last step
+        displacement_vector = car_xy - self.previous_pos[:2]
+        displacement_magnitude = np.linalg.norm(displacement_vector)
+
+        # Penalizing staying at one area 
+        if displacement_magnitude < self.isplacement_threshold:
+            reward -= self.stuck_penalty
 
         # Creating Reward Term for obstacle 
         if np.any(self.obstacle):
@@ -351,7 +358,7 @@ class CarEnv(gym.Env):
                 else:
                     reward += self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Left_obstacle_distance"]))
         else:
-            reward += self.obstacle_avoidance_weight
+            reward += self.obstacle_avoidance_weight * 0.2
             
         # final rewards given on termination
         if termination == Termination.GOAL_REACHED:
@@ -359,6 +366,10 @@ class CarEnv(gym.Env):
 
         if termination == Termination.COLLISION:
             reward -= 200
+
+        # Update previous pos
+        self.previous_pos = pos
+
 
         return reward
     
