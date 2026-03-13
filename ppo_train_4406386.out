@@ -1,0 +1,43 @@
+---------------------------------------
+Begin Slurm Prolog: Mar-12-2026 20:22:18
+Job ID:    4406386
+User ID:   bdavis382
+Account:   me
+Job name:  ppo_car_train
+Partition: coc-gpu
+QOS:       coc-ice
+---------------------------------------
+Running on atl1-1-01-005-11-0
+Thu Mar 12 20:22:24 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.105.08             Driver Version: 580.105.08     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA A40                     On  |   00000000:C1:00.0 Off |                    0 |
+|  0%   30C    P8             21W /  300W |       0MiB /  46068MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/sympy/external/gmpy.py:139: UserWarning: gmpy2 version is too old to use (2.0.0 or newer required)
+  gmpy = import_module('gmpy2', min_module_version=_GMPY2_MIN_VERSION,
+Using cpu device
+Logging to ./logs/run_2026_03_12_20_22_32/PPO_1
