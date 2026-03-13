@@ -81,6 +81,8 @@ class BulletSim():
         """Return the simulation timestep in seconds."""
         return 1.0 / 240.0
 
+
+    # Currently not used
     def reset(self):
         """Fast reset of the simulation without reconnecting."""
     

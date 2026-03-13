@@ -88,34 +88,70 @@ class CarEnv(gym.Env):
     ##################################################################################
         
     def reset(self, seed=None, options=None):
-        """Reset the environment at the start of an episode.
+        """
+        Reset the environment to start a new episode.
 
-        This reloads the simulation, regenerates the arena and goal location,
-        and spawns the vehicle at its initial position.
+        This method performs a full environment reset by:
+            1. Resetting the PyBullet simulation.
+            2. Rebuilding the arena with randomly generated walls.
+            3. Sampling valid spawn poses for the agent car and the goal car.
+            4. Ensuring both cars spawn without collisions and are sufficiently
+            far apart from each other.
+            5. Initializing sensors (LiDAR) and environment state variables.
+
+        Spawn logic:
+            The environment attempts up to 20 times to generate a valid arena
+            and spawn configuration. Each attempt:
+                - Samples a collision-free pose for the agent.
+                - Samples a collision-free pose for the goal car.
+                - Ensures the goal is at least 3 meters away from the agent.
+                - Spawns both cars and verifies no collisions with walls
+                or each other.
+
+            If a valid configuration cannot be found after 20 attempts,
+            the reset fails and raises a RuntimeError.
+
+        Args:
+            seed (int, optional):
+                Random seed used by Gymnasium to initialize the environment's
+                RNG (`self.np_random`) for reproducible resets.
+
+            options (dict, optional):
+                Additional environment-specific reset options (unused here but
+                included for Gymnasium API compatibility).
 
         Returns:
             tuple:
-                observation (np.ndarray): Initial observation vector.
-                info (dict): Additional environment metadata.
+                observation (np.ndarray):
+                    Initial observation vector for the agent.
+
+                info (dict):
+                    Additional diagnostic information (empty here).
         """
         super().reset(seed=seed)
 
-        self.sim.reset()                    # reset sim and relavant parameters
+        self.sim.reset()
         self.current_steer = 0.0
         self.current_throttle = 0.0
+        self.car = None
+        self.goal_car = None
+        self.lidar = None
 
-        #create arena and spawn cars
-        #   essentially what this while loop does is attempt to randomly spawn the goal and agent cars. if they spawn inside of something, it tries again. there is a limit to the number of tries
         tries = 0
-        while True:
-            if tries >= 20: raise RuntimeError("Environment reset failed after 20 attempts.")
+        while tries < 20:
             tries += 1
+
+            # build a fresh arena
             self.arena = Arena(self.sim, num_random_walls=self.num_random_walls)
+
             try:
-                # spawn agent
+                # sample agent pose
                 pos_agent, orn_agent = self._sample_spawn_pose()
-                # spawn goal car
-                while True:
+
+                # sample goal pose with retry cap
+                goal_tries = 0
+                while goal_tries < 20:
+                    goal_tries += 1
                     pos_goal, orn_goal = self._sample_spawn_pose()
 
                     agent_xy = np.array(pos_agent[:2])
@@ -123,31 +159,50 @@ class CarEnv(gym.Env):
 
                     if np.linalg.norm(agent_xy - goal_xy) > 3.0:
                         break
+                else:
+                    raise RuntimeError("Could not place goal far enough from agent.")
+
+                # actually spawn both cars
+                self.car = Car(self.sim, self.car_urdf, pos_agent, orn_agent)
+                self.goal_car = Car(self.sim, self.car_urdf, pos_goal, orn_goal)
+
+                # force collision detection after loading
+                p.performCollisionDetection()
+
+                # reject bad spawn
+                if self._spawn_configuration_invalid():
+                    self._remove_spawned_bodies()
+                    continue
+
+                # success
                 break
-            except RuntimeError:
-                print("Arena too crowded, regenerating...")
-        self.car = Car(self.sim, self.car_urdf, pos_agent, orn_agent)           #coords from the while loop are passed into the car constructors
-        self.goal_car = Car(self.sim, self.car_urdf, pos_goal, orn_goal)
-        self.lidar = Lidar(                                                     #init lidar - duh
-            self.car.body_id,                                                   #pass in car body id so lidar knows where to attach itself
-            num_beams=self.lidar_beams, 
+
+            except RuntimeError as e:
+                print(f"Spawn failed: {e}")
+                self._remove_spawned_bodies()
+
+        else:
+            raise RuntimeError("Environment reset failed after 20 attempts.")
+
+        self.lidar = Lidar(
+            self.car.body_id,
+            num_beams=self.lidar_beams,
             max_distance=self.lidar_dist,
-            gui = self.gui
+            gui=self.gui
         )
 
-        self.step_count = 0                                                         # reset step count
-        
-        # calculate intitial distance to goal
-        pos, _ = p.getBasePositionAndOrientation(self.car.body_id)                  
+        self.step_count = 0
+
+        # calculate initial distance to goal
+        pos, _ = p.getBasePositionAndOrientation(self.car.body_id)
         car_xy = np.array(pos[:2])
         goal_pos, _ = p.getBasePositionAndOrientation(self.goal_car.body_id)
         goal_xy = np.array(goal_pos[:2])
-        self.prev_goal_dist = np.linalg.norm(car_xy - goal_xy)                      # set the initial distance to the goal (for reward calcs)
-        
-        obs = self._get_obs()                                                       # get the initial observation
 
+        self.prev_goal_dist = np.linalg.norm(car_xy - goal_xy)
+
+        obs = self._get_obs()
         return obs, {}
-    
     ###################################################################################3
     
     
@@ -322,22 +377,17 @@ class CarEnv(gym.Env):
     
     
     #####################################################################################
-    
-    # UNUSED
-    
-    # def _check_collision(self):
-
-    #     """Check whether the car is colliding with any arena walls.
-
-    #     Returns:
-    #         bool: True if a collision is detected.
-    #     """
         
-    #     return self.arena.check_collision(self.car.body_id)
-    
-    
-    #####################################################################################
-    
+    def _check_collision(self):
+
+        """Check whether the car is colliding with any arena walls.
+
+        Returns:
+            bool: True if a collision is detected.
+        """
+        
+        return self.arena.check_collision(self.car.body_id)
+        
     def _check_termination(self):
 
         """Determine whether the episode should terminate.
@@ -355,7 +405,7 @@ class CarEnv(gym.Env):
         if self.arena.check_collision(self.car.body_id):                        # has the seeker collided with a wall?
             return Termination.COLLISION
 
-        if self.step_count > self.steps_max:                                    # has the time limit been reached?
+        if self.step_count >= self.steps_max:                                    # has the time limit been reached?
             return Termination.TIME_LIMIT
 
         return Termination.NONE
@@ -370,10 +420,10 @@ class CarEnv(gym.Env):
 
         for _ in range(max_attempts):
 
-            x = np.random.uniform(-half_size + margin, half_size - margin)
-            y = np.random.uniform(-half_size + margin, half_size - margin)
+            x = self.np_random.uniform(-half_size + margin, half_size - margin)
+            y = self.np_random.uniform(-half_size + margin, half_size - margin)
 
-            yaw = np.random.uniform(-np.pi, np.pi)
+            yaw = self.np_random.uniform(-np.pi, np.pi)
 
             pos = [x, y, 0.05]
             orn = p.getQuaternionFromEuler([0, 0, yaw])
@@ -388,7 +438,7 @@ class CarEnv(gym.Env):
     def _spawn_collides(self, pos, orn):                                # helper method for _sample_spawn_pose()
         """ spawn a car and see if it collides with anything """
         temp_car = p.loadURDF(self.car_urdf, pos, orn)
-
+        p.performCollisionDetection()
         colliding = False
         for wall_id in self.arena.walls:
             if p.getContactPoints(temp_car, wall_id):
@@ -398,3 +448,40 @@ class CarEnv(gym.Env):
         p.removeBody(temp_car)
 
         return colliding
+    
+
+    def _remove_spawned_bodies(self):
+        """Remove spawned cars if they exist."""
+        if self.car is not None:
+            try:
+                p.removeBody(self.car.body_id)
+            except Exception:
+                pass
+            self.car = None
+
+        if self.goal_car is not None:
+            try:
+                p.removeBody(self.goal_car.body_id)
+            except Exception:
+                pass
+            self.goal_car = None
+
+
+    def _spawn_configuration_invalid(self):
+        """Check whether the spawned agent/goal configuration is invalid."""
+        if self.car is None or self.goal_car is None:
+            return True
+
+        # car-car overlap
+        if p.getContactPoints(self.car.body_id, self.goal_car.body_id):
+            return True
+
+        # agent-wall overlap
+        if self.arena.check_collision(self.car.body_id):
+            return True
+
+        # goal-wall overlap
+        if self.arena.check_collision(self.goal_car.body_id):
+            return True
+
+        return False
