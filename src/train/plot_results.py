@@ -14,32 +14,19 @@ def plot_run(run_path):
 
     df = load_results(run_path)
 
-    # reward
+    # ----- reward data -----
     x, y = ts2xy(df, "timesteps")
     reward_smooth = pd.Series(y).rolling(50).mean()
 
-    # success rate
     success = (df["termination_reason"] == "GOAL_REACHED").astype(int)
     success_rate = success.rolling(50).mean()
 
-    # episode length
+    # ----- episode length data -----
     ep_len = df["l"]
     ep_len_smooth = ep_len.rolling(50).mean()
 
     with open(os.path.join(run_path, "config.json")) as f:
         config = json.load(f)
-
-    plt.figure(figsize=(10,6))
-
-    plt.plot(x, reward_smooth, label="Reward (smoothed)")
-    plt.plot(x[:len(success_rate)], success_rate, label="Success Rate")
-
-    # NEW: episode length
-    plt.plot(x[:len(ep_len_smooth)], ep_len_smooth, label="Episode Length")
-
-    plt.xlabel("Timesteps")
-    plt.ylabel("Value")
-    plt.title(os.path.basename(run_path))
 
     env_text = json.dumps(config["env_params"], indent=2)
     ppo_text = json.dumps(config["ppo_params"], indent=2)
@@ -47,15 +34,51 @@ def plot_run(run_path):
     time_text = f"Training time: {config.get('training_time_sec', 0):.1f} sec"
 
     text = f"ENV PARAMS\n{env_text}\n\nPPO PARAMS\n{ppo_text}\n\n{timesteps_text}\n{time_text}"
+
+    # =========================
+    # FIGURE 1: REWARD
+    # =========================
+
+    plt.figure(figsize=(10,6))
+
+    plt.plot(x, reward_smooth, label="Reward (smoothed)")
+    plt.plot(x[:len(success_rate)], success_rate, label="Success Rate")
+
+    plt.xlabel("Timesteps")
+    plt.ylabel("Value")
+    plt.title(os.path.basename(run_path) + " - Reward")
+
     plt.figtext(0.99, 0.01, text, horizontalalignment="right")
 
     plt.legend()
 
-    save_path = os.path.join(run_path, "training_plot.png")
-    plt.savefig(save_path)
+    reward_path = os.path.join(run_path, "reward_plot.png")
+    plt.savefig(reward_path)
     plt.close()
 
-    print("Saved plot to", save_path)
+    print("Saved reward plot to", reward_path)
+
+    # =========================
+    # FIGURE 2: EPISODE LENGTH
+    # =========================
+
+    plt.figure(figsize=(10,6))
+
+    plt.plot(x[:len(ep_len_smooth)], ep_len_smooth, label="Episode Length (smoothed)")
+
+    plt.xlabel("Timesteps")
+    plt.ylabel("Steps per Episode")
+    plt.title(os.path.basename(run_path) + " - Episode Length")
+
+    plt.figtext(0.99, 0.01, text, horizontalalignment="right")
+
+    plt.legend()
+
+    length_path = os.path.join(run_path, "episode_length_plot.png")
+    plt.savefig(length_path)
+    plt.close()
+
+    print("Saved episode length plot to", length_path)
 
 
 def main():
