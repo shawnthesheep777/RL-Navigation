@@ -32,7 +32,8 @@ class CarEnv(gym.Env):
         collision_weight = 100,
         goal_reached_weight = 100,
         lidar_beams = 36,
-        heading_weight=0
+        heading_weight=0,
+        action_repeat = 12
     ):
         """Initialize the simulation environment.
 
@@ -61,7 +62,7 @@ class CarEnv(gym.Env):
         self.collision_weight = collision_weight
         self.goal_reached_weight = goal_reached_weight
         self.heading_weight = heading_weight
-        self.action_repeat = 12                                 # number of times to step the simulation before updating the policy -- supposed to train faster...
+        self.action_repeat = action_repeat                      # number of times to step the simulation before updating the policy -- supposed to train faster...
         
         self.prev_goal_dist = None                              # last step's distance to the goal (from the car)
         self.goal_xy = None
