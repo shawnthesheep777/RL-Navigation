@@ -7,7 +7,7 @@ class Car:
 
     def __init__(self, sim, urdf_path, start_pos, start_orn=None, debug = False):
         # CONSTANTS
-        self.WHEELBASE = 0.36
+        self.WHEELBASE = 0.32
         self.TRACK_WIDTH = 0.3
         self.WHEEL_JOINTS = [
             "front_left_wheel_joint",
@@ -162,8 +162,8 @@ class Car:
             self.joint_dict["front_left_steer_joint"],
             p.POSITION_CONTROL,
             targetPosition=left_angle,
-            force=100,
-            maxVelocity=3.0,
+            force=120,
+            maxVelocity=5.0,
         )
 
         # Front right wheel steering
@@ -172,8 +172,8 @@ class Car:
             self.joint_dict["front_right_steer_joint"],
             p.POSITION_CONTROL,
             targetPosition=right_angle,
-            force=100,
-            maxVelocity=3.0,
+            force=120,
+            maxVelocity=5.0,
         )
 
     def set_throttle(self, throttle, steering_input=0):
@@ -183,6 +183,7 @@ class Car:
             throttle: Target wheel speed (rad/s)
             steering_input: Current steering angle (for differential speeds)
         """
+        steering_input *= 1.25
         left_speed, right_speed = self.calculate_differential_speeds(
             throttle, steering_input
         )
