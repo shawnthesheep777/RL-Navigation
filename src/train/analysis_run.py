@@ -101,8 +101,13 @@ def add_rolling_metrics(df: pd.DataFrame, window: int) -> pd.DataFrame:
     return df
 
 
-def print_summary(df: pd.DataFrame, window: int):
+def print_summary(df: pd.DataFrame, window: int, log_dir: str):
+    run_name = os.path.basename(os.path.normpath(log_dir))
+
     print("\n========== RUN SUMMARY ==========")
+
+    print(f"Run: {run_name}")
+    print(f"Directory: {log_dir}")
     print(f"Total episodes: {len(df)}")
     print(f"Total timesteps (from monitor episode lengths): {int(df['l'].sum())}")
     print(f"Mean reward: {df['r'].mean():.3f}")
@@ -205,7 +210,7 @@ def main():
     df = infer_flags(df)
     df = add_rolling_metrics(df, args.window)
 
-    print_summary(df, args.window)
+    print_summary(df, args.window, args.log_dir)
 
     plot_reward_and_length(df, args.log_dir, args.window, args.save_fig)
     plot_outcome_rates(df, args.log_dir, args.window, args.save_fig)
