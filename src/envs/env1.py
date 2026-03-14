@@ -22,7 +22,7 @@ class CarEnv(gym.Env):
     receives observations consisting of vehicle state, wall geometry, and
     the goal location.
     """
-    def __init__(self, num_random_walls=15, steps_max = 20000, gui=False):
+    def __init__(self, num_random_walls=15, steps_max = 10000, gui=False):
         """Initialize the simulation environment.
 
         Args:
@@ -55,9 +55,9 @@ class CarEnv(gym.Env):
         self.lidar_dist = 12                                    # distance each lidar beam shoots out
         self.obs_dim = self.lidar_beams + 7 + self.obstacle_beams_number + self.car_pos    # +7 is the car state stuff, goal position, min_lidar
         self.gui = gui                                          # gui = True means visualize the sim
-        self.step_penalty = 0.0015                              # weight to penalize each step taken
+        self.step_penalty = 0.001                               # weight to penalize each step taken
         self.progress_weight = 0.1                              # weight to reward getting closer to the goal
-        self.obstacle_avoidance_weight = 0.5                    # Obstacle avoidance weight 
+        self.obstacle_avoidance_weight = 0.5  * 0.0001          # Obstacle avoidance weight 
         self.action_repeat = 5                                  # number of times to step the simulation before updating the policy -- supposed to train faster...
         self.prev_goal_dist = None                              # last step's distance to the goal (from the car)
         
@@ -337,10 +337,25 @@ class CarEnv(gym.Env):
         MAX Reward: 0.001105
         MIN Reward: 0.000407
         '''
-        self.guassian_mean = goal_xy                                                         # Setting goal as mean of Guassian Distribution 
-        self.guassian_mu   = np.array([12,12])                                               # Setting Covariance, the lengt & Width of Scene  
-        self.guassian_reward = self.gaussian_2d(car_xy,self.guassian_mean,self.guassian_mu)  # Compute the currrent Guassian value          
-        reward += self.guassian_reward                                                       # Add Guassian_value to reward
+        self.guassian_mean = goal_xy                                                              # Setting goal as mean of Guassian Distribution 
+        self.guassian_mu   = np.array([8,8])                                                      # Setting Covariance, the lengt & Width of Scene  
+        # Compute Gaussian rewards with decreasing sigmas
+        self.guassian_reward_big      = self.gaussian_2d(car_xy, self.guassian_mean, np.array([12,12]))
+        self.guassian_reward_medium2  = self.gaussian_2d(car_xy, self.guassian_mean, np.array([10,10]))
+        self.guassian_reward_medium1  = self.gaussian_2d(car_xy, self.guassian_mean, np.array([8,8]))
+        self.guassian_reward_small2   = self.gaussian_2d(car_xy, self.guassian_mean, np.array([6,6]))
+        self.guassian_reward_small1   = self.gaussian_2d(car_xy, self.guassian_mean, np.array([4,4]))
+        self.guassian_reward_tiny     = self.gaussian_2d(car_xy, self.guassian_mean, np.array([2,2]))
+        self.guassian_immediate       = self.gaussian_2d(car_xy, self.guassian_mean, np.array([1,1]))
+        reward += (
+            self.guassian_reward_big +
+            self.guassian_reward_medium2 +
+            self.guassian_reward_medium1 +
+            self.guassian_reward_small2 +
+            self.guassian_reward_small1 +
+            self.guassian_reward_tiny +
+            self.guassian_immediate
+        )                                        # Add Guassian_value to reward
        
 
         #------------------------------------- Reward3: Penality Reward
@@ -377,38 +392,39 @@ class CarEnv(gym.Env):
 
 
         #------------------------------------- Reward5: Obstacle Reward
+        self.Obstacle_Reward = 0
         if np.any(self.obstacle):
             # When obstacle in the front
             if self.obstacle[0]:
                 if self.current_steer != 0 or self.current_throttle >= 0:
-                    reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Front_obstacle_distance"]))
+                    self.Obstacle_Reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Front_obstacle_distance"]))
                 else:
-                    reward -= self.obstacle_avoidance_weight/2 * (1 - np.min(self.obstacle_distance["Front_obstacle_distance"]))
+                    self.Obstacle_Reward -= self.obstacle_avoidance_weight/2 * (1 - np.min(self.obstacle_distance["Front_obstacle_distance"]))
 
             # When obstacle in the back
             if self.obstacle[1]:
                 if self.current_throttle <= 0:
-                    reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Back_obstacle_distance"]))
+                    self.Obstacle_Reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Back_obstacle_distance"]))
                 else:
-                    reward -= self.obstacle_avoidance_weight/2 * (1 - np.min(self.obstacle_distance["Back_obstacle_distance"]))
+                    self.Obstacle_Reward -= self.obstacle_avoidance_weight/2 * (1 - np.min(self.obstacle_distance["Back_obstacle_distance"]))
 
             # When obstacle on the right
             if self.obstacle[2]:
                 if self.current_steer < 0 or np.abs(self.current_throttle) <= np.random.normal(self.steer_max/2,self.steer_max/5):   # steering right toward obstacle
-                    reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Right_obstacle_distance"]))
+                    self.Obstacle_Reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Right_obstacle_distance"]))
                 else:
-                    reward -= self.obstacle_avoidance_weight/2 * (1 - np.min(self.obstacle_distance["Right_obstacle_distance"]))
+                    self.Obstacle_Reward -= self.obstacle_avoidance_weight/2 * (1 - np.min(self.obstacle_distance["Right_obstacle_distance"]))
 
             # When obstacle on the left
             if self.obstacle[3]:
                 if self.current_steer > 0 or np.abs(self.current_throttle) <=  np.random.normal(self.steer_max/2,self.steer_max/5):   # steering left toward obstacle
-                    reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Left_obstacle_distance"]))
+                    self.Obstacle_Reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Left_obstacle_distance"]))
                 else:
-                    reward -= self.obstacle_avoidance_weight/2 * (1 - np.min(self.obstacle_distance["Left_obstacle_distance"]))
+                    self.Obstacle_Reward -= self.obstacle_avoidance_weight/2 * (1 - np.min(self.obstacle_distance["Left_obstacle_distance"]))
         else:
-            reward += self.obstacle_avoidance_weight * 0.0001
-        self.Obstacle_Reward = reward
-        self.total_reward = reward 
+            self.Obstacle_Reward  += self.obstacle_avoidance_weight 
+        reward += self.Obstacle_Reward
+        self.reward = reward
 
         
 
