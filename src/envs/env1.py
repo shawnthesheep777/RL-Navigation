@@ -54,7 +54,7 @@ class CarEnv(gym.Env):
         self.car_urdf = "src/urdf/realistic_car.urdf"           # path to car urdf file
         self.lidar_beams = 36                                   # number of lidar beams to generate
         self.lidar_dist = 8                                    # distance each lidar beam shoots out
-        self.obs_dim =  6 + self.obstacle_beams_number + self.car_pos # + self.lidar_beam   # +7 is the car state stuff, goal position, min_lidar
+        self.obs_dim =  6 + self.obstacle_beams_number + self.car_pos  # + self.lidar_beam   # +7 is the car state stuff, goal position, min_lidar
         self.gui = gui                                          # gui = True means visualize the sim
         self.step_penalty = 0.0015                               # weight to penalize each step taken
         self.progress_weight = 0.1                              # weight to reward getting closer to the goal
@@ -343,7 +343,7 @@ class CarEnv(gym.Env):
             self.guassian_mu = goal_xy                                                                          # Setting goal as mean of Guassian Distribution 
             self.guassian_sigma = np.array([[14,14],[13,13],[12,12],[10,10],[8,8],[6,6],[4,4],[3.5,3.5],[3,3],[2.5,2.5],[2,2],[1.5,1.5],[1,1],[0.5,0.5]])  # Setting Covariance, the lengt & Width of Scene  
             self.guassian_reward = self.gaussian_2d(car_xy, self.guassian_mu , self.guassian_sigma)
-            reward += self.guassian_reward * 20   # Add Guassian_value to reward
+            reward += self.guassian_reward * 30 #20  # Add Guassian_value to reward. It was 20 previously 
        
         #------------------------------------- Reward3: Penality Reward
         '''
