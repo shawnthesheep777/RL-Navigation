@@ -3,22 +3,49 @@
 
 import gymnasium as gym
 import numpy as np
+from collections import deque
 
 from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import SubprocVecEnv, VecNormalize
 from stable_baselines3.common.monitor import Monitor
-from stable_baselines3.common.callbacks import CheckpointCallback
+from stable_baselines3.common.callbacks import (
+    BaseCallback,
+    CallbackList,
+    CheckpointCallback,
+)
 
 from src.envs.env1 import CarEnv
 
 
+class SuccessRateCallback(BaseCallback):
+    def __init__(self, window_size=100, verbose=0):
+        super().__init__(verbose)
+        self.success_window = deque(maxlen=window_size)
+        self.metric_name = f"train/success_rate_{window_size}"
+
+    def _on_step(self):
+        infos = self.locals.get("infos")
+        dones = self.locals.get("dones")
+        if infos is None or dones is None:
+            return True
+
+        for done, info in zip(dones, infos):
+            if done:
+                self.success_window.append(float(info.get("is_success", False)))
+
+        if self.success_window:
+            self.logger.record(self.metric_name, float(np.mean(self.success_window)))
+
+        return True
+
 
 # Environment factory
 def make_env(rank, seed=0):
-    """ This allows it to spawn multiple env copies for parallel training. """
+    """This allows it to spawn multiple env copies for parallel training."""
+
     def _init():
         env = CarEnv(num_random_walls=15)           # create car navigation environment
-        env = Monitor(env)                          # record episode reward, length, etc.
+        env = Monitor(env, info_keywords=("is_success", "termination_reason"))
         env.reset(seed=seed + rank)                 # give each environment a different random seed
         return env
     return _init                                    # return the function itself (not the env)
@@ -70,12 +97,12 @@ def main():
         name_prefix="ppo_car"
     )
 
-
+    success_callback = SuccessRateCallback(window_size=100)
 
     # Train
     model.learn(
-        total_timesteps=5_000_000,
-        callback=checkpoint_callback,           # save checkpoints during training
+        total_timesteps=10_000_000,
+        callback=CallbackList([checkpoint_callback, success_callback]),           # save checkpoints during training
         progress_bar=True
     )
 

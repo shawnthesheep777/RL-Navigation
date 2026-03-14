@@ -33,4 +33,5 @@ conda env update -f environment.yaml
 ```bash
 python3 -m src.main            # initial testing
 python3 -m src.train.train_ppo # training
+python3 -m src.train.eval_policy --episodes 100 # evaluate trained policy
 ```
