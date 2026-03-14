@@ -58,6 +58,21 @@ watch squeue -u $USER
 *after training, one option to visualize stuff is to push the created log files back to the origin branch, and then do gui stuff (plotting, model-visualization) on my pc...
 
 
+### Junyi's training pipeline
+train:
+```bash
+sbatch run_sweep.sh # You can change the hyperparameters in this script directly
+```
+
+Visualize:
+```bash
+tensorboard --logdir ./logs  # Tensorboard
+python -m src.train.analysis_run \
+--log_dir logs/[walls3_lidar0_lr0.0003_ent0.01_ns1024_2026_03_12_23_50_01]
+```
+* Note: Substitute with the file or using shell commands. For this long file name, i usually copy from the tensorboard directly. Remember to remove the final /PPO_1 !
+
+
 ### Plot training results
 ```bash
 python -m src.train.plot_results                            # plot all runs
