@@ -47,7 +47,7 @@ def main():
         verbose=1,                      # print training info to console
         device="auto",                  
 
-        learning_rate=5e-4,             # optimizer step size
+        learning_rate=1e-3,             # optimizer step size
         n_steps=2048,                   # rollout steps collected per environment before update
         batch_size=256,                 # minibatch size during gradient updates
         n_epochs=14,                    # number of passes over each rollout batch
