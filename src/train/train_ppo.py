@@ -55,7 +55,7 @@ def main():
         gae_lambda=0.95,                # bias/variance tradeoff for advantage estimation
         clip_range=0.2,                 # PPO policy update clipping threshold
 
-        ent_coef=0.005,                  # entropy bonus (encourages exploration)
+        ent_coef=0.01,                  # entropy bonus (encourages exploration)
 
         tensorboard_log="./ppo_car_tensorboard/"    # directory for TensorBoard training logs
     )
