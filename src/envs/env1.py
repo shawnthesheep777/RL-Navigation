@@ -329,8 +329,8 @@ class CarEnv(gym.Env):
         self.prev_goal_dist = dist    
         
         # heading reward
-        heading_reward = np.cos(self.goal_angle)
-        reward += self.heading_weight * heading_reward
+        heading_scale = self.min_lidar
+        reward += self.heading_weight * heading_scale * np.cos(self.goal_angle)
         
         #step penalty
         reward -= self.step_penalty                         # penalize every step taken to incentivize faster training

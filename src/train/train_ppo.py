@@ -27,6 +27,26 @@ class SaveVecNormalizeCallback(BaseCallback):
                 os.path.join(self.save_path, f"vecnormalize_{self.num_timesteps}.pkl")
             )
         return True
+    
+    
+class HeadingAnnealCallback(BaseCallback):
+    def __init__(self, start_weight, end_weight, total_timesteps):
+        super().__init__()
+        self.start_weight = start_weight
+        self.end_weight = end_weight
+        self.total_timesteps = total_timesteps
+
+    def _on_step(self):
+        progress = min(self.num_timesteps / self.total_timesteps, 1.0)
+
+        #weight = self.start_weight + progress * (self.end_weight - self.start_weight) #llinear decay
+        weight = self.start_weight * (1 - progress)**2
+
+        # update all parallel envs
+        for env in self.training_env.envs:
+            env.heading_weight = weight
+
+        return True
 
 
 def make_env(rank, log_dir, env_params, seed=0):
@@ -151,13 +171,18 @@ def main():
         save_path=checkpoint_dir,
         save_freq=200_000
     )
-
+    
+    heading_callback = HeadingAnnealCallback(
+        start_weight=2.0,
+        end_weight=0.0,
+        total_timesteps=total_timesteps
+    )
 
     start_time = time.time()
 
     model.learn(
         total_timesteps=total_timesteps,
-        callback=[checkpoint_callback, vecnorm_callback],
+        callback=[checkpoint_callback, vecnorm_callback, heading_callback],
         progress_bar=True
     )
 
