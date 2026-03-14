@@ -35,12 +35,13 @@ class CarEnv(gym.Env):
         self.obstacle  = []
         self.obstacle_distance = []
         self.obstacle_beams_number = 17                         #Need to manually adjusted the number
-        self.stuck_penalty = 0.02 
+        self.stuck_penalty = 0.05 
 
         self.boundary_coordinate = np.zeros(4)
         self.boundary_counting = 1
         self.car_pos = 2
-        self.boundary_condition = 1.5 
+        self.boundary_condition = 0.8 
+        self.stack = 0
         
         # general parameters
         self.steer_max = 2                                      # in rad, from urdf
@@ -52,12 +53,12 @@ class CarEnv(gym.Env):
         self.steps_max = steps_max                              # simulation step limit
         self.car_urdf = "src/urdf/realistic_car.urdf"           # path to car urdf file
         self.lidar_beams = 36                                   # number of lidar beams to generate
-        self.lidar_dist = 12                                    # distance each lidar beam shoots out
+        self.lidar_dist = 8                                    # distance each lidar beam shoots out
         self.obs_dim = self.lidar_beams + 7 + self.obstacle_beams_number + self.car_pos    # +7 is the car state stuff, goal position, min_lidar
         self.gui = gui                                          # gui = True means visualize the sim
-        self.step_penalty = 0.001                               # weight to penalize each step taken
+        self.step_penalty = 0.0015                               # weight to penalize each step taken
         self.progress_weight = 0.1                              # weight to reward getting closer to the goal
-        self.obstacle_avoidance_weight = 0.5  * 0.0001          # Obstacle avoidance weight 
+        self.obstacle_avoidance_weight = 0.0005                # Obstacle avoidance weight 
         self.action_repeat = 5                                  # number of times to step the simulation before updating the policy -- supposed to train faster...
         self.prev_goal_dist = None                              # last step's distance to the goal (from the car)
         
@@ -148,6 +149,7 @@ class CarEnv(gym.Env):
         self.boundary_coordinate = np.array([pos[0]+ self.boundary_condition, pos[1]+ self.boundary_condition, pos[0]- self.boundary_condition, pos[1]- self.boundary_condition])
         self.boundary_counting = 1
         self.stagnation_reward = 0
+        self.stack = 0
 
         obs = self._get_obs()                                                       # get the initial observation
 
@@ -337,25 +339,10 @@ class CarEnv(gym.Env):
         MAX Reward: 0.001105
         MIN Reward: 0.000407
         '''
-        self.guassian_mean = goal_xy                                                              # Setting goal as mean of Guassian Distribution 
-        self.guassian_mu   = np.array([8,8])                                                      # Setting Covariance, the lengt & Width of Scene  
-        # Compute Gaussian rewards with decreasing sigmas
-        self.guassian_reward_big      = self.gaussian_2d(car_xy, self.guassian_mean, np.array([12,12]))
-        self.guassian_reward_medium2  = self.gaussian_2d(car_xy, self.guassian_mean, np.array([10,10]))
-        self.guassian_reward_medium1  = self.gaussian_2d(car_xy, self.guassian_mean, np.array([8,8]))
-        self.guassian_reward_small2   = self.gaussian_2d(car_xy, self.guassian_mean, np.array([6,6]))
-        self.guassian_reward_small1   = self.gaussian_2d(car_xy, self.guassian_mean, np.array([4,4]))
-        self.guassian_reward_tiny     = self.gaussian_2d(car_xy, self.guassian_mean, np.array([2,2]))
-        self.guassian_immediate       = self.gaussian_2d(car_xy, self.guassian_mean, np.array([1,1]))
-        reward += (
-            self.guassian_reward_big +
-            self.guassian_reward_medium2 +
-            self.guassian_reward_medium1 +
-            self.guassian_reward_small2 +
-            self.guassian_reward_small1 +
-            self.guassian_reward_tiny +
-            self.guassian_immediate
-        )                                        # Add Guassian_value to reward
+        self.guassian_mu = goal_xy                                                                          # Setting goal as mean of Guassian Distribution 
+        self.guassian_sigma = np.array([[14,14],[12,12],[10,10],[8,8],[6,6],[4,4],[3.5,3.5],[3,3],[2.5,2.5],[2,2],[1.5,1.5],[1,1],[0.5,0.5]])  # Setting Covariance, the lengt & Width of Scene  
+        self.guassian_reward = self.gaussian_2d(car_xy, self.guassian_mu , self.guassian_sigma)
+        reward += self.guassian_reward * 25   # Add Guassian_value to reward
        
 
         #------------------------------------- Reward3: Penality Reward
@@ -366,28 +353,37 @@ class CarEnv(gym.Env):
         reward -= self.step_penalty  # penalize every step taken to incentivize faster training
 
 
-        # #------------------------------------- Reward4: Stagnation Reward
-        # '''
-        # Penalize the agent for staying within a small boundary region. self.stuck_penalty = 0.03
-        # MAX Reward: 0.02
-        # MIN Reward: -0.02
-        # '''
-        # self.boundary_counting += 1
-        # if self.boundary_counting % 40 == 0:
-        #     inside_x = self.boundary_coordinate[2] <= pos[0] <= self.boundary_coordinate[0]  # Check if agent is inside x boundary 
-        #     inside_y = self.boundary_coordinate[3] <= pos[1] <= self.boundary_coordinate[1]  # Check if agent is inside y boundary 
+        #------------------------------------- Reward4: Stagnation Reward
+        '''
+        Penalize the agent for staying within a small boundary region. self.stuck_penalty = 0.03
+        MAX Reward: 0.02
+        MIN Reward: -0.02
+        '''
+        self.boundary_counting += 1
+        if self.boundary_counting % 10 == 0:
+            inside_x = self.boundary_coordinate[2] <= pos[0] <= self.boundary_coordinate[0]  # Check if agent is inside x boundary 
+            inside_y = self.boundary_coordinate[3] <= pos[1] <= self.boundary_coordinate[1]  # Check if agent is inside y boundary 
 
-        #     if inside_x and inside_y:
-        #         self.stagnation_reward = -self.stuck_penalty 
-        #     else:
-        #         # Reset boundary condition
-        #         self.boundary_counting = 0
-        #         self.boundary_coordinate = np.array([
-        #             pos[0] +  self.boundary_condition, pos[1] + self.boundary_condition,
-        #             pos[0] -  self.boundary_condition, pos[1] - self.boundary_condition
-        #         ])
-        #         self.stagnation_reward = self.stuck_penalty
-        #     reward += self.stagnation_reward    # Update Reward
+            if inside_x and inside_y:
+                self.stagnation_reward = -self.stuck_penalty 
+                
+                self.stack += 1 
+                #print("self.stack:",self.stack)
+                if termination == Termination.TIME_LIMIT:
+                    reward -= 100
+
+            else:
+                #print("Stack Reset")
+                # Reset boundary condition
+                self.boundary_counting = 0
+                self.boundary_coordinate = np.array([
+                    pos[0] +  self.boundary_condition, pos[1] + self.boundary_condition,
+                    pos[0] -  self.boundary_condition, pos[1] - self.boundary_condition
+                ])
+                self.stagnation_reward = self.stuck_penalty * 0.5
+                self.stack = 0 
+
+            reward += self.stagnation_reward    # Update Reward
 
 
 
@@ -399,30 +395,30 @@ class CarEnv(gym.Env):
                 if self.current_steer != 0 or self.current_throttle >= 0:
                     self.Obstacle_Reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Front_obstacle_distance"]))
                 else:
-                    self.Obstacle_Reward -= self.obstacle_avoidance_weight/2 * (1 - np.min(self.obstacle_distance["Front_obstacle_distance"]))
+                    self.Obstacle_Reward -= self.obstacle_avoidance_weight/4 * (1 - np.min(self.obstacle_distance["Front_obstacle_distance"]))
 
             # When obstacle in the back
             if self.obstacle[1]:
                 if self.current_throttle <= 0:
                     self.Obstacle_Reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Back_obstacle_distance"]))
                 else:
-                    self.Obstacle_Reward -= self.obstacle_avoidance_weight/2 * (1 - np.min(self.obstacle_distance["Back_obstacle_distance"]))
+                    self.Obstacle_Reward -= self.obstacle_avoidance_weight/4 * (1 - np.min(self.obstacle_distance["Back_obstacle_distance"]))
 
             # When obstacle on the right
             if self.obstacle[2]:
-                if self.current_steer < 0 or np.abs(self.current_throttle) <= np.random.normal(self.steer_max/2,self.steer_max/5):   # steering right toward obstacle
+                if self.current_steer < 0: #or np.abs(self.current_throttle) <= np.random.normal(self.steer_max/2,self.steer_max/5):   # steering right toward obstacle
                     self.Obstacle_Reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Right_obstacle_distance"]))
                 else:
-                    self.Obstacle_Reward -= self.obstacle_avoidance_weight/2 * (1 - np.min(self.obstacle_distance["Right_obstacle_distance"]))
+                    self.Obstacle_Reward -= self.obstacle_avoidance_weight/4 * (1 - np.min(self.obstacle_distance["Right_obstacle_distance"]))
 
             # When obstacle on the left
             if self.obstacle[3]:
-                if self.current_steer > 0 or np.abs(self.current_throttle) <=  np.random.normal(self.steer_max/2,self.steer_max/5):   # steering left toward obstacle
+                if self.current_steer > 0: #or np.abs(self.current_throttle) <=  np.random.normal(self.steer_max/2,self.steer_max/5):   # steering left toward obstacle
                     self.Obstacle_Reward -= self.obstacle_avoidance_weight * (1 - np.min(self.obstacle_distance["Left_obstacle_distance"]))
                 else:
-                    self.Obstacle_Reward -= self.obstacle_avoidance_weight/2 * (1 - np.min(self.obstacle_distance["Left_obstacle_distance"]))
+                    self.Obstacle_Reward -= self.obstacle_avoidance_weight/4 * (1 - np.min(self.obstacle_distance["Left_obstacle_distance"]))
         else:
-            self.Obstacle_Reward  += self.obstacle_avoidance_weight 
+            self.Obstacle_Reward  += self.obstacle_avoidance_weight/2 
         reward += self.Obstacle_Reward
         self.reward = reward
 
@@ -477,6 +473,9 @@ class CarEnv(gym.Env):
         if self.step_count > self.steps_max:                                    # has the time limit been reached?
             return Termination.TIME_LIMIT
 
+        if self.stack > 20:
+            return Termination.TIME_LIMIT
+
         return Termination.NONE
     
     ######################################################################################
@@ -519,14 +518,13 @@ class CarEnv(gym.Env):
         return colliding
     
 
-    def gaussian_2d(self,points, mu, sigma):
-
-        x = points[0]
-        y = points[1]
-
-        return (1/(2*np.pi*sigma[0]*sigma[1])) * np.exp(
+    def gaussian_2d(self, points, mu, sigma):
+        x, y = points
+        # Each Gaussian: ((x - mu_i)^2 / sigma_x_i^2 + (y - mu_i)^2 / sigma_y_i^2)
+        gaussians = (1 / (2 * np.pi * sigma[:,0] * sigma[:,1])) * np.exp(
             -0.5 * (
-                ((x-mu[0])**2)/(sigma[0]**2) +
-                ((y-mu[1])**2)/(sigma[1]**2)
+                ((x - mu[0])**2) / (sigma[:,0]**2) +
+                ((y - mu[1])**2) / (sigma[:,1]**2)
             )
-    )
+        )
+        return np.sum(gaussians)  # sum all 10 Gaussian rewards

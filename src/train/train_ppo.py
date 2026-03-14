@@ -11,6 +11,37 @@ from stable_baselines3.common.vec_env import SubprocVecEnv, VecNormalize
 from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.callbacks import CheckpointCallback
 
+from stable_baselines3.common.callbacks import BaseCallback
+
+class SaveVecNormalizeCallback(BaseCallback):
+    def __init__(self, save_freq, save_path, name_prefix="ppo_car", verbose=0):
+        super().__init__(verbose)
+        self.save_freq = save_freq
+        self.save_path = save_path
+        self.name_prefix = name_prefix
+
+    def _on_step(self) -> bool:
+        if self.n_calls % self.save_freq == 0:
+
+            # Save PPO model
+            model_path = os.path.join(
+                self.save_path,
+                f"{self.name_prefix}_{self.num_timesteps}_steps"
+            )
+            self.model.save(model_path)
+
+            # Save VecNormalize statistics
+            vec_path = os.path.join(
+                self.save_path,
+                f"{self.name_prefix}_{self.num_timesteps}_vecnormalize.pkl"
+            )
+            self.training_env.save(vec_path)
+
+            if self.verbose > 0:
+                print(f"Saved model and VecNormalize at step {self.num_timesteps}")
+
+        return True
+
 from src.envs.env1 import CarEnv
 
 # Ensure save directories exist
@@ -47,32 +78,33 @@ def main():
         verbose=1,                      # print training info to console
         device="cuda",                   # added this bc it was throwing a warning -- should i keep? idk if slows performance...
 
-        learning_rate=1e-3,             # optimizer step size
+        learning_rate=0.0005,           # optimizer step size
         n_steps=2048,                   # rollout steps collected per environment before update
         batch_size=512,                 # minibatch size during gradient updates
         n_epochs=10,                    # number of passes over each rollout batch
 
         gamma=0.99,                     # reward discount factor (future reward importance)
         gae_lambda=0.95,                # bias/variance tradeoff for advantage estimation
-        clip_range=0.5,                 # PPO policy update clipping threshold
+        clip_range=0.3,                 # PPO policy update clipping threshold
 
-        ent_coef=0.035,                  # entropy bonus (encourages exploration)
+        ent_coef=0.015,                  # entropy bonus (encourages exploration)
 
         tensorboard_log="./ppo_car_tensorboard/"    # directory for TensorBoard training logs
     )
 
     # Save checkpoints (This prevents losing training progress if something crashes)
-    checkpoint_callback = CheckpointCallback(
+    save_callback = SaveVecNormalizeCallback(
         save_freq=50000,
         save_path="./models/",
-        name_prefix="ppo_car"
+        name_prefix="ppo_car",
+        verbose=1
     )
 
     # Train
     model.learn(
         #total_timesteps=10_000_000,             # total environment steps to train for
         total_timesteps=2000000,
-        callback=checkpoint_callback,           # save checkpoints during training
+        callback=save_callback,           # save checkpoints during training
         progress_bar=True
     )
 
