@@ -35,7 +35,7 @@ class CarEnv(gym.Env):
 
         # general parameters
         self.steer_max = 0.6  # in rad, from urdf
-        self.throttle_max = 50  # arbitrary -- change later?
+        self.throttle_max = 25  # arbitrary -- change later?
         self.current_steer = 0.0  # keep track of current input steering value
         self.current_throttle = 0.0  # keep track of current input throttle value
         self.num_random_walls = (
@@ -343,7 +343,7 @@ class CarEnv(gym.Env):
         goal_angle = np.arctan2(np.sin(goal_angle), np.cos(goal_angle))
         goal_angle_norm = goal_angle / np.pi
 
-        reward += 0.3 * (1 - abs(goal_angle_norm))
+        reward += 0.1 * (1 - abs(goal_angle_norm))
 
         _, ang_vel = p.getBaseVelocity(self.car.body_id)
         yaw_rate = ang_vel[2]
@@ -355,10 +355,13 @@ class CarEnv(gym.Env):
             reward -= 0.15 * (safe_dist - min_lidar) / safe_dist
 
         if termination == Termination.GOAL_REACHED:
-            reward += 8
+            reward += 10.0
 
-        if termination == Termination.COLLISION:
-            reward -= 8
+        elif termination == Termination.COLLISION:
+            reward -= 10.0
+
+        elif termination == Termination.TIME_LIMIT:
+            reward -= 2.0
 
         return reward
 
