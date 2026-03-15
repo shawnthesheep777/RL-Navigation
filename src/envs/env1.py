@@ -355,10 +355,10 @@ class CarEnv(gym.Env):
             reward -= 0.15 * (safe_dist - min_lidar) / safe_dist
 
         if termination == Termination.GOAL_REACHED:
-            reward += 7.0
+            reward += 8
 
         if termination == Termination.COLLISION:
-            reward -= 4.75
+            reward -= 8
 
         return reward
 

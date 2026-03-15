@@ -44,7 +44,7 @@ def make_env(rank, seed=0):
     """This allows it to spawn multiple env copies for parallel training."""
 
     def _init():
-        env = CarEnv(num_random_walls=15)           # create car navigation environment
+        env = CarEnv(num_random_walls=5)           # create car navigation environment
         env = Monitor(env, info_keywords=("is_success", "termination_reason"))
         env.reset(seed=seed + rank)                 # give each environment a different random seed
         return env
@@ -101,7 +101,7 @@ def main():
 
     # Train
     model.learn(
-        total_timesteps=10_000_000,
+        total_timesteps=5_000_000,
         callback=CallbackList([checkpoint_callback, success_callback]),           # save checkpoints during training
         progress_bar=True
     )
