@@ -22,7 +22,7 @@ class CarEnv(gym.Env):
     receives observations consisting of vehicle state, wall geometry, and
     the goal location.
     """
-    def __init__(self, num_random_walls=15, steps_max = 10000, gui=False):
+    def __init__(self, num_random_walls=15, steps_max = 1000, gui=False):
         """Initialize the simulation environment.
 
         Args:
@@ -53,8 +53,8 @@ class CarEnv(gym.Env):
         self.steps_max = steps_max                              # simulation step limit
         self.car_urdf = "src/urdf/realistic_car.urdf"           # path to car urdf file
         self.lidar_beams = 36                                   # number of lidar beams to generate
-        self.lidar_dist = 8                                    # distance each lidar beam shoots out
-        self.obs_dim =  6 + self.obstacle_beams_number + self.car_pos  # + self.lidar_beam   # +7 is the car state stuff, goal position, min_lidar
+        self.lidar_dist = 5                                     # distance each lidar beam shoots out
+        self.obs_dim =  6 + self.obstacle_beams_number + self.car_pos + self.lidar_beams   # +7 is the car state stuff, goal position, min_lidar
         self.gui = gui                                          # gui = True means visualize the sim
         self.step_penalty = 0.0015                               # weight to penalize each step taken
         self.progress_weight = 0.1                              # weight to reward getting closer to the goal
@@ -284,7 +284,7 @@ class CarEnv(gym.Env):
         
         # final observation vector
         obs = np.concatenate([
-            #lidar,
+            lidar,
             #[min_lidar],
             obs_distance,
             [goal_dist],
@@ -339,9 +339,9 @@ class CarEnv(gym.Env):
         MAX Reward: 0.001105
         MIN Reward: 0.000407
         '''
-        if self.stack <= 5:
+        if self.stack <= 3:
             self.guassian_mu = goal_xy                                                                          # Setting goal as mean of Guassian Distribution 
-            self.guassian_sigma = np.array([[14,14],[13,13],[12,12],[10,10],[8,8],[6,6],[4,4],[3.5,3.5],[3,3],[2.5,2.5],[2,2],[1.5,1.5],[1,1],[0.5,0.5]])  # Setting Covariance, the lengt & Width of Scene  
+            self.guassian_sigma = np.array([[14,14],[13,13],[12,12],[10,10],[8,8],[6,6],[4,4],[3.5,3.5],[3,3],[2.5,2.5],[2,2],[1.5,1.5],[1,1],[0.5,0.5],[0.25,0.25]])  # Setting Covariance, the lengt & Width of Scene  
             self.guassian_reward = self.gaussian_2d(car_xy, self.guassian_mu , self.guassian_sigma)
             reward += self.guassian_reward * 30 #20  # Add Guassian_value to reward. It was 20 previously 
        
@@ -350,7 +350,7 @@ class CarEnv(gym.Env):
         MAX Reward:  -0.0015
         MIN Reward:  -0.0015
         '''
-        reward -= self.step_penalty  # penalize every step taken to incentivize faster training
+        reward = reward  - (0.000004 * self.step_count * self.step_count)  # penalize every step taken to incentivize faster training
 
 
         #------------------------------------- Reward4: Stagnation Reward
@@ -475,7 +475,7 @@ class CarEnv(gym.Env):
         if self.step_count > self.steps_max:                                    # has the time limit been reached?
             return Termination.TIME_LIMIT
 
-        if self.stack > 15:
+        if self.stack > 20:
             return Termination.TIME_LIMIT
 
         return Termination.NONE

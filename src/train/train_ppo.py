@@ -78,7 +78,7 @@ def main():
         verbose=1,                      # print training info to console
         device="cuda",                   # added this bc it was throwing a warning -- should i keep? idk if slows performance...
 
-        learning_rate=0.0003,           # optimizer step size
+        learning_rate=0.0001,           # optimizer step size
         n_steps=2048,                   # rollout steps collected per environment before update
         batch_size=512,                 # minibatch size during gradient updates
         n_epochs=10,                    # number of passes over each rollout batch
@@ -103,7 +103,7 @@ def main():
     # Train
     model.learn(
         #total_timesteps=10_000_000,             # total environment steps to train for
-        total_timesteps=2000000,
+        total_timesteps=3000000,
         callback=save_callback,           # save checkpoints during training
         progress_bar=True
     )
