@@ -29,24 +29,24 @@ class SaveVecNormalizeCallback(BaseCallback):
         return True
     
     
-class HeadingAnnealCallback(BaseCallback):
-    def __init__(self, start_weight, end_weight, total_timesteps):
-        super().__init__()
-        self.start_weight = start_weight
-        self.end_weight = end_weight
-        self.total_timesteps = total_timesteps
+# class HeadingAnnealCallback(BaseCallback):
+#     def __init__(self, start_weight, end_weight, total_timesteps):
+#         super().__init__()
+#         self.start_weight = start_weight
+#         self.end_weight = end_weight
+#         self.total_timesteps = total_timesteps
 
-    def _on_step(self):
-        progress = min(self.num_timesteps / self.total_timesteps, 1.0)
+#     def _on_step(self):
+#         progress = min(self.num_timesteps / self.total_timesteps, 1.0)
 
-        #weight = self.start_weight + progress * (self.end_weight - self.start_weight) #llinear decay
-        weight = self.start_weight * (1 - progress)**2
+#         #weight = self.start_weight + progress * (self.end_weight - self.start_weight) #llinear decay
+#         weight = self.start_weight * (1 - progress)**2
 
-        # update all parallel envs
-        for env in self.training_env.envs:
-            env.heading_weight = weight
+#         # update all parallel envs
+#         for env in self.training_env.envs:
+#             env.heading_weight = weight
 
-        return True
+#         return True
 
 
 def make_env(rank, log_dir, env_params, seed=0):
@@ -94,7 +94,7 @@ def main():
         "n_steps": 4096,
         "batch_size": 512,
         "n_epochs": 10,
-        "gamma": 0.99,
+        "gamma": 0.995,
         "gae_lambda": 0.95,
         "clip_range": 0.2,
         "ent_coef": 0.01
@@ -172,17 +172,17 @@ def main():
         save_freq=200_000
     )
     
-    heading_callback = HeadingAnnealCallback(
-        start_weight=2.0,
-        end_weight=0.0,
-        total_timesteps=total_timesteps
-    )
+    # heading_callback = HeadingAnnealCallback(
+    #     start_weight=2.0,
+    #     end_weight=0.0,
+    #     total_timesteps=total_timesteps
+    # )
 
     start_time = time.time()
 
     model.learn(
         total_timesteps=total_timesteps,
-        callback=[checkpoint_callback, vecnorm_callback, heading_callback],
+        callback=[checkpoint_callback, vecnorm_callback],
         progress_bar=True
     )
 
