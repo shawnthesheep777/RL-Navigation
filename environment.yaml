@@ -10,15 +10,11 @@ dependencies:
   - pandas
   - numpy
   - stable-baselines3
+  - pytorch
+  - torchvision
+  - torchaudio
   - tensorboard
   - matplotlib
   - tqdm
   - rich
   - ffmpeg
-  - pip
-
-  - pip:
-      - torch
-      - torchvision
-      - torchaudio
-      - --index-url https://download.pytorch.org/whl/cu128

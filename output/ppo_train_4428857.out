@@ -1,0 +1,99 @@
+---------------------------------------
+Begin Slurm Prolog: Mar-13-2026 20:25:30
+Job ID:    4428857
+User ID:   bdavis382
+Account:   me
+Job name:  ppo_car_train
+Partition: coc-gpu
+QOS:       coc-ice
+---------------------------------------
+Running on atl1-1-01-005-11-0
+Fri Mar 13 20:25:36 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.105.08             Driver Version: 580.105.08     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA A40                     On  |   00000000:C1:00.0 Off |                    0 |
+|  0%   30C    P8             21W /  300W |       0MiB /  46068MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/sympy/external/gmpy.py:139: UserWarning: gmpy2 version is too old to use (2.0.0 or newer required)
+  gmpy = import_module('gmpy2', min_module_version=_GMPY2_MIN_VERSION,
+Using cpu device
+Logging to ./logs/run_2026_03_13_20_25_46/PPO_1
+Traceback (most recent call last):
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/hice1/bdavis382/cs4641-team12/src/train/train_ppo.py", line 214, in <module>
+    main()
+  File "/home/hice1/bdavis382/cs4641-team12/src/train/train_ppo.py", line 183, in main
+    model.learn(
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/stable_baselines3/ppo/ppo.py", line 311, in learn
+    return super().learn(
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/stable_baselines3/common/on_policy_algorithm.py", line 324, in learn
+    continue_training = self.collect_rollouts(self.env, callback, self.rollout_buffer, n_rollout_steps=self.n_steps)
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/stable_baselines3/common/on_policy_algorithm.py", line 224, in collect_rollouts
+    if not callback.on_step():
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/stable_baselines3/common/callbacks.py", line 114, in on_step
+    return self._on_step()
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/stable_baselines3/common/callbacks.py", line 223, in _on_step
+    continue_training = callback.on_step() and continue_training
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/stable_baselines3/common/callbacks.py", line 114, in on_step
+    return self._on_step()
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/stable_baselines3/common/callbacks.py", line 223, in _on_step
+    continue_training = callback.on_step() and continue_training
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/stable_baselines3/common/callbacks.py", line 114, in on_step
+    return self._on_step()
+  File "/home/hice1/bdavis382/cs4641-team12/src/train/train_ppo.py", line 46, in _on_step
+    for env in self.training_env.envs:
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/stable_baselines3/common/vec_env/base_vec_env.py", line 439, in __getattr__
+    return self.getattr_recursive(name)
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/stable_baselines3/common/vec_env/base_vec_env.py", line 464, in getattr_recursive
+    attr = getattr(self.venv, name)
+AttributeError: 'SubprocVecEnv' object has no attribute 'envs'
+Exception ignored in: <function tqdm.__del__ at 0x15541a653e20>
+Traceback (most recent call last):
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/tqdm/std.py", line 1148, in __del__
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/tqdm/rich.py", line 121, in close
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/rich/progress.py", line 1190, in __exit__
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/rich/progress.py", line 1176, in stop
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/rich/live.py", line 165, in stop
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/rich/live.py", line 276, in refresh
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/rich/console.py", line 1698, in print
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/rich/console.py", line 1555, in _collect_renderables
+  File "/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/rich/protocol.py", line 28, in rich_cast
+ImportError: sys.meta_path is None, Python is likely shutting down
+---------------------------------------
+Begin Slurm Epilog: Mar-13-2026 20:25:59
+Job ID:        4428857
+User ID:       bdavis382
+Account:       me
+Job name:      ppo_car_train
+Resources:     cpu=16,gres/gpu:a40=1,mem=64G,node=1
+Rsrc Used:     cput=00:07:44,vmem=0,walltime=00:00:29,mem=3885752K,energy_used=0
+Partition:     coc-gpu
+QOS:           coc-ice
+Nodes:         atl1-1-01-005-11-0
+---------------------------------------

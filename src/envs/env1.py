@@ -22,7 +22,20 @@ class CarEnv(gym.Env):
     receives observations consisting of vehicle state, wall geometry, and
     the goal location.
     """
-    def __init__(self, num_random_walls=15, steps_max = 1000, gui=False):
+    def __init__(
+        self, 
+        num_random_walls=15, 
+        steps_max = 1000, 
+        gui=False,
+        step_penalty=0.01,
+        progress_weight = 5,
+        collision_weight = 100,
+        goal_reached_weight = 100,
+        lidar_beams = 36,
+        heading_weight=0,
+        action_repeat = 12,
+        min_lidar_weight = 0
+    ):
         """Initialize the simulation environment.
 
         Args:
@@ -40,14 +53,28 @@ class CarEnv(gym.Env):
         self.num_walls = 4 + self.num_random_walls              # the 4 comes from the boundary walls
         self.steps_max = steps_max                              # simulation step limit
         self.car_urdf = "src/urdf/realistic_car.urdf"           # path to car urdf file
-        self.lidar_beams = 36                                   # number of lidar beams to generate
+        self.lidar_beams = lidar_beams                          # number of lidar beams to generate
         self.lidar_dist = 25                                    # distance each lidar beam shoots out
-        self.obs_dim = self.lidar_beams + 7                     # +7 is the car state stuff, goal position, min_lidar
+        self.obs_dim = self.lidar_beams + 8                     # +7 is the car state stuff, goal position, min_lidar
         self.gui = gui                                          # gui = True means visualize the sim
-        self.step_penalty = 0.01                                # weight to penalize each step taken
-        self.progress_weight = 5                                # weight to reward getting closer to the goal
-        self.action_repeat = 12                                 # number of times to step the simulation before updating the policy -- supposed to train faster...
+        self.action_repeat = action_repeat                      # number of times to step the simulation before updating the policy -- supposed to train faster...
+
+        
+        self.step_penalty = step_penalty                        # weight to penalize each step taken
+        self.progress_weight = progress_weight                  # weight to reward getting closer to the goal
+        self.collision_weight = collision_weight
+        self.goal_reached_weight = goal_reached_weight
+        self.heading_weight = heading_weight
+        self.min_lidar_weight = min_lidar_weight
+        
         self.prev_goal_dist = None                              # last step's distance to the goal (from the car)
+        self.goal_xy = None
+        self.car_pos = None
+        self.car_xy = None
+        self.car_yaw = None
+        self.goal_dist_raw = None
+        self.goal_angle = None
+        self.min_lidar = .01
         
         # simulation objects
         self.sim = BulletSim(gui=self.gui)
@@ -132,6 +159,7 @@ class CarEnv(gym.Env):
         goal_pos, _ = p.getBasePositionAndOrientation(self.goal_car.body_id)
         goal_xy = np.array(goal_pos[:2])
         self.prev_goal_dist = np.linalg.norm(car_xy - goal_xy)                      # set the initial distance to the goal (for reward calcs)
+        self.goal_xy = np.array(goal_pos[:2])
         
         obs = self._get_obs()                                                       # get the initial observation
 
@@ -234,8 +262,11 @@ class CarEnv(gym.Env):
         # Seeker CAR STATE
         pos, orn = p.getBasePositionAndOrientation(self.car.body_id)        # get car position and velocity (linear and angular)
         vel, ang_vel = p.getBaseVelocity(self.car.body_id)
+        self.car_pos = pos
+        self.car_xy = np.array(pos[:2])
 
         yaw = p.getEulerFromQuaternion(orn)[2]
+        self.car_yaw = yaw
 
         vx, vy, _ = vel
         yaw_rate = ang_vel[2]
@@ -251,22 +282,26 @@ class CarEnv(gym.Env):
         dx = goal_pos[0] - pos[0]
         dy = goal_pos[1] - pos[1]
         goal_dist = np.sqrt(dx**2 + dy**2)
+        self.goal_dist_raw = goal_dist
+        
         goal_angle = np.arctan2(dy, dx) - yaw
         goal_angle = np.arctan2(np.sin(goal_angle), np.cos(goal_angle))
-        
         goal_dist = np.clip(goal_dist / MAX_DISTANCE, 0, 1)
         goal_angle = goal_angle / np.pi
+        self.goal_angle = goal_angle
         
         # lidar state
         lidar = self.lidar.scan()           # generate an array of returned lidar distances
         min_lidar = np.min(lidar)           # this is the min returned lidar distance -- helps with training
+        self.min_lidar = min_lidar
         
         # final observation vector
         obs = np.concatenate([
             lidar,
             [min_lidar],
             [goal_dist],
-            [goal_angle],
+            [np.cos(goal_angle)],
+            [np.sin(goal_angle)],
             [forward_vel],
             [yaw_rate],
             [steering],
@@ -285,27 +320,30 @@ class CarEnv(gym.Env):
         Returns:
             float: Reward for the current timestep.
         """
-        
-        pos, _ = p.getBasePositionAndOrientation(self.car.body_id)                  # get seeker car position
-        car_xy = np.array(pos[:2])
-        
-        goal_pos, _ = p.getBasePositionAndOrientation(self.goal_car.body_id)        # get goal car position
-        goal_xy = np.array(goal_pos[:2])
 
-        dist = np.linalg.norm(car_xy - goal_xy)             # distance between goal car and seeker car
+        # progress reward
+        dist = self.goal_dist_raw                           # distance between goal car and seeker car
         progress =  self.prev_goal_dist - dist              # how much progress toward goal was made this time step?
         progress = np.clip(progress, -1, 1)                 # prevents explosions if the car teleports
         reward = progress * self.progress_weight
         self.prev_goal_dist = dist    
         
+        # heading reward
+        heading_scale = self.min_lidar
+        reward += self.heading_weight * heading_scale * np.cos(self.goal_angle)
+        
+        #step penalty
         reward -= self.step_penalty                         # penalize every step taken to incentivize faster training
+        
+        #near wall penalty
+        reward -=self.min_lidar_weight * max(0, 1 - self.min_lidar)
 
         # final rewards given on termination
         if termination == Termination.GOAL_REACHED:
-            reward += 100
+            reward += self.goal_reached_weight
 
         if termination == Termination.COLLISION:
-            reward -= 100
+            reward -= self.collision_weight
 
         return reward
     

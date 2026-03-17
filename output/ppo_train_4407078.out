@@ -1,0 +1,37 @@
+---------------------------------------
+Begin Slurm Prolog: Mar-12-2026 21:06:37
+Job ID:    4407078
+User ID:   bdavis382
+Account:   me
+Job name:  ppo_car_train
+Partition: coc-gpu
+QOS:       coc-ice
+---------------------------------------
+Running on atl1-1-01-005-19-0
+/var/lib/slurm/slurmd/job4407078/slurm_script: line 20: nvidia-smi: command not found
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+pybullet build time: Oct 21 2025 10:44:10
+/home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/sympy/external/gmpy.py:139: UserWarning: gmpy2 version is too old to use (2.0.0 or newer required)
+  gmpy = import_module('gmpy2', min_module_version=_GMPY2_MIN_VERSION,
+Using cpu device
+Logging to ./logs/run_2026_03_12_21_06_45/PPO_1
+[2026-03-12T21:07:53.444] error: *** JOB 4407078 ON atl1-1-01-005-19-0 CANCELLED AT 2026-03-12T21:07:53 DUE to SIGNAL Terminated ***
+---------------------------------------
+Begin Slurm Epilog: Mar-12-2026 21:07:56
+Job ID:        4407078
+User ID:       bdavis382
+Account:       me
+Job name:      ppo_car_train
+Resources:     cpu=16,gres/gpu:mi210=1,mem=64G,node=1
+Rsrc Used:     cput=00:20:16,vmem=0,walltime=00:01:16,mem=3342320K,energy_used=0
+Partition:     coc-gpu
+QOS:           coc-ice
+Nodes:         atl1-1-01-005-19-0
+---------------------------------------
