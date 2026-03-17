@@ -5,52 +5,83 @@ Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-tea
 
 
 ### Directory Walkthrough:
-/models/: Saved model checkpoints from training.
-/logs/: Per-run training logs, configs, and generated plots.
-/output/: PACE/SLURM job stdout files.
-/environment.yaml: Conda environment specification.
-/train_gpu.sh: PACE helper script to launch GPU training jobs.
-/train_ppo.sbatch: SLURM batch script for PPO training on PACE.
-/ppo_car_final.zip: Exported final trained PPO model.
-/vecnormalize.pkl: Saved normalization statistics for inference/evaluation.
-
-/docs/: Project website and report artifacts.
-/docs/index.html: GitHub Pages landing page.
-/docs/proposal.html: Project proposal page.
-
-/src/: Main Python source code for simulation, environment, controls, and training.
-/src/main.py: Entry point for initial local simulation testing.
-/src/urdf/: Robot and world URDF assets.
-/src/images/: Terrain and texture image assets (not used).
-/src/enums/: Contains termination state enum.
-
-src/envs/: Contains RL training environments
-/src/envs/env1.py: Primary driving environment used for PPO training.
-
-/src/core/: Core simulation plumbing.
-/src/core/bullet_sim.py: PyBullet simulation setup and stepping utilities.
-
-/src/control/: Vehicle control logic.
-/src/control/control.py: Action-to-motion control implementation.
-
-/src/objects/: World and object classes used in the environment.
-/src/objects/arena.py: Border and random walls of sim.
-/src/objects/car.py: Car object using URDF.
-/src/objects/data.py: Utililty that saves environment data to CSV.
-/src/objects/hills.py: Creates hilly terrain (not used).
-
-/src/sensors/: LiDAR sensor implementations.
-/src/sensors/lidar.py: Baseline LiDAR sensor implementation.
-/src/sensors/fast_lidar.py: Optimized LiDAR implementation for faster scans.
-/src/sensors/ben_lidar.py: Alternate/custom LiDAR implementation.
-
-/src/train/: Training, evaluation, and visualization scripts.
-/src/train/check_env.py: Environment compatibility checks for RL tooling.
-/src/train/test_env.py: Quick environment smoke tests.
-/src/train/train_ppo.py: Main PPO training script for the car environment.
-/src/train/train_ppo_old.py: Older PPO training script kept for reference.
-/src/train/plot_results.py: Generates reward and episode plots from training logs.
-/src/train/vis_trained_policy.py: Visualizes a trained PPO policy in simulation.
+.
+├── models/
+│   └── Saved model checkpoints from training
+├── logs/
+│   └── Per-run training logs, configs, and generated plots
+├── output/
+│   └── PACE/SLURM job stdout files
+├── environment.yaml
+│   └── Conda environment specification
+├── train_gpu.sh
+│   └── Helper script to launch GPU training jobs on PACE
+├── train_ppo.sbatch
+│   └── SLURM batch script for PPO training on PACE
+├── ppo_car_final.zip
+│   └── Exported final trained PPO model
+├── vecnormalize.pkl
+│   └── Saved normalization statistics for inference/evaluation
+│
+├── docs/
+│   ├── index.html
+│   │   └── GitHub Pages landing page
+│   └── proposal.html
+│       └── Project proposal page
+│
+└── src/
+    ├── main.py
+    │   └── Entry point for initial local simulation testing
+    ├── urdf/
+    │   └── Robot and world URDF assets
+    ├── images/
+    │   └── Terrain and texture image assets (currently unused)
+    ├── enums/
+    │   └── Contains termination state enum
+    │
+    ├── envs/
+    │   └── env1.py
+    │       └── Primary driving environment used for PPO training
+    │
+    ├── core/
+    │   └── bullet_sim.py
+    │       └── PyBullet simulation setup and stepping utilities
+    │
+    ├── control/
+    │   └── control.py
+    │       └── Action-to-motion control implementation
+    │
+    ├── objects/
+    │   ├── arena.py
+    │   │   └── Border and random wall generation for the simulation
+    │   ├── car.py
+    │   │   └── Car object definition using URDF
+    │   ├── data.py
+    │   │   └── Utility for saving environment data to CSV
+    │   └── hills.py
+    │       └── Hilly terrain generation (currently unused)
+    │
+    ├── sensors/
+    │   ├── lidar.py
+    │   │   └── Baseline LiDAR sensor implementation
+    │   ├── fast_lidar.py
+    │   │   └── Optimized LiDAR implementation for faster scans
+    │   └── ben_lidar.py
+    │       └── Alternate/custom LiDAR implementation
+    │
+    └── train/
+        ├── check_env.py
+        │   └── Environment compatibility checks for RL tooling
+        ├── test_env.py
+        │   └── Quick environment smoke tests
+        ├── train_ppo.py
+        │   └── Main PPO training script for the car environment
+        ├── train_ppo_old.py
+        │   └── Older PPO training script kept for reference
+        ├── plot_results.py
+        │   └── Generates reward and episode plots from training logs
+        └── vis_trained_policy.py
+            └── Visualizes a trained PPO policy in simulation
 
 ### Setup:
 ```bash
