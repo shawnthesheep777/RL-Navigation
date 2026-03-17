@@ -3,6 +3,55 @@
 ### Github Pages:
 Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-team12/)
 
+
+### Directory Walkthrough:
+/models/: Saved model checkpoints from training.
+/logs/: Per-run training logs, configs, and generated plots.
+/output/: PACE/SLURM job stdout files.
+/environment.yaml: Conda environment specification.
+/train_gpu.sh: PACE helper script to launch GPU training jobs.
+/train_ppo.sbatch: SLURM batch script for PPO training on PACE.
+/ppo_car_final.zip: Exported final trained PPO model.
+/vecnormalize.pkl: Saved normalization statistics for inference/evaluation.
+
+/docs/: Project website and report artifacts.
+/docs/index.html: GitHub Pages landing page.
+/docs/proposal.html: Project proposal page.
+
+/src/: Main Python source code for simulation, environment, controls, and training.
+/src/main.py: Entry point for initial local simulation testing.
+/src/urdf/: Robot and world URDF assets.
+/src/images/: Terrain and texture image assets (not used).
+/src/enums/: Contains termination state enum.
+
+src/envs/: Contains RL training environments
+/src/envs/env1.py: Primary driving environment used for PPO training.
+
+/src/core/: Core simulation plumbing.
+/src/core/bullet_sim.py: PyBullet simulation setup and stepping utilities.
+
+/src/control/: Vehicle control logic.
+/src/control/control.py: Action-to-motion control implementation.
+
+/src/objects/: World and object classes used in the environment.
+/src/objects/arena.py: Border and random walls of sim.
+/src/objects/car.py: Car object using URDF.
+/src/objects/data.py: Utililty that saves environment data to CSV.
+/src/objects/hills.py: Creates hilly terrain (not used).
+
+/src/sensors/: LiDAR sensor implementations.
+/src/sensors/lidar.py: Baseline LiDAR sensor implementation.
+/src/sensors/fast_lidar.py: Optimized LiDAR implementation for faster scans.
+/src/sensors/ben_lidar.py: Alternate/custom LiDAR implementation.
+
+/src/train/: Training, evaluation, and visualization scripts.
+/src/train/check_env.py: Environment compatibility checks for RL tooling.
+/src/train/test_env.py: Quick environment smoke tests.
+/src/train/train_ppo.py: Main PPO training script for the car environment.
+/src/train/train_ppo_old.py: Older PPO training script kept for reference.
+/src/train/plot_results.py: Generates reward and episode plots from training logs.
+/src/train/vis_trained_policy.py: Visualizes a trained PPO policy in simulation.
+
 ### Setup:
 ```bash
 conda env create -f environment.yaml
@@ -20,7 +69,7 @@ python3 -m src.main            # initial testing
 python3 -m src.train.train_ppo # training
 ```
 
-### PACE:
+### PACE (Browswer):
 1. Visit: https://ondemand-ice.pace.gatech.edu/pun/sys/dashboard/ and navigate to files on the top
 2. Git clone the project in the pace terminal (Note: Run git pull origin main to update if needed)
 4. cd into project (ls to check)
@@ -35,7 +84,7 @@ If you are getting `Permission Denied`, do `chmod +x train_gpu.sh` <br>
 Conda Errors: `module load anaconda3`
 
 
-### Pace flow ben's using
+### PACE (Locally)
 -ssh into pace
 ```bash
 ssh gburdell3@login-ice.pace.gatech.edu
@@ -62,6 +111,7 @@ watch squeue -u $USER
 ```bash
 python -m src.train.plot_results                            # plot all runs
 python -m src.train.plot_results run_2026_03_11_14_02_33    # plot specific run -- change run to match desired
+tensorboard --logdir ./logs                                 # tensorboard graphs
 ```
 *Note: runs can be found in the logs folder. every iteration of train_ppo creates a new run<br>
 **Also, the plot_results.py script generates a plot and saves it in the logs folder under the pertinent run...
