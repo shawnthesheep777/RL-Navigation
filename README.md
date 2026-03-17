@@ -5,6 +5,7 @@ Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-tea
 
 
 ### Directory Walkthrough:
+```text
 .
 ├── models/
 │   └── Saved model checkpoints from training
@@ -26,8 +27,14 @@ Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-tea
 ├── docs/
 │   ├── index.html
 │   │   └── GitHub Pages landing page
-│   └── proposal.html
-│       └── Project proposal page
+│   ├── proposal.html
+│   │   └── Project proposal page
+│   ├── midterm.html
+│   │   └── Midterm page
+│   ├── car_data.csv
+│   │   └── Sample env data
+│   └── GanttChart.xlsx
+│       └── GanttChart
 │
 └── src/
     ├── main.py
@@ -82,6 +89,7 @@ Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-tea
         │   └── Generates reward and episode plots from training logs
         └── vis_trained_policy.py
             └── Visualizes a trained PPO policy in simulation
+```
 
 ### Setup:
 ```bash
