@@ -265,7 +265,7 @@ def parse_args():
 
     # training params
     parser.add_argument("--num_envs", type=int, default=8)
-    parser.add_argument("--total_timesteps", type=int, default=5_000_000)
+    parser.add_argument("--total_timesteps", type=int, default=10_000_000)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--device", type=str, default="cuda")
     parser.add_argument("--resume_model", type=str, default=None)

@@ -4,8 +4,4 @@ __pycache__
 ppo_car_tensorboard/
 __pycache__/
 *.py[cod]
-logs/
-*.out
-*.csv
-tensorboard/
-checkpoints/
+slurm_logs/*.err

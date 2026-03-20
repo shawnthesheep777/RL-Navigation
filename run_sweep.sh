@@ -14,24 +14,28 @@ cd /home/hice1/jliu3327/cs4641-team12/cs4641-team12
 
 source ~/.bashrc
 conda activate bullet_env
+# Baseline: "--learning_rate 3e-4 --ent_coef 0.0 --n_steps 2048 --batch_size 512 --seed 3 --num_random_walls 3 --device cpu"
 
 PARAMS=(
 
 # baseline repeat (different seeds to test stability)
-"--learning_rate 3e-4 --ent_coef 0.0 --n_steps 2048 --batch_size 512 --seed 0 --num_random_walls 3 --device cpu"
-"--learning_rate 3e-4 --ent_coef 0.0 --n_steps 2048 --batch_size 512 --seed 1 --num_random_walls 3 --device cpu"
+"--learning_rate 3e-4 --ent_coef 0.0 --n_steps 2048 --batch_size 512 --seed 3 --num_random_walls 15 --device cpu"
+"--learning_rate 3e-4 --ent_coef 0.0 --n_steps 2048 --batch_size 512 --seed 3 --num_random_walls 10 --device cpu"
+"--learning_rate 3e-4 --ent_coef 0.0 --n_steps 2048 --batch_size 512 --seed 3 --num_random_walls 5 --device cpu"
 
-# smaller learning rate
-"--learning_rate 1e-4 --ent_coef 0.0 --n_steps 2048 --batch_size 512 --seed 2 --num_random_walls 3 --device cpu"
 
-# slightly higher learning rate
-"--learning_rate 5e-4 --ent_coef 0.0 --n_steps 2048 --batch_size 512 --seed 3 --num_random_walls 3 --device cpu"
 
-# tiny entropy (encourage exploration)
-"--learning_rate 3e-4 --ent_coef 0.001 --n_steps 2048 --batch_size 512 --seed 4 --num_random_walls 3 --device cpu"
+# # smaller learning rate
+# "--learning_rate 1e-4 --ent_coef 0.0 --n_steps 2048 --batch_size 512 --seed 2 --num_random_walls 3 --device cpu"
 
-# shorter rollout
-"--learning_rate 3e-4 --ent_coef 0.0 --n_steps 1024 --batch_size 512 --seed 5 --num_random_walls 3 --device cpu"
+# # slightly higher learning rate
+# "--learning_rate 5e-4 --ent_coef 0.0 --n_steps 2048 --batch_size 512 --seed 3 --num_random_walls 3 --device cpu"
+
+# # tiny entropy (encourage exploration)
+# "--learning_rate 3e-4 --ent_coef 0.001 --n_steps 2048 --batch_size 512 --seed 4 --num_random_walls 3 --device cpu"
+
+# # shorter rollout
+# "--learning_rate 3e-4 --ent_coef 0.0 --n_steps 1024 --batch_size 512 --seed 5 --num_random_walls 3 --device cpu"
 
 )
 

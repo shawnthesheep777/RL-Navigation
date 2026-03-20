@@ -1,0 +1,22 @@
+---------------------------------------
+Begin Slurm Prolog: Mar-12-2026 21:17:25
+Job ID:    4407153
+User ID:   jliu3327
+Account:   r
+Job name:  ppo_car
+Partition: coc-gpu
+QOS:       coc-ice
+---------------------------------------
+/home/hice1/jliu3327/.conda/envs/bullet_env/bin/python: Error while finding module specification for 'src.train.train_ppo' (ModuleNotFoundError: No module named 'src')
+---------------------------------------
+Begin Slurm Epilog: Mar-12-2026 21:17:28
+Job ID:        4407153
+User ID:       jliu3327
+Account:       r
+Job name:      ppo_car
+Resources:     cpu=8,gres/gpu:l40s=4,mem=16G,node=1
+Rsrc Used:     cput=00:00:24,vmem=0,walltime=00:00:03,mem=39660K,energy_used=0
+Partition:     coc-gpu
+QOS:           coc-ice
+Nodes:         atl1-1-03-004-21-0
+---------------------------------------

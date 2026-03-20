@@ -1,0 +1,1280 @@
+
+========== RUN SUMMARY ==========
+Run: walls0_lidar0_lr0.0001_ent0.01_ns2048_2026_03_12_23_50_00
+Directory: logs/walls0_lidar0_lr0.0001_ent0.01_ns2048_2026_03_12_23_50_00
+Total episodes: 83298
+Total timesteps (from monitor episode lengths): 5013274
+Mean reward: 146.296
+Mean episode length: 60.185
+Overall success rate:   0.9472
+Overall collision rate: 0.0528
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.9500
+Last-100-episode collision rate: 0.0500
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    78896
+COLLISION        4399
+TIME_LIMIT          3
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.947154
+COLLISION       0.052810
+TIME_LIMIT      0.000036
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls0_lidar0_lr0.0001_ent0.01_ns2048_2026_03_13_09_42_36
+Directory: logs/walls0_lidar0_lr0.0001_ent0.01_ns2048_2026_03_13_09_42_36
+Total episodes: 14858
+Total timesteps (from monitor episode lengths): 1048369
+Mean reward: 130.046
+Mean episode length: 70.559
+Overall success rate:   0.8861
+Overall collision rate: 0.1139
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.9900
+Last-100-episode collision rate: 0.0100
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    13165
+COLLISION        1692
+TIME_LIMIT          1
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.886055
+COLLISION       0.113878
+TIME_LIMIT      0.000067
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls0_lidar0_lr0.0003_ent0.01_ns2048_2026_03_12_23_50_00
+Directory: logs/walls0_lidar0_lr0.0003_ent0.01_ns2048_2026_03_12_23_50_00
+Total episodes: 84431
+Total timesteps (from monitor episode lengths): 5013112
+Mean reward: 146.605
+Mean episode length: 59.375
+Overall success rate:   0.9484
+Overall collision rate: 0.0516
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.9500
+Last-100-episode collision rate: 0.0500
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    80077
+COLLISION        4353
+TIME_LIMIT          1
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.948431
+COLLISION       0.051557
+TIME_LIMIT      0.000012
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls0_lidar0_lr0.0003_ent0.01_ns2048_2026_03_13_04_35_02
+Directory: logs/walls0_lidar0_lr0.0003_ent0.01_ns2048_2026_03_13_04_35_02
+Total episodes: 84000
+Total timesteps (from monitor episode lengths): 5013272
+Mean reward: 146.687
+Mean episode length: 59.682
+Overall success rate:   0.9486
+Overall collision rate: 0.0513
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.9300
+Last-100-episode collision rate: 0.0700
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    79684
+COLLISION        4310
+TIME_LIMIT          6
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.948619
+COLLISION       0.051310
+TIME_LIMIT      0.000071
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls0_lidar0_lr0.0007_ent0.01_ns2048_2026_03_12_23_50_00
+Directory: logs/walls0_lidar0_lr0.0007_ent0.01_ns2048_2026_03_12_23_50_00
+Total episodes: 83739
+Total timesteps (from monitor episode lengths): 5013184
+Mean reward: 145.690
+Mean episode length: 59.867
+Overall success rate:   0.9450
+Overall collision rate: 0.0550
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.9400
+Last-100-episode collision rate: 0.0600
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    79137
+COLLISION        4602
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.945044
+COLLISION       0.054956
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls0_lidar0_lr0.0007_ent0.01_ns2048_2026_03_13_09_26_30
+Directory: logs/walls0_lidar0_lr0.0007_ent0.01_ns2048_2026_03_13_09_26_30
+Total episodes: 17215
+Total timesteps (from monitor episode lengths): 1169397
+Mean reward: 133.833
+Mean episode length: 67.929
+Overall success rate:   0.9003
+Overall collision rate: 0.0997
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.9600
+Last-100-episode collision rate: 0.0400
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    15498
+COLLISION        1717
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.900261
+COLLISION       0.099739
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls10_lidar0_lr0.0003_ent0.0_ns2048_2026_03_14_16_19_11
+Directory: logs/walls10_lidar0_lr0.0003_ent0.0_ns2048_2026_03_14_16_19_11
+Total episodes: 86724
+Total timesteps (from monitor episode lengths): 5578847
+Mean reward: 20.475
+Mean episode length: 64.329
+Overall success rate:   0.4262
+Overall collision rate: 0.5735
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.4700
+Last-100-episode collision rate: 0.5300
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+COLLISION       49736
+GOAL_REACHED    36959
+TIME_LIMIT         29
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+COLLISION       0.573498
+GOAL_REACHED    0.426168
+TIME_LIMIT      0.000334
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls15_lidar0_lr0.0003_ent0.0_ns2048_2026_03_14_16_19_11
+Directory: logs/walls15_lidar0_lr0.0003_ent0.0_ns2048_2026_03_14_16_19_11
+Total episodes: 40329
+Total timesteps (from monitor episode lengths): 5079110
+Mean reward: -22.397
+Mean episode length: 125.942
+Overall success rate:   0.2619
+Overall collision rate: 0.7187
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.3000
+Last-100-episode collision rate: 0.6600
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+COLLISION       28983
+GOAL_REACHED    10561
+TIME_LIMIT        785
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+COLLISION       0.718664
+GOAL_REACHED    0.261871
+TIME_LIMIT      0.019465
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0001_ent0.0_ns2048_2026_03_13_22_03_20
+Directory: logs/walls3_lidar0_lr0.0001_ent0.0_ns2048_2026_03_13_22_03_20
+Total episodes: 87917
+Total timesteps (from monitor episode lengths): 5013276
+Mean reward: 93.716
+Mean episode length: 57.023
+Overall success rate:   0.7279
+Overall collision rate: 0.2721
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.6600
+Last-100-episode collision rate: 0.3400
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    63992
+COLLISION       23925
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.727868
+COLLISION       0.272132
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0001_ent0.0_ns2048_2026_03_14_02_08_55
+Directory: logs/walls3_lidar0_lr0.0001_ent0.0_ns2048_2026_03_14_02_08_55
+Total episodes: 89226
+Total timesteps (from monitor episode lengths): 5013152
+Mean reward: 93.244
+Mean episode length: 56.185
+Overall success rate:   0.7263
+Overall collision rate: 0.2736
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.7300
+Last-100-episode collision rate: 0.2700
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    64801
+COLLISION       24416
+TIME_LIMIT          9
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.726257
+COLLISION       0.273642
+TIME_LIMIT      0.000101
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0001_ent0.0_ns2048_2026_03_14_14_56_20
+Directory: logs/walls3_lidar0_lr0.0001_ent0.0_ns2048_2026_03_14_14_56_20
+Total episodes: 91135
+Total timesteps (from monitor episode lengths): 5013356
+Mean reward: 94.290
+Mean episode length: 55.010
+Overall success rate:   0.7298
+Overall collision rate: 0.2702
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.7700
+Last-100-episode collision rate: 0.2300
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    66512
+COLLISION       24622
+TIME_LIMIT          1
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.729818
+COLLISION       0.270171
+TIME_LIMIT      0.000011
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0001_ent0.0_ns2048_2026_03_14_16_15_23
+Directory: logs/walls3_lidar0_lr0.0001_ent0.0_ns2048_2026_03_14_16_15_23
+Total episodes: 120186
+Total timesteps (from monitor episode lengths): 6556946
+Mean reward: 95.699
+Mean episode length: 54.557
+Overall success rate:   0.7351
+Overall collision rate: 0.2648
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.7500
+Last-100-episode collision rate: 0.2500
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    88354
+COLLISION       31823
+TIME_LIMIT          9
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.735144
+COLLISION       0.264781
+TIME_LIMIT      0.000075
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0001_ent0.0_ns2048_2026_03_14_19_02_42
+Directory: logs/walls3_lidar0_lr0.0001_ent0.0_ns2048_2026_03_14_19_02_42
+Total episodes: 51370
+Total timesteps (from monitor episode lengths): 3105083
+Mean reward: 88.890
+Mean episode length: 60.445
+Overall success rate:   0.7090
+Overall collision rate: 0.2910
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.6900
+Last-100-episode collision rate: 0.3100
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    36422
+COLLISION       14947
+TIME_LIMIT          1
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.709013
+COLLISION       0.290967
+TIME_LIMIT      0.000019
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0003_ent0.001_ns2048_2026_03_14_14_56_20
+Directory: logs/walls3_lidar0_lr0.0003_ent0.001_ns2048_2026_03_14_14_56_20
+Total episodes: 89789
+Total timesteps (from monitor episode lengths): 5013408
+Mean reward: 94.612
+Mean episode length: 55.835
+Overall success rate:   0.7312
+Overall collision rate: 0.2688
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.6800
+Last-100-episode collision rate: 0.3200
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    65652
+COLLISION       24137
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.731181
+COLLISION       0.268819
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0003_ent0.001_ns2048_2026_03_14_16_15_23
+Directory: logs/walls3_lidar0_lr0.0003_ent0.001_ns2048_2026_03_14_16_15_23
+Total episodes: 121537
+Total timesteps (from monitor episode lengths): 6574464
+Mean reward: 95.812
+Mean episode length: 54.094
+Overall success rate:   0.7356
+Overall collision rate: 0.2643
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.7500
+Last-100-episode collision rate: 0.2500
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    89400
+COLLISION       32127
+TIME_LIMIT         10
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.735578
+COLLISION       0.264339
+TIME_LIMIT      0.000082
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0003_ent0.001_ns2048_2026_03_14_19_01_07
+Directory: logs/walls3_lidar0_lr0.0003_ent0.001_ns2048_2026_03_14_19_01_07
+Total episodes: 53071
+Total timesteps (from monitor episode lengths): 3174420
+Mean reward: 91.387
+Mean episode length: 59.815
+Overall success rate:   0.7201
+Overall collision rate: 0.2799
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.8200
+Last-100-episode collision rate: 0.1800
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    38217
+COLLISION       14853
+TIME_LIMIT          1
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.720111
+COLLISION       0.279870
+TIME_LIMIT      0.000019
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0003_ent0.005_ns2048_2026_03_12_23_50_00
+Directory: logs/walls3_lidar0_lr0.0003_ent0.005_ns2048_2026_03_12_23_50_00
+Total episodes: 92540
+Total timesteps (from monitor episode lengths): 5013132
+Mean reward: 93.774
+Mean episode length: 54.173
+Overall success rate:   0.7281
+Overall collision rate: 0.2719
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.7100
+Last-100-episode collision rate: 0.2900
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    67377
+COLLISION       25163
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.728085
+COLLISION       0.271915
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0003_ent0.005_ns2048_2026_03_13_05_03_22
+Directory: logs/walls3_lidar0_lr0.0003_ent0.005_ns2048_2026_03_13_05_03_22
+Total episodes: 89600
+Total timesteps (from monitor episode lengths): 5013292
+Mean reward: 93.383
+Mean episode length: 55.952
+Overall success rate:   0.7263
+Overall collision rate: 0.2737
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.8000
+Last-100-episode collision rate: 0.2000
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    65079
+COLLISION       24521
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.726328
+COLLISION       0.273672
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0003_ent0.005_ns2048_2026_03_13_22_03_20
+Directory: logs/walls3_lidar0_lr0.0003_ent0.005_ns2048_2026_03_13_22_03_20
+Total episodes: 92669
+Total timesteps (from monitor episode lengths): 5013191
+Mean reward: 93.679
+Mean episode length: 54.098
+Overall success rate:   0.7277
+Overall collision rate: 0.2723
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.7500
+Last-100-episode collision rate: 0.2500
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    67433
+COLLISION       25234
+TIME_LIMIT          2
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.727676
+COLLISION       0.272302
+TIME_LIMIT      0.000022
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0003_ent0.005_ns2048_2026_03_14_02_09_41
+Directory: logs/walls3_lidar0_lr0.0003_ent0.005_ns2048_2026_03_14_02_09_41
+Total episodes: 91101
+Total timesteps (from monitor episode lengths): 5013239
+Mean reward: 94.416
+Mean episode length: 55.029
+Overall success rate:   0.7303
+Overall collision rate: 0.2697
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.7200
+Last-100-episode collision rate: 0.2800
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    66529
+COLLISION       24570
+TIME_LIMIT          2
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.730277
+COLLISION       0.269701
+TIME_LIMIT      0.000022
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0003_ent0.01_ns1024_2026_03_12_23_50_01
+Directory: logs/walls3_lidar0_lr0.0003_ent0.01_ns1024_2026_03_12_23_50_01
+Total episodes: 89564
+Total timesteps (from monitor episode lengths): 5004945
+Mean reward: 94.441
+Mean episode length: 55.881
+Overall success rate:   0.7307
+Overall collision rate: 0.2693
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.7600
+Last-100-episode collision rate: 0.2400
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    65443
+COLLISION       24119
+TIME_LIMIT          2
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.730684
+COLLISION       0.269293
+TIME_LIMIT      0.000022
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0003_ent0.01_ns1024_2026_03_13_03_55_34
+Directory: logs/walls3_lidar0_lr0.0003_ent0.01_ns1024_2026_03_13_03_55_34
+Total episodes: 89021
+Total timesteps (from monitor episode lengths): 5005148
+Mean reward: 94.165
+Mean episode length: 56.224
+Overall success rate:   0.7296
+Overall collision rate: 0.2704
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.7700
+Last-100-episode collision rate: 0.2300
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    64947
+COLLISION       24074
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.729569
+COLLISION       0.270431
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0003_ent0.01_ns2048_2026_03_14_16_19_21
+Directory: logs/walls3_lidar0_lr0.0003_ent0.01_ns2048_2026_03_14_16_19_21
+Total episodes: 118222
+Total timesteps (from monitor episode lengths): 6519593
+Mean reward: 93.820
+Mean episode length: 55.147
+Overall success rate:   0.7282
+Overall collision rate: 0.2718
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.7000
+Last-100-episode collision rate: 0.3000
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    86094
+COLLISION       32127
+TIME_LIMIT          1
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.728240
+COLLISION       0.271751
+TIME_LIMIT      0.000008
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0003_ent0.0_ns1024_2026_03_14_14_56_20
+Directory: logs/walls3_lidar0_lr0.0003_ent0.0_ns1024_2026_03_14_14_56_20
+Total episodes: 95999
+Total timesteps (from monitor episode lengths): 5005069
+Mean reward: 96.348
+Mean episode length: 52.137
+Overall success rate:   0.7375
+Overall collision rate: 0.2625
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.6700
+Last-100-episode collision rate: 0.3300
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    70800
+COLLISION       25195
+TIME_LIMIT          4
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.737508
+COLLISION       0.262451
+TIME_LIMIT      0.000042
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0003_ent0.0_ns1024_2026_03_14_16_15_23
+Directory: logs/walls3_lidar0_lr0.0003_ent0.0_ns1024_2026_03_14_16_15_23
+Total episodes: 122486
+Total timesteps (from monitor episode lengths): 6543371
+Mean reward: 95.921
+Mean episode length: 53.421
+Overall success rate:   0.7362
+Overall collision rate: 0.2637
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.7000
+Last-100-episode collision rate: 0.3000
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    90179
+COLLISION       32304
+TIME_LIMIT          3
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.736239
+COLLISION       0.263736
+TIME_LIMIT      0.000024
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0003_ent0.0_ns1024_2026_03_14_19_02_28
+Directory: logs/walls3_lidar0_lr0.0003_ent0.0_ns1024_2026_03_14_19_02_28
+Total episodes: 55686
+Total timesteps (from monitor episode lengths): 3156486
+Mean reward: 93.313
+Mean episode length: 56.684
+Overall success rate:   0.7263
+Overall collision rate: 0.2737
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.7900
+Last-100-episode collision rate: 0.2100
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    40443
+COLLISION       15242
+TIME_LIMIT          1
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.726269
+COLLISION       0.273713
+TIME_LIMIT      0.000018
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0003_ent0.0_ns2048_2026_03_12_23_50_00
+Directory: logs/walls3_lidar0_lr0.0003_ent0.0_ns2048_2026_03_12_23_50_00
+Total episodes: 92047
+Total timesteps (from monitor episode lengths): 5013268
+Mean reward: 94.695
+Mean episode length: 54.464
+Overall success rate:   0.7320
+Overall collision rate: 0.2679
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.7100
+Last-100-episode collision rate: 0.2900
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    67378
+COLLISION       24663
+TIME_LIMIT          6
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.731996
+COLLISION       0.267939
+TIME_LIMIT      0.000065
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0003_ent0.0_ns2048_2026_03_13_03_54_45
+Directory: logs/walls3_lidar0_lr0.0003_ent0.0_ns2048_2026_03_13_03_54_45
+Total episodes: 93690
+Total timesteps (from monitor episode lengths): 5013279
+Mean reward: 96.764
+Mean episode length: 53.509
+Overall success rate:   0.7394
+Overall collision rate: 0.2606
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.8500
+Last-100-episode collision rate: 0.1500
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    69274
+COLLISION       24416
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.739396
+COLLISION       0.260604
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0003_ent0.0_ns2048_2026_03_14_19_01_32
+Directory: logs/walls3_lidar0_lr0.0003_ent0.0_ns2048_2026_03_14_19_01_32
+Total episodes: 57439
+Total timesteps (from monitor episode lengths): 3191516
+Mean reward: 93.466
+Mean episode length: 55.564
+Overall success rate:   0.7268
+Overall collision rate: 0.2732
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.7900
+Last-100-episode collision rate: 0.2100
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    41744
+COLLISION       15694
+TIME_LIMIT          1
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.726754
+COLLISION       0.273229
+TIME_LIMIT      0.000017
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0003_ent0.0_ns2048_2026_03_14_19_50_58
+Directory: logs/walls3_lidar0_lr0.0003_ent0.0_ns2048_2026_03_14_19_50_58
+Total episodes: 28950
+Total timesteps (from monitor episode lengths): 1788294
+Mean reward: 87.116
+Mean episode length: 61.772
+Overall success rate:   0.7036
+Overall collision rate: 0.2964
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.6900
+Last-100-episode collision rate: 0.3100
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    20370
+COLLISION        8580
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.703627
+COLLISION       0.296373
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0005_ent0.0_ns2048_2026_03_14_14_56_20
+Directory: logs/walls3_lidar0_lr0.0005_ent0.0_ns2048_2026_03_14_14_56_20
+Total episodes: 90384
+Total timesteps (from monitor episode lengths): 5013141
+Mean reward: 94.583
+Mean episode length: 55.465
+Overall success rate:   0.7314
+Overall collision rate: 0.2685
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.8100
+Last-100-episode collision rate: 0.1900
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    66111
+COLLISION       24271
+TIME_LIMIT          2
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.731446
+COLLISION       0.268532
+TIME_LIMIT      0.000022
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0005_ent0.0_ns2048_2026_03_14_16_15_23
+Directory: logs/walls3_lidar0_lr0.0005_ent0.0_ns2048_2026_03_14_16_15_23
+Total episodes: 86661
+Total timesteps (from monitor episode lengths): 4786994
+Mean reward: 94.661
+Mean episode length: 55.238
+Overall success rate:   0.7314
+Overall collision rate: 0.2685
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.7200
+Last-100-episode collision rate: 0.2800
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    63387
+COLLISION       23272
+TIME_LIMIT          2
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.731436
+COLLISION       0.268541
+TIME_LIMIT      0.000023
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0005_ent0.0_ns2048_2026_03_14_19_26_20
+Directory: logs/walls3_lidar0_lr0.0005_ent0.0_ns2048_2026_03_14_19_26_20
+Total episodes: 38900
+Total timesteps (from monitor episode lengths): 2398495
+Mean reward: 88.663
+Mean episode length: 61.658
+Overall success rate:   0.7078
+Overall collision rate: 0.2921
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.7600
+Last-100-episode collision rate: 0.2400
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    27535
+COLLISION       11363
+TIME_LIMIT          2
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.707841
+COLLISION       0.292108
+TIME_LIMIT      0.000051
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0007_ent0.001_ns2048_2026_03_13_22_03_20
+Directory: logs/walls3_lidar0_lr0.0007_ent0.001_ns2048_2026_03_13_22_03_20
+Total episodes: 90269
+Total timesteps (from monitor episode lengths): 5013282
+Mean reward: 92.480
+Mean episode length: 55.537
+Overall success rate:   0.7230
+Overall collision rate: 0.2770
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.7400
+Last-100-episode collision rate: 0.2600
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    65261
+COLLISION       25008
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.722961
+COLLISION       0.277039
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls3_lidar0_lr0.0007_ent0.001_ns2048_2026_03_14_03_40_07
+Directory: logs/walls3_lidar0_lr0.0007_ent0.001_ns2048_2026_03_14_03_40_07
+Total episodes: 88924
+Total timesteps (from monitor episode lengths): 5013149
+Mean reward: 94.507
+Mean episode length: 56.376
+Overall success rate:   0.7311
+Overall collision rate: 0.2689
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.7100
+Last-100-episode collision rate: 0.2900
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    65008
+COLLISION       23915
+TIME_LIMIT          1
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.731051
+COLLISION       0.268938
+TIME_LIMIT      0.000011
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls5_lidar0_lr0.0003_ent0.001_ns1024_2026_03_13_22_03_20
+Directory: logs/walls5_lidar0_lr0.0003_ent0.001_ns1024_2026_03_13_22_03_20
+Total episodes: 98843
+Total timesteps (from monitor episode lengths): 5005086
+Mean reward: 67.935
+Mean episode length: 50.637
+Overall success rate:   0.6208
+Overall collision rate: 0.3791
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.6600
+Last-100-episode collision rate: 0.3400
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    61363
+COLLISION       37473
+TIME_LIMIT          7
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.620813
+COLLISION       0.379116
+TIME_LIMIT      0.000071
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls5_lidar0_lr0.0003_ent0.001_ns1024_2026_03_14_02_39_14
+Directory: logs/walls5_lidar0_lr0.0003_ent0.001_ns1024_2026_03_14_02_39_14
+Total episodes: 95206
+Total timesteps (from monitor episode lengths): 5005046
+Mean reward: 67.894
+Mean episode length: 52.571
+Overall success rate:   0.6201
+Overall collision rate: 0.3798
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.5900
+Last-100-episode collision rate: 0.4100
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    59040
+COLLISION       36162
+TIME_LIMIT          4
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.620129
+COLLISION       0.379829
+TIME_LIMIT      0.000042
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls5_lidar0_lr0.0003_ent0.005_ns2048_2026_03_13_22_03_20
+Directory: logs/walls5_lidar0_lr0.0003_ent0.005_ns2048_2026_03_13_22_03_20
+Total episodes: 98253
+Total timesteps (from monitor episode lengths): 5013289
+Mean reward: 65.958
+Mean episode length: 51.024
+Overall success rate:   0.6129
+Overall collision rate: 0.3871
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.5900
+Last-100-episode collision rate: 0.4100
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    60220
+COLLISION       38033
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.612907
+COLLISION       0.387093
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls5_lidar0_lr0.0003_ent0.005_ns2048_2026_03_14_02_15_39
+Directory: logs/walls5_lidar0_lr0.0003_ent0.005_ns2048_2026_03_14_02_15_39
+Total episodes: 94066
+Total timesteps (from monitor episode lengths): 5013328
+Mean reward: 64.941
+Mean episode length: 53.296
+Overall success rate:   0.6092
+Overall collision rate: 0.3908
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.6300
+Last-100-episode collision rate: 0.3700
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    57306
+COLLISION       36759
+TIME_LIMIT          1
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.609211
+COLLISION       0.390779
+TIME_LIMIT      0.000011
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls5_lidar0_lr0.0003_ent0.0_ns2048_2026_03_13_22_03_20
+Directory: logs/walls5_lidar0_lr0.0003_ent0.0_ns2048_2026_03_13_22_03_20
+Total episodes: 97447
+Total timesteps (from monitor episode lengths): 5013236
+Mean reward: 67.781
+Mean episode length: 51.446
+Overall success rate:   0.6206
+Overall collision rate: 0.3794
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.6900
+Last-100-episode collision rate: 0.3100
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    60472
+COLLISION       36973
+TIME_LIMIT          2
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.620563
+COLLISION       0.379417
+TIME_LIMIT      0.000021
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls5_lidar0_lr0.0003_ent0.0_ns2048_2026_03_14_02_16_01
+Directory: logs/walls5_lidar0_lr0.0003_ent0.0_ns2048_2026_03_14_02_16_01
+Total episodes: 98739
+Total timesteps (from monitor episode lengths): 5013351
+Mean reward: 67.612
+Mean episode length: 50.774
+Overall success rate:   0.6195
+Overall collision rate: 0.3804
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.6800
+Last-100-episode collision rate: 0.3200
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    61168
+COLLISION       37557
+TIME_LIMIT         14
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.619492
+COLLISION       0.380366
+TIME_LIMIT      0.000142
+Name: proportion, dtype: float64
+=================================
+
+
+========== RUN SUMMARY ==========
+Run: walls5_lidar0_lr0.0003_ent0.0_ns2048_2026_03_14_16_19_11
+Directory: logs/walls5_lidar0_lr0.0003_ent0.0_ns2048_2026_03_14_16_19_11
+Total episodes: 91327
+Total timesteps (from monitor episode lengths): 5537091
+Mean reward: 67.679
+Mean episode length: 60.629
+Overall success rate:   0.6189
+Overall collision rate: 0.3811
+Overall timeout rate:   0.0000
+
+Last-100-episode success rate:   0.6300
+Last-100-episode collision rate: 0.3700
+Last-100-episode timeout rate:   0.0000
+
+Termination reason counts:
+termination_reason
+GOAL_REACHED    56520
+COLLISION       34804
+TIME_LIMIT          3
+Name: count, dtype: int64
+
+Termination reason proportions:
+termination_reason
+GOAL_REACHED    0.618875
+COLLISION       0.381092
+TIME_LIMIT      0.000033
+Name: proportion, dtype: float64
+=================================
+

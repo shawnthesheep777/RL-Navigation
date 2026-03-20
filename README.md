@@ -69,6 +69,10 @@ Visualize:
 tensorboard --logdir ./logs  # Tensorboard
 python -m src.train.analysis_run \
 --log_dir logs/[walls3_lidar0_lr0.0003_ent0.01_ns1024_2026_03_12_23_50_01]
+
+for d in logs/walls*; do
+    python -m src.train.analysis_run --log_dir "$d" 2>/dev/null
+done
 ```
 * Note: Substitute with the file or using shell commands. For this long file name, i usually copy from the tensorboard directly. Remember to remove the final /PPO_1 !
 
@@ -83,7 +87,7 @@ python -m src.train.plot_results run_2026_03_11_14_02_33    # plot specific run 
 
 ### visualize a trained model
 ```bash
-python -m src.train.vis_trained_policy --run run_2026_03_11_13_31_24    #change run to match desired
+python -m src.train.vis_trained_policy --run walls3_lidar0_lr0.0003_ent0.0_ns2048_2026_03_13_03_54_45    #change run to match desired
 ```
 
 ### git reminders
