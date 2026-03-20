@@ -22,7 +22,7 @@ class CarEnv(gym.Env):
     receives observations consisting of vehicle state, wall geometry, and
     the goal location.
     """
-    def __init__(self, num_random_walls=15, steps_max = 1000, gui=False):
+    def __init__(self, num_random_walls=5, steps_max = 1000, gui=False):
         """Initialize the simulation environment.
 
         Args:
