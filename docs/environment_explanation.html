@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simulation Environment Explanation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <meta name="description" content="Simulation Environment Explanation for CS 4641 Team 12">
+    <meta name="author" content="Ben Davis">
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --black: #000;
+            --white: #fff;
+            --gray-light: #f5f5f5;
+            --gray-border: #e5e5e5;
+            --gray-text: #666;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--white);
+            color: var(--black);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        header {
+            padding: 5rem 1rem 2rem;
+            text-align: center;
+            border-bottom: 1px solid var(--gray-border);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        header p {
+            margin-top: 1rem;
+            color: var(--gray-text);
+            font-size: 0.95rem;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 3rem auto;
+            padding: 0 1.5rem;
+        }
+
+        section {
+            padding: 2rem 0;
+            border-bottom: 1px solid var(--gray-border);
+        }
+
+        section:last-child {
+            border-bottom: none;
+        }
+
+        .subsection {
+            padding: 2rem 0;
+            border-top: 1px solid var(--gray-border);
+        }
+
+        .subsection:first-of-type {
+            border-top: none;
+            padding-top: 0;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        h4 {
+            font-size: 0.98rem;
+            font-weight: 600;
+            margin-top: 1.25rem;
+            margin-bottom: 0.6rem;
+        }
+
+        ul, ol {
+            padding-left: 1.2rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 0.7rem 1.3rem;
+            border: 1px solid var(--black);
+            text-decoration: none;
+            color: var(--black);
+            font-weight: 600;
+            margin-top: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .button:hover {
+            background: var(--black);
+            color: var(--white);
+        }
+
+        figure {
+            margin: 1.5rem 0;
+            text-align: center;
+        }
+
+        figure img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid var(--gray-border);
+        }
+
+        figcaption {
+            margin-top: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--gray-text);
+        }
+
+        .equation {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: var(--gray-light);
+            border: 1px solid var(--gray-border);
+            overflow-x: auto;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 1rem;
+            font-size: 0.85rem;
+            color: var(--gray-text);
+            border-top: 1px solid var(--gray-border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.9rem 0.75rem;
+            border-bottom: 1px solid var(--gray-border);
+        }
+
+        th {
+            font-weight: 600;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Simulation Environment Explanation</h1>
+    <p>CS 4641 Team 12</p>
+    <p>March 2026</p>
+</header>
+
+<main>
+    <a class="button" href="index.html">Back to Home</a>
+
+    <section>
+        <h2>Simulation Environment</h2>
+
+        <div class="subsection">
+            <h3>Overview</h3>
+            <p>
+                The simulation environment models an autonomous ground vehicle navigating a two-dimensional
+                arena populated with static obstacles. The system is implemented in PyBullet and wrapped in
+                a Gymnasium-compatible interface to enable reinforcement learning using Proximal Policy
+                Optimization (PPO).
+            </p>
+
+            <p>
+                The objective of the agent is to navigate from a randomly initialized starting position to
+                a goal location while avoiding collisions and minimizing traversal time.
+            </p>
+
+            <figure>
+                <img src="images/environment_overview.png" alt="Top-down view of the simulation environment showing the agent, goal, and randomly generated walls." style="width: 60%;">
+                <figcaption>Top-down view of the simulation environment showing the agent, goal, and randomly generated walls.</figcaption>
+            </figure>
+        </div>
+
+        <div class="subsection">
+            <h3>Arena and Obstacles</h3>
+            <p>
+                The environment consists of a square arena bounded by four outer walls. In addition, a
+                configurable number of internal walls (default: 15) are randomly generated at the start
+                of each episode.
+            </p>
+
+            <p>Wall generation is subject to the following constraints:</p>
+            <ul>
+                <li>Randomized positions within the arena bounds</li>
+                <li>Discrete orientation angles (e.g., \(0^\circ\), \(45^\circ\), \(90^\circ\))</li>
+                <li>Collision avoidance to prevent overlapping walls</li>
+            </ul>
+
+            <p>
+                This randomized configuration ensures that each training episode presents a unique
+                navigation challenge.
+            </p>
+
+            <figure>
+                <img src="images/arena_example.png" alt="Example arena with randomly generated internal walls." style="width: 60%;">
+                <figcaption>Example arena with randomly generated internal walls.</figcaption>
+            </figure>
+        </div>
+
+        <div class="subsection">
+            <h3>Vehicle Model</h3>
+            <p>
+                The agent is represented as a four-wheeled vehicle with Ackermann steering geometry and
+                rear-wheel drive. The dynamics are simulated using PyBullet, incorporating realistic
+                friction and contact interactions.
+            </p>
+
+            <p>Key features of the vehicle model include:</p>
+            <ul>
+                <li>Ackermann steering, where inner and outer wheel angles differ during turns</li>
+                <li>Differential wheel speeds for realistic turning behavior</li>
+                <li>Tuned friction parameters for stable traction</li>
+            </ul>
+
+            <p>
+                Control inputs consist of steering angle and throttle, which are applied to the vehicle
+                at each timestep.
+            </p>
+
+            <figure>
+                <img src="images/car_model.png" alt="Simulated vehicle model with steering and drive components." style="width: 50%;">
+                <figcaption>Simulated vehicle model with steering and drive components.</figcaption>
+            </figure>
+        </div>
+
+        <div class="subsection">
+            <h3>Goal Representation</h3>
+            <p>
+                The goal is represented as a second vehicle placed randomly within the arena. The initial
+                distance between the agent and the goal is constrained to ensure a minimum separation.
+            </p>
+
+            <p>
+                An episode is considered successful when the agent makes contact with the goal object.
+            </p>
+
+            <figure>
+                <img src="images/goal_example.png" alt="Agent and goal placement within the environment." style="width: 50%;">
+                <figcaption>Agent and goal placement within the environment.</figcaption>
+            </figure>
+        </div>
+
+        <div class="subsection">
+            <h3>Sensor Model</h3>
+            <p>
+                The agent perceives its surroundings using a simulated LiDAR sensor. The sensor emits a
+                fixed number of beams (default: 24), each returning the distance to the nearest obstacle
+                within a maximum range.
+            </p>
+
+            <p>
+                In addition to the full LiDAR scan, the minimum detected distance is included in the
+                observation to aid in collision avoidance.
+            </p>
+
+            <figure>
+                <img src="images/lidar_visualization.png" alt="Visualization of LiDAR beams used for obstacle detection." style="width: 60%;">
+                <figcaption>Visualization of LiDAR beams used for obstacle detection.</figcaption>
+            </figure>
+        </div>
+
+        <div class="subsection">
+            <h3>Action Space</h3>
+            <p>The action space is continuous and defined as:</p>
+
+            <div class="equation">
+                \[
+                \mathbf{a} = [\text{steering}, \text{throttle}]
+                \]
+            </div>
+
+            <p>
+                where both inputs are normalized to the range \([-1, 1]\). These values are scaled
+                internally to physical steering angles and wheel velocities.
+            </p>
+
+            <p>
+                To improve computational efficiency, each action is applied over multiple simulation steps
+                before the next policy update.
+            </p>
+        </div>
+
+        <div class="subsection">
+            <h3>Observation Space</h3>
+            <p>
+                The observation vector is a normalized array composed of the following elements:
+            </p>
+
+            <ul>
+                <li>LiDAR beam distance measurements</li>
+                <li>Minimum LiDAR distance</li>
+                <li>Distance to goal (normalized)</li>
+                <li>Relative heading to goal (encoded as \(\cos(\theta)\) and \(\sin(\theta)\))</li>
+                <li>Forward velocity of the vehicle</li>
+                <li>Yaw rate</li>
+                <li>Current steering input</li>
+                <li>Current throttle input</li>
+            </ul>
+
+            <p>The total observation dimension is given by:</p>
+
+            <div class="equation">
+                \[
+                n_{obs} = n_{\text{lidar}} + 8
+                \]
+            </div>
+
+            <p>
+                All values are clipped or normalized to improve training stability.
+            </p>
+        </div>
+
+        <div class="subsection">
+            <h3>Episode Initialization</h3>
+            <p>At the start of each episode:</p>
+            <ol>
+                <li>A new arena with random walls is generated</li>
+                <li>The agent is placed at a random collision-free location</li>
+                <li>The goal is placed at a separate valid location</li>
+            </ol>
+
+            <p>
+                If a valid configuration cannot be found within a fixed number of attempts, the environment
+                is reset.
+            </p>
+        </div>
+
+        <div class="subsection">
+            <h3>Reward Function</h3>
+            <p>
+                The reward function is designed to encourage efficient and safe navigation. It consists of
+                several components:
+            </p>
+
+            <h4>Progress Reward</h4>
+            <p>The agent is rewarded for reducing its distance to the goal:</p>
+            <div class="equation">
+                \[
+                r_{\text{progress}} \propto d_{\text{prev}} - d_{\text{current}}
+                \]
+            </div>
+
+            <h4>Heading Reward</h4>
+            <p>The agent is rewarded for aligning its heading with the goal direction:</p>
+            <div class="equation">
+                \[
+                r_{\text{heading}} \propto \cos(\theta_{\text{goal}})
+                \]
+            </div>
+
+            <h4>Step Penalty</h4>
+            <p>
+                A constant penalty is applied at each timestep to encourage shorter trajectories.
+            </p>
+
+            <h4>Obstacle Penalty</h4>
+            <p>
+                A penalty is applied when the agent is close to obstacles, based on the minimum LiDAR
+                distance.
+            </p>
+
+            <h4>Terminal Rewards</h4>
+            <ul>
+                <li>Goal reached: large positive reward</li>
+                <li>Collision: large negative penalty</li>
+            </ul>
+        </div>
+
+        <div class="subsection">
+            <h3>Termination Conditions</h3>
+            <p>
+                An episode terminates when one of the following conditions is met:
+            </p>
+            <ul>
+                <li>The agent reaches the goal</li>
+                <li>The agent collides with a wall</li>
+                <li>The maximum number of timesteps is exceeded</li>
+            </ul>
+        </div>
+
+        <div class="subsection">
+            <h3>Training Setup</h3>
+            <p>
+                The agent is trained using Proximal Policy Optimization (PPO) with multiple parallel
+                environments to improve sample efficiency.
+            </p>
+
+            <p>Key training features include:</p>
+            <ul>
+                <li>Vectorized environments for parallel simulation</li>
+                <li>Observation and reward normalization</li>
+                <li>Periodic checkpointing of model weights</li>
+            </ul>
+        </div>
+    </section>
+</main>
+
+<footer>
+    © 2026 CS 4641 Team 12
+</footer>
+
+</body>
+</html>

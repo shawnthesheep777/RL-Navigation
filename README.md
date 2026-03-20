@@ -10,7 +10,7 @@ Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-tea
 ├── models/
 │   └── Saved model checkpoints from training
 ├── logs/
-│   └── Per-run training logs, configs, and generated plots
+│   └── Per-run training logs, configs, and generated plots (PPO_1 folder has tensorboard logs)
 ├── output/
 │   └── PACE/SLURM job stdout files
 ├── environment.yaml
@@ -25,8 +25,14 @@ Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-tea
 │   └── Saved normalization statistics for inference/evaluation
 │
 ├── docs/
+│   ├── videos/
+│   │   └── Folder containing embedded videos
+│   ├── images/
+│   │   └── Folder containing images for github pages
 │   ├── index.html
 │   │   └── GitHub Pages landing page
+│   ├── environment_explanation.html
+│   │   └── Explanation of environment (read more)
 │   ├── proposal.html
 │   │   └── Project proposal page
 │   ├── midterm.html
