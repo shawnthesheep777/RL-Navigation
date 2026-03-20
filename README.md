@@ -13,6 +13,8 @@ Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-tea
 │   └── Per-run training logs, configs, and generated plots (PPO_1 folder has tensorboard logs)
 ├── output/
 │   └── PACE/SLURM job stdout files
+├── analysis.py
+│   └── Visualizer to consolidate plots from models (matplotlib)
 ├── environment.yaml
 │   └── Conda environment specification
 ├── train_gpu.sh
