@@ -32,12 +32,12 @@ def plot_run(run_path):
     with open(os.path.join(run_path, "config.json")) as f:
         config = json.load(f)
 
-    env_text = json.dumps(config["env_params"], indent=2)
-    ppo_text = json.dumps(config["ppo_params"], indent=2)
-    timesteps_text = f"Total timesteps: {config.get('total_timesteps', 'N/A')}"
-    time_text = f"Training time: {config.get('training_time_sec', 0):.1f} sec"
+    # env_text = json.dumps(config["env_params"], indent=2)
+    # ppo_text = json.dumps(config["ppo_params"], indent=2)
+    # timesteps_text = f"Total timesteps: {config.get('total_timesteps', 'N/A')}"
+    # time_text = f"Training time: {config.get('training_time_sec', 0):.1f} sec"
 
-    text = f"ENV PARAMS\n{env_text}\n\nPPO PARAMS\n{ppo_text}\n\n{timesteps_text}\n{time_text}"
+    # text = f"ENV PARAMS\n{env_text}\n\nPPO PARAMS\n{ppo_text}\n\n{timesteps_text}\n{time_text}"
 
     run_name = os.path.basename(run_path)
 
@@ -53,7 +53,7 @@ def plot_run(run_path):
     plt.ylabel("Reward")
     plt.title(f"{run_name} - Reward")
 
-    plt.figtext(0.99, 0.01, text, horizontalalignment="right")
+    #plt.figtext(0.99, 0.01, text, horizontalalignment="right")
 
     plt.legend()
 
@@ -75,7 +75,7 @@ def plot_run(run_path):
     plt.ylabel("Steps per Episode")
     plt.title(f"{run_name} - Episode Length")
 
-    plt.figtext(0.99, 0.01, text, horizontalalignment="right")
+    #plt.figtext(0.99, 0.01, text, horizontalalignment="right")
 
     plt.legend()
 
@@ -98,7 +98,7 @@ def plot_run(run_path):
     plt.ylim(0, 1)
     plt.title(f"{run_name} - Success Rate")
 
-    plt.figtext(0.99, 0.01, text, horizontalalignment="right")
+    #plt.figtext(0.99, 0.01, text, horizontalalignment="right")
 
     plt.legend()
 
