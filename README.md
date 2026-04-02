@@ -116,6 +116,10 @@ python3 -m src.main            # initial testing
 python3 -m src.train.train_ppo # training
 ```
 
+
+
+# Training Using PPO
+
 ### PACE (Browswer):
 1. Visit: https://ondemand-ice.pace.gatech.edu/pun/sys/dashboard/ and navigate to files on the top
 2. Git clone the project in the pace terminal (Note: Run git pull origin main to update if needed)
@@ -129,7 +133,6 @@ cat ppo_car.out # output
 
 If you are getting `Permission Denied`, do `chmod +x train_gpu.sh` <br>
 Conda Errors: `module load anaconda3`
-
 
 ### PACE (Locally)
 -ssh into pace
@@ -174,4 +177,39 @@ python -m src.train.vis_trained_policy --run run_2026_03_11_13_31_24    #change 
 git add .       #stage all current changes
 git commit -m   #commit changes
 git push        #push commit to remote
+```
+
+
+# Training Using TD3
+
+## To run td3 training script on Ubuntu (Bash)
+-ssh into pace
+```bash
+ssh gburdell3@login-ice.pace.gatech.edu
+```
+-make sure repo on pace is updated to the branch you want (if doing this for the first time, must clone the repo onto pace)<br>
+-cd into the repo location on the cluster<br>
+-load anaconda module to use conda env 
+```bash
+module load anaconda3
+conda activate bullet_env
+```
+-train
+```bash
+sbatch train_td3.sbatch
+```
+-check to see if job is still running
+```bash
+watch squeue -u $USER
+```
+
+## To run td3 training script on Ubuntu (Bash)
+```bash
+chmod +x run_td3.sh
+./run_td3.sh
+```
+
+## To run td3 training script on Windows (Powershell)
+```powershell
+.\run_td3.ps1
 ```

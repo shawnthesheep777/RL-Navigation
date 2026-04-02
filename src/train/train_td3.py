@@ -3,6 +3,7 @@ import os
 import json
 from collections import deque
 from datetime import datetime
+import argparse
 
 import gymnasium as gym
 import numpy as np
@@ -76,10 +77,13 @@ def make_env(log_dir, env_params, seed=0):
 
 
 def main():
-    timestamp = datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
-    log_dir = f"./logs_td3/run_{timestamp}"
-    os.makedirs(log_dir, exist_ok=True)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--log_dir", type=str, required=True)
+    args = parser.parse_args()
 
+    log_dir = args.log_dir
+    os.makedirs(log_dir, exist_ok=True)
+    
     checkpoint_dir = os.path.join(log_dir, "checkpoints")
     os.makedirs(checkpoint_dir, exist_ok=True)
 
@@ -112,7 +116,7 @@ def main():
         "policy_delay": 2,
     }
 
-    total_timesteps = 2_000_000
+    total_timesteps = 100_000
 
     with open(f"{log_dir}/config.json", "w") as f:
         json.dump(
@@ -148,8 +152,8 @@ def main():
         env,
         action_noise=action_noise,
         verbose=1,
-        device="cpu",
-        tensorboard_log=log_dir,
+        device="auto",
+        tensorboard_log=os.path.join(log_dir, "tb"),
         **td3_params,
     )
 
