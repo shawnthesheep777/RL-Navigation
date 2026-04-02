@@ -146,6 +146,7 @@ conda activate bullet_env
 -train
 ```bash
 sbatch train_ppo.sbatch
+sbatch train_td3.sbatch
 ```
 -check to see if job is still running
 ```bash
