@@ -154,7 +154,7 @@ def main():
     )
 
     checkpoint_callback = CheckpointCallback(
-        save_freq=200_000,
+        save_freq=500_000,
         save_path=checkpoint_dir,
         name_prefix="td3_car",
     )
