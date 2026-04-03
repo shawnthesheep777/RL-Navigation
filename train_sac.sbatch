@@ -1,13 +1,13 @@
 #!/bin/bash
 #SBATCH --job-name=sac_car_train
 #SBATCH --nodes=1
-#SBATCH --cpus-per-task=16
-#SBATCH --gres=gpu:1
+#SBATCH --cpus-per-task=4
+#SBATCH --gres=gpu:4
 #SBATCH --mem=64G
 #SBATCH --time=16:00:00
-#SBATCH --output=ppo_train_%j.out
+#SBATCH --output=sac_train_%j.out
 #SBATCH --mail-type=BEGIN,END,FAIL
-#SBATCH --mail-user=wzheng316@gatech.edu
+#SBATCH --mail-user=<<YOUR_GT_EMAIL>>
 
 cd $SLURM_SUBMIT_DIR
 
