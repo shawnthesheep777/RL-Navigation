@@ -7,7 +7,7 @@
 #SBATCH --time=16:00:00
 #SBATCH --output=ppo_train_%j.out
 #SBATCH --mail-type=BEGIN,END,FAIL
-#SBATCH --mail-user=bdavis382@gatech.edu
+#SBATCH --mail-user=<<YOUR_GT_EMAIL>>
 
 cd $SLURM_SUBMIT_DIR
 

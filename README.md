@@ -17,8 +17,8 @@ Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-tea
 │   └── Visualizer to consolidate plots from models (matplotlib)
 ├── environment.yaml
 │   └── Conda environment specification
-├── train_gpu.sh
-│   └── Helper script to launch GPU training jobs on PACE
+├── train_sac.sh
+│   └── Helper script for SAC training on PACE
 ├── train_ppo.sbatch
 │   └── SLURM batch script for PPO training on PACE
 ├── ppo_car_final.zip
@@ -120,11 +120,12 @@ python3 -m src.train.train_ppo # training
 1. Visit: https://ondemand-ice.pace.gatech.edu/pun/sys/dashboard/ and navigate to files on the top
 2. Git clone the project in the pace terminal (Note: Run git pull origin main to update if needed)
 4. cd into project (ls to check)
-5. Run below:
+5. Helpful commands below:
 ```bash
-sbatch train_gpu.sh
-sacct -u <gtID> # view job status
-cat ppo_car.out # output
+sbatch train_<type>.sh
+sacct -u <gtID>                     # view job status
+scontrol show job <JOB>             # view all logs
+cat <training type>_train_<JOB>.out # output
 ```
 
 If you are getting `Permission Denied`, do `chmod +x train_gpu.sh` <br>
@@ -145,7 +146,8 @@ conda activate bullet_env
 ```
 -train
 ```bash
-sbatch train_ppo.sbatch
+sbatch train_ppo.sbatch     # PPO
+sbatch train_sac.sbatch     # SAC
 ```
 -check to see if job is still running
 ```bash
