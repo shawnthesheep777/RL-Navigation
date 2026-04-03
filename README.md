@@ -17,8 +17,8 @@ Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-tea
 │   └── Visualizer to consolidate plots from models (matplotlib)
 ├── environment.yaml
 │   └── Conda environment specification
-├── train_gpu.sh
-│   └── Helper script to launch GPU training jobs on PACE
+├── train_sac.sh
+│   └── Helper script for SAC training on PACE
 ├── train_ppo.sbatch
 │   └── SLURM batch script for PPO training on PACE
 ├── ppo_car_final.zip
