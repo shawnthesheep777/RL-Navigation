@@ -139,6 +139,28 @@ Notes:
 - Training outputs go to `logs/`, and batch metadata goes to `output/<batch_name>/`.
 - `sbatch train_ppo.sbatch` by itself still runs one default PPO training job.
 
+### SAC hyperparameter runs
+```bash
+python -m src.train.train_sac \
+  --run-name sac_lr3e4_bs256_tau0005 \
+  --learning-rate 3e-4 \
+  --batch-size 256 \
+  --tau 0.005 \
+  --total-timesteps 2000000
+```
+
+Run a batch of named SAC experiments in parallel:
+```bash
+chmod +x train_sac_batch.sh
+./train_sac_batch.sh
+```
+
+Notes:
+- Edit the `RUNS` array in `train_sac_batch.sh` to change hyperparameters.
+- On PACE, `train_sac_batch.sh` submits a SLURM array job through `train_sac.sbatch`.
+- By default the array runs up to 5 tasks at once.
+- `sbatch train_sac.sbatch` by itself still runs one default SAC training job.
+
 ### PACE (Browswer):
 1. Visit: https://ondemand-ice.pace.gatech.edu/pun/sys/dashboard/ and navigate to files on the top
 2. Git clone the project in the pace terminal (Note: Run git pull origin main to update if needed)
