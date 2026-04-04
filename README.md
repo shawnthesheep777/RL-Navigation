@@ -116,6 +116,29 @@ python3 -m src.main            # initial testing
 python3 -m src.train.train_ppo # training
 ```
 
+### PPO hyperparameter runs
+```bash
+python -m src.train.train_ppo \
+  --run-name ppo_lr3e4_bs512_hw2 \
+  --learning-rate 3e-4 \
+  --batch-size 512 \
+  --heading-weight 2 \
+  --total-timesteps 2000000
+```
+
+Run a batch of named PPO experiments in parallel:
+```bash
+chmod +x train_ppo_batch.sh
+./train_ppo_batch.sh
+```
+
+Notes:
+- Edit the `RUNS` array in `train_ppo_batch.sh` to change hyperparameters.
+- On PACE, `train_ppo_batch.sh` submits a SLURM array job through `train_ppo.sbatch`.
+- By default the array runs up to 5 tasks at once.
+- Training outputs go to `logs/`, and batch metadata goes to `output/<batch_name>/`.
+- `sbatch train_ppo.sbatch` by itself still runs one default PPO training job.
+
 ### PACE (Browswer):
 1. Visit: https://ondemand-ice.pace.gatech.edu/pun/sys/dashboard/ and navigate to files on the top
 2. Git clone the project in the pace terminal (Note: Run git pull origin main to update if needed)
