@@ -1,0 +1,2 @@
+--run-name td3_w15_lr1e4_bs256_tau0005_noise01_500k    --learning-rate 1e-4 --batch-size 256 --tau 0.005    --action-noise-sigma 0.1 --total-timesteps 1_000_000
+--run-name td3_w15_lr1e4_bs256_tau0005_noise01_500k    --learning-rate 3e-4 --batch-size 256 --tau 0.005    --action-noise-sigma 0.1 --total-timesteps 1_000_000

@@ -7,7 +7,7 @@
 #SBATCH --time=16:00:00
 #SBATCH --output=output/td3_train_%A_%a.out
 #SBATCH --mail-type=BEGIN,END,FAIL
-#SBATCH --mail-user=<<YOUR_GT_EMAIL>>
+#SBATCH --mail-user=<<jliu3327@gatech.edu>>
 
 cd $SLURM_SUBMIT_DIR
 
