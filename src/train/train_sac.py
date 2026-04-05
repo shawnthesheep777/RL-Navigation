@@ -101,7 +101,7 @@ def parse_args():
     )
 
     parser.add_argument("--run-name", type=str, default=None, help="Human-readable run label.")
-    parser.add_argument("--output-root", type=str, default="./logs", help="Directory for run outputs.")
+    parser.add_argument("--output-root", type=str, default="./logs_sac", help="Directory for run outputs.")
     parser.add_argument("--seed", type=int, default=0, help="Base random seed for vectorized environments.")
     parser.add_argument("--device", type=str, default="cuda", help="Torch device, for example cpu or cuda.")
     parser.add_argument("--num-envs", type=int, default=1, help="Number of parallel environments.")

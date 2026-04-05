@@ -3,7 +3,7 @@
 set -euo pipefail
 
 MAX_PARALLEL="${MAX_PARALLEL:-5}"
-OUTPUT_ROOT="${OUTPUT_ROOT:-./logs}"
+OUTPUT_ROOT="${OUTPUT_ROOT:-./logs_sac}"
 
 timestamp="$(date +%Y_%m_%d_%H_%M_%S)"
 batch_name="${1:-sac_batch_${timestamp}}"

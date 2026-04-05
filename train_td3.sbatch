@@ -3,28 +3,38 @@
 #SBATCH --nodes=1
 #SBATCH --cpus-per-task=4
 #SBATCH --gres=gpu:1
-#SBATCH --mem=32G
+#SBATCH --mem=64G
 #SBATCH --time=16:00:00
-#SBATCH --output=td3_%j.out
+#SBATCH --output=output/td3_train_%A_%a.out
 #SBATCH --mail-type=BEGIN,END,FAIL
-#SBATCH --mail-user=bdavis382@gatech.edu
+#SBATCH --mail-user=<<YOUR_GT_EMAIL>>
 
 cd $SLURM_SUBMIT_DIR
 
+# Load environment
 module load anaconda3
 source ~/.bashrc
 conda activate bullet_env
 
-# Create run folder
-TIMESTAMP=$(date +"%Y_%m_%d_%H_%M_%S")
-RUN_DIR=./logs_td3/run_${TIMESTAMP}
-
-mkdir -p $RUN_DIR
-
 echo "Running on $HOSTNAME"
 nvidia-smi
 
-python -m src.train.train_td3 --log_dir $RUN_DIR
+mkdir -p output
 
-# Move SLURM log into run folder
-mv td3_${SLURM_JOB_ID}.out $RUN_DIR/ 2>/dev/null || true
+if [[ -n "${SLURM_ARRAY_TASK_ID:-}" && -n "${TD3_RUN_ARGS_FILE:-}" ]]; then
+    run_args="$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" "${TD3_RUN_ARGS_FILE}")"
+
+    if [[ -z "${run_args}" ]]; then
+        echo "No run args found for array task ${SLURM_ARRAY_TASK_ID}"
+        exit 1
+    fi
+
+    echo "Batch: ${TD3_BATCH_NAME:-unnamed_batch}"
+    echo "Task: ${SLURM_ARRAY_TASK_ID}"
+    echo "Args: ${run_args}"
+
+    # shellcheck disable=SC2086
+    python -m src.train.train_td3 --output-root "${TD3_OUTPUT_ROOT:-./logs_td3}" ${run_args}
+else
+    python -m src.train.train_td3
+fi
