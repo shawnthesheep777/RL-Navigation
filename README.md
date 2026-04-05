@@ -17,8 +17,8 @@ Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-tea
 │   └── Visualizer to consolidate plots from models (matplotlib)
 ├── environment.yaml
 │   └── Conda environment specification
-├── train_gpu.sh
-│   └── Helper script to launch GPU training jobs on PACE
+├── train_sac.sh
+│   └── Helper script for SAC training on PACE
 ├── train_ppo.sbatch
 │   └── SLURM batch script for PPO training on PACE
 ├── ppo_car_final.zip
@@ -115,20 +115,85 @@ conda env update -f environment.yaml
 python3 -m src.main            # initial testing
 python3 -m src.train.train_ppo # training
 ```
+### PPO hyperparameter runs
+```bash
+python -m src.train.train_ppo \
+  --run-name ppo_lr3e4_bs512_hw2 \
+  --learning-rate 3e-4 \
+  --batch-size 512 \
+  --heading-weight 2 \
+  --total-timesteps 2000000
+```
 
+Run a batch of named PPO experiments in parallel:
+```bash
+chmod +x train_ppo_batch.sh
+./train_ppo_batch.sh
+```
 
+Notes:
+- Edit the `RUNS` array in `train_ppo_batch.sh` to change hyperparameters.
+- On PACE, `train_ppo_batch.sh` submits a SLURM array job through `train_ppo.sbatch`.
+- By default the array runs up to 5 tasks at once.
+- Training outputs go to `logs/`, and batch metadata goes to `output/<batch_name>/`.
+- `sbatch train_ppo.sbatch` by itself still runs one default PPO training job.
 
-# Training Using PPO
+### SAC hyperparameter runs
+```bash
+python -m src.train.train_sac \
+  --run-name sac_lr3e4_bs256_tau0005 \
+  --learning-rate 3e-4 \
+  --batch-size 256 \
+  --tau 0.005 \
+  --total-timesteps 2000000
+```
+
+Run a batch of named SAC experiments in parallel:
+```bash
+chmod +x train_sac_batch.sh
+./train_sac_batch.sh
+```
+
+Notes:
+- Edit the `RUNS` array in `train_sac_batch.sh` to change hyperparameters.
+- On PACE, `train_sac_batch.sh` submits a SLURM array job through `train_sac.sbatch`.
+- By default the array runs up to 5 tasks at once.
+- SAC outputs go to `logs_sac/`.
+- `sbatch train_sac.sbatch` by itself still runs one default SAC training job.
+
+### TD3 hyperparameter runs
+```bash
+python -m src.train.train_td3 \
+  --run-name td3_lr3e4_bs256_tau0005 \
+  --learning-rate 3e-4 \
+  --batch-size 256 \
+  --tau 0.005 \
+  --total-timesteps 100000
+```
+
+Run a batch of named TD3 experiments in parallel:
+```bash
+chmod +x train_td3_batch.sh
+./train_td3_batch.sh
+```
+
+Notes:
+- Edit the `RUNS` array in `train_td3_batch.sh` to change hyperparameters.
+- On PACE, `train_td3_batch.sh` submits a SLURM array job through `train_td3.sbatch`.
+- By default the array runs up to 5 tasks at once.
+- TD3 outputs go to `logs_td3/`.
+- `sbatch train_td3.sbatch` by itself still runs one default TD3 training job.
 
 ### PACE (Browswer):
 1. Visit: https://ondemand-ice.pace.gatech.edu/pun/sys/dashboard/ and navigate to files on the top
 2. Git clone the project in the pace terminal (Note: Run git pull origin main to update if needed)
 4. cd into project (ls to check)
-5. Run below:
+5. Helpful commands below:
 ```bash
-sbatch train_gpu.sh
-sacct -u <gtID> # view job status
-cat ppo_car.out # output
+sbatch train_<type>.sh
+sacct -u <gtID>                     # view job status
+scontrol show job <JOB>             # view all logs
+cat <training type>_train_<JOB>.out # output
 ```
 
 If you are getting `Permission Denied`, do `chmod +x train_gpu.sh` <br>
@@ -148,8 +213,9 @@ conda activate bullet_env
 ```
 -train
 ```bash
-sbatch train_ppo.sbatch
-sbatch train_td3.sbatch
+sbatch train_ppo.sbatch     # PPO
+sbatch train_sac.sbatch     # SAC
+sbatch train_td3.sbatch     # TD3
 ```
 -check to see if job is still running
 ```bash
@@ -179,37 +245,16 @@ git commit -m   #commit changes
 git push        #push commit to remote
 ```
 
-
-# Training Using TD3
-
-## To run td3 training script on Ubuntu (Bash)
--ssh into pace
-```bash
-ssh gburdell3@login-ice.pace.gatech.edu
-```
--make sure repo on pace is updated to the branch you want (if doing this for the first time, must clone the repo onto pace)<br>
--cd into the repo location on the cluster<br>
--load anaconda module to use conda env 
-```bash
-module load anaconda3
-conda activate bullet_env
-```
--train
-```bash
-sbatch train_td3.sbatch
-```
--check to see if job is still running
-```bash
-watch squeue -u $USER
-```
-
-## To run td3 training script on Ubuntu (Bash)
+### TD3 local wrappers
+Ubuntu (Bash):
 ```bash
 chmod +x run_td3.sh
 ./run_td3.sh
+./run_td3.sh my_td3_experiment
 ```
 
-## To run td3 training script on Windows (Powershell)
+Windows (PowerShell):
 ```powershell
 .\run_td3.ps1
+.\run_td3.ps1 my_td3_experiment
 ```
