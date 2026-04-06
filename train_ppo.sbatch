@@ -5,7 +5,7 @@
 #SBATCH --gres=gpu:1
 #SBATCH --mem=64G
 #SBATCH --time=16:00:00
-#SBATCH --output=ppo_train_%j.out
+#SBATCH --output=output/ppo_train_%A_%a.out
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=<<YOUR_GT_EMAIL>>
 
@@ -19,5 +19,22 @@ conda activate bullet_env
 echo "Running on $HOSTNAME"
 nvidia-smi
 
-# Run training
-python -m src.train.train_ppo
+mkdir -p output
+
+if [[ -n "${SLURM_ARRAY_TASK_ID:-}" && -n "${PPO_RUN_ARGS_FILE:-}" ]]; then
+    run_args="$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" "${PPO_RUN_ARGS_FILE}")"
+
+    if [[ -z "${run_args}" ]]; then
+        echo "No run args found for array task ${SLURM_ARRAY_TASK_ID}"
+        exit 1
+    fi
+
+    echo "Batch: ${PPO_BATCH_NAME:-unnamed_batch}"
+    echo "Task: ${SLURM_ARRAY_TASK_ID}"
+    echo "Args: ${run_args}"
+
+    # shellcheck disable=SC2086
+    python -m src.train.train_ppo --output-root "${PPO_OUTPUT_ROOT:-./logs}" ${run_args}
+else
+    python -m src.train.train_ppo
+fi
