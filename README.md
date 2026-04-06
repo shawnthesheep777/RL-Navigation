@@ -171,6 +171,21 @@ python -m src.train.train_td3 \
   --total-timesteps 100000
 ```
 
+TD3 curriculum learning with weight transfer only:
+```bash
+python -m src.train.train_td3 \
+  --run-name td3_curriculum \
+  --learning-rate 3e-4 \
+  --batch-size 256 \
+  --tau 0.005 \
+  --curriculum-stages '[{"name":"easy","total_timesteps":50000,"num_random_walls":5},{"name":"mid","total_timesteps":50000,"num_random_walls":10},{"name":"hard","total_timesteps":100000,"num_random_walls":15}]'
+```
+
+Notes:
+- Each TD3 curriculum stage starts with a fresh replay buffer.
+- TD3 policy weights and `VecNormalize` statistics are transferred from one stage to the next.
+- Without `--curriculum-stages`, TD3 keeps the original single-stage behavior and output layout.
+
 Run a batch of named TD3 experiments in parallel:
 ```bash
 chmod +x train_td3_batch.sh
