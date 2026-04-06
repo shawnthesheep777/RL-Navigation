@@ -1,8 +1,8 @@
 #!/bin/bash
 #SBATCH --job-name=sac_car_train
 #SBATCH --nodes=1
-#SBATCH --cpus-per-task=1
-#SBATCH --gres=gpu:5
+#SBATCH --cpus-per-task=4
+#SBATCH --gres=gpu:1
 #SBATCH --mem=64G
 #SBATCH --time=16:00:00
 #SBATCH --output=output/sac_train_%A_%a.out
