@@ -33,8 +33,9 @@ if [[ -n "${SLURM_ARRAY_TASK_ID:-}" && -n "${TD3_RUN_ARGS_FILE:-}" ]]; then
     echo "Task: ${SLURM_ARRAY_TASK_ID}"
     echo "Args: ${run_args}"
 
-    # shellcheck disable=SC2086
-    python -m src.train.train_td3 --output-root "${TD3_OUTPUT_ROOT:-./logs_td3}" ${run_args}
+    # Parse one RUNS entry using shell quoting so JSON arguments stay intact.
+    eval "set -- ${run_args}"
+    python -m src.train.train_td3 --output-root "${TD3_OUTPUT_ROOT:-./logs_td3}" "$@"
 else
     python -m src.train.train_td3
 fi
