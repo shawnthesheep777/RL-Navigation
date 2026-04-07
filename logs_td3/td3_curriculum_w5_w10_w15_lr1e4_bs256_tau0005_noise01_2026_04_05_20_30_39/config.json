@@ -1,0 +1,97 @@
+{
+    "run_name": "td3_curriculum_w5_w10_w15_lr1e4_bs256_tau0005_noise01_2026_04_05_20_30_39",
+    "env_params": {
+        "num_random_walls": 15,
+        "steps_max": 1000,
+        "step_penalty": 0.02,
+        "progress_weight": 15,
+        "collision_weight": 75,
+        "goal_reached_weight": 100,
+        "lidar_beams": 24,
+        "heading_weight": 1.0,
+        "action_repeat": 4,
+        "min_lidar_weight": 0.05
+    },
+    "td3_params": {
+        "learning_rate": 0.0001,
+        "buffer_size": 1000000,
+        "learning_starts": 10000,
+        "batch_size": 256,
+        "tau": 0.005,
+        "gamma": 0.995,
+        "train_freq": [
+            1,
+            "step"
+        ],
+        "gradient_steps": 1,
+        "policy_delay": 2
+    },
+    "total_timesteps": 500000,
+    "training_time_sec": 5406.4101126194,
+    "seed": 0,
+    "device": "cuda",
+    "checkpoint_freq": 200000,
+    "action_noise_sigma": 0.1,
+    "curriculum_stages": [
+        {
+            "name": "w5",
+            "log_dir": "./logs_td3/td3_curriculum_w5_w10_w15_lr1e4_bs256_tau0005_noise01_2026_04_05_20_30_39/w5",
+            "env_params": {
+                "num_random_walls": 5,
+                "steps_max": 1000,
+                "step_penalty": 0.02,
+                "progress_weight": 15,
+                "collision_weight": 75,
+                "goal_reached_weight": 100,
+                "lidar_beams": 24,
+                "heading_weight": 1.0,
+                "action_repeat": 4,
+                "min_lidar_weight": 0.05
+            },
+            "total_timesteps": 100000,
+            "training_time_sec": 1000.4759786128998,
+            "model_path": "./logs_td3/td3_curriculum_w5_w10_w15_lr1e4_bs256_tau0005_noise01_2026_04_05_20_30_39/w5/td3_car_final.zip",
+            "vecnormalize_path": "./logs_td3/td3_curriculum_w5_w10_w15_lr1e4_bs256_tau0005_noise01_2026_04_05_20_30_39/w5/vecnormalize.pkl"
+        },
+        {
+            "name": "w10",
+            "log_dir": "./logs_td3/td3_curriculum_w5_w10_w15_lr1e4_bs256_tau0005_noise01_2026_04_05_20_30_39/w10",
+            "env_params": {
+                "num_random_walls": 10,
+                "steps_max": 1000,
+                "step_penalty": 0.02,
+                "progress_weight": 15,
+                "collision_weight": 75,
+                "goal_reached_weight": 100,
+                "lidar_beams": 24,
+                "heading_weight": 1.0,
+                "action_repeat": 4,
+                "min_lidar_weight": 0.05
+            },
+            "total_timesteps": 150000,
+            "training_time_sec": 1616.2661395072937,
+            "model_path": "./logs_td3/td3_curriculum_w5_w10_w15_lr1e4_bs256_tau0005_noise01_2026_04_05_20_30_39/w10/td3_car_final.zip",
+            "vecnormalize_path": "./logs_td3/td3_curriculum_w5_w10_w15_lr1e4_bs256_tau0005_noise01_2026_04_05_20_30_39/w10/vecnormalize.pkl"
+        },
+        {
+            "name": "w15",
+            "log_dir": "./logs_td3/td3_curriculum_w5_w10_w15_lr1e4_bs256_tau0005_noise01_2026_04_05_20_30_39/w15",
+            "env_params": {
+                "num_random_walls": 15,
+                "steps_max": 1000,
+                "step_penalty": 0.02,
+                "progress_weight": 15,
+                "collision_weight": 75,
+                "goal_reached_weight": 100,
+                "lidar_beams": 24,
+                "heading_weight": 1.0,
+                "action_repeat": 4,
+                "min_lidar_weight": 0.05
+            },
+            "total_timesteps": 250000,
+            "training_time_sec": 2787.165465593338,
+            "model_path": "./logs_td3/td3_curriculum_w5_w10_w15_lr1e4_bs256_tau0005_noise01_2026_04_05_20_30_39/w15/td3_car_final.zip",
+            "vecnormalize_path": "./logs_td3/td3_curriculum_w5_w10_w15_lr1e4_bs256_tau0005_noise01_2026_04_05_20_30_39/w15/vecnormalize.pkl"
+        }
+    ]
+}
