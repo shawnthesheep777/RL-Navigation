@@ -17,23 +17,23 @@ mkdir -p "${batch_output_dir}"
 RUNS=(
   "--run-name new_td3_w15_lr1e4_bs256_tau0005_noise01_2M \
    --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
-   --action-noise-sigma 0.1 --total-timesteps 2_000_000" # more steps to see if converge
+   --action-noise-sigma 0.1 --total-timesteps 2000000" # more steps to see if converge
 
 
   "--run-name td3_curriculum_w5_w15_lr1e4_bs256_tau0005_noise01_2M \
    --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
    --action-noise-sigma 0.1 \
-   --curriculum-stages '[{\"name\":\"w5\",\"total_timesteps\":2_000_000,\"num_random_walls\":5},{\"name\":\"w15\",\"total_timesteps\":350000,\"num_random_walls\":15}]'"
+   --curriculum-stages '[{\"name\":\"w5\",\"total_timesteps\":500000,\"num_random_walls\":5},{\"name\":\"w15\",\"total_timesteps\":1500000,\"num_random_walls\":15}]'"
 
   "--run-name td3_curriculum_w5_w10_w15_lr1e4_bs256_tau0005_noise01_2M \
    --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
    --action-noise-sigma 0.1 \
-   --curriculum-stages '[{\"name\":\"w5\",\"total_timesteps\":100000,\"num_random_walls\":5},{\"name\":\"w10\",\"total_timesteps\":150000,\"num_random_walls\":10},{\"name\":\"w15\",\"total_timesteps\":250000,\"num_random_walls\":15}]'"
+   --curriculum-stages '[{\"name\":\"w5\",\"total_timesteps\":500000,\"num_random_walls\":5},{\"name\":\"w10\",\"total_timesteps\":500000,\"num_random_walls\":10},{\"name\":\"w15\",\"total_timesteps\":1000000,\"num_random_walls\":15}]'"
 
   "--run-name td3_curriculum_w5_w10_w15_lr3e4_bs256_tau0005_noise01_2M \
    --learning-rate 3e-4 --batch-size 256 --tau 0.005 \
    --action-noise-sigma 0.1 \
-   --curriculum-stages '[{\"name\":\"w5\",\"total_timesteps\":100000,\"num_random_walls\":5},{\"name\":\"w10\",\"total_timesteps\":150000,\"num_random_walls\":10},{\"name\":\"w15\",\"total_timesteps\":250000,\"num_random_walls\":15}]'"
+   --curriculum-stages '[{\"name\":\"w5\",\"total_timesteps\":300000,\"num_random_walls\":5},{\"name\":\"w10\",\"total_timesteps\":500000,\"num_random_walls\":10},{\"name\":\"w15\",\"total_timesteps\":1200000,\"num_random_walls\":15}]'"
 )
 
 : > "${run_args_file}"
