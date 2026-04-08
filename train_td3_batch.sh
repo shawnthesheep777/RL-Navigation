@@ -15,49 +15,38 @@ mkdir -p "${batch_output_dir}"
 # Edit the runs below. Each line is passed directly to train_td3.py.
 # Keep --run-name unique so folders and stdout logs are easy to identify.
 RUNS=(
-  # 1) baseline RRT
-  "--run-name td3_rrt_w15_20interval \
-   --num-random-walls 15 \
-   --target-replan-interval 20 \
+
+  # 1. Baseline (anchor run)
+  "--run-name td3_w15_baseline_lr1e4_bs256_tau0005_noise01_2M \
    --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
-   --action-noise-sigma 0.1 \
+   --action-noise-sigma 0.1 --gamma 0.995 \
    --total-timesteps 2000000"
 
-  # 2) slower target motion (easier dynamics)
-  "--run-name td3_rrt_w15_50interval \
-   --num-random-walls 15 \
-   --target-replan-interval 50 \
+  # 2. More exploration (helps escape local minima)
+  "--run-name td3_w15_noise015_lr1e4_bs256_tau0005_2M \
    --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
-   --action-noise-sigma 0.1 \
+   --action-noise-sigma 0.15 --gamma 0.995 \
    --total-timesteps 2000000"
 
-  # 3) faster target motion (hard mode)
-  "--run-name td3_rrt_w15_10interval \
-   --num-random-walls 15 \
-   --target-replan-interval 10 \
+  # 3. Less exploration (tests if noise is hurting precision)
+  "--run-name td3_w15_noise005_lr1e4_bs256_tau0005_2M \
    --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
-   --action-noise-sigma 0.1 \
+   --action-noise-sigma 0.05 --gamma 0.995 \
    --total-timesteps 2000000"
 
-  # -----------------------------
-  # SAFETY RUNS (TD3 fallback variants)
-  # -----------------------------
-
-  # 4) higher exploration (fixes local minima / stagnation)
-  "--run-name td3_rrt_w15_20interval_noise02 \
-   --num-random-walls 15 \
-   --target-replan-interval 20 \
+  # 4. Better control (finer actions)
+  "--run-name td3_w15_actionrepeat2_lr1e4_bs256_tau0005_2M \
    --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
-   --action-noise-sigma 0.2 \
+   --action-noise-sigma 0.1 --gamma 0.995 \
+   --action-repeat 2 \
    --total-timesteps 2000000"
 
-  # 5) more stable critic updates (reduces divergence risk)
-  "--run-name td3_rrt_w15_20interval_tau001 \
-   --num-random-walls 15 \
-   --target-replan-interval 20 \
-   --learning-rate 1e-4 --batch-size 256 --tau 0.01 \
-   --action-noise-sigma 0.1 \
+  # 5. Slightly longer horizon credit assignment
+  "--run-name td3_w15_gamma0999_lr1e4_bs256_tau0005_2M \
+   --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
+   --action-noise-sigma 0.1 --gamma 0.999 \
    --total-timesteps 2000000"
+
 )
 
 : > "${run_args_file}"
