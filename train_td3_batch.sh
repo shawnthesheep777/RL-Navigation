@@ -15,25 +15,38 @@ mkdir -p "${batch_output_dir}"
 # Edit the runs below. Each line is passed directly to train_td3.py.
 # Keep --run-name unique so folders and stdout logs are easy to identify.
 RUNS=(
-  "--run-name new_td3_w15_lr1e4_bs256_tau0005_noise01_2M \
+
+  # 1. Baseline (anchor run)
+  "--run-name td3_w15_baseline_lr1e4_bs256_tau0005_noise01_2M \
    --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
-   --action-noise-sigma 0.1 --total-timesteps 2000000" # more steps to see if converge
+   --action-noise-sigma 0.1 --gamma 0.995 \
+   --total-timesteps 2000000"
 
-
-  "--run-name td3_curriculum_w5_w15_lr1e4_bs256_tau0005_noise01_2M \
+  # 2. More exploration (helps escape local minima)
+  "--run-name td3_w15_noise015_lr1e4_bs256_tau0005_2M \
    --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
-   --action-noise-sigma 0.1 \
-   --curriculum-stages '[{\"name\":\"w5\",\"total_timesteps\":500000,\"num_random_walls\":5},{\"name\":\"w15\",\"total_timesteps\":1500000,\"num_random_walls\":15}]'"
+   --action-noise-sigma 0.15 --gamma 0.995 \
+   --total-timesteps 2000000"
 
-  "--run-name td3_curriculum_w5_w10_w15_lr1e4_bs256_tau0005_noise01_2M \
+  # 3. Less exploration (tests if noise is hurting precision)
+  "--run-name td3_w15_noise005_lr1e4_bs256_tau0005_2M \
    --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
-   --action-noise-sigma 0.1 \
-   --curriculum-stages '[{\"name\":\"w5\",\"total_timesteps\":500000,\"num_random_walls\":5},{\"name\":\"w10\",\"total_timesteps\":500000,\"num_random_walls\":10},{\"name\":\"w15\",\"total_timesteps\":1000000,\"num_random_walls\":15}]'"
+   --action-noise-sigma 0.05 --gamma 0.995 \
+   --total-timesteps 2000000"
 
-  "--run-name td3_curriculum_w5_w10_w15_lr3e4_bs256_tau0005_noise01_2M \
-   --learning-rate 3e-4 --batch-size 256 --tau 0.005 \
-   --action-noise-sigma 0.1 \
-   --curriculum-stages '[{\"name\":\"w5\",\"total_timesteps\":300000,\"num_random_walls\":5},{\"name\":\"w10\",\"total_timesteps\":500000,\"num_random_walls\":10},{\"name\":\"w15\",\"total_timesteps\":1200000,\"num_random_walls\":15}]'"
+  # 4. Better control (finer actions)
+  "--run-name td3_w15_actionrepeat2_lr1e4_bs256_tau0005_2M \
+   --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
+   --action-noise-sigma 0.1 --gamma 0.995 \
+   --action-repeat 2 \
+   --total-timesteps 2000000"
+
+  # 5. Slightly longer horizon credit assignment
+  "--run-name td3_w15_gamma0999_lr1e4_bs256_tau0005_2M \
+   --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
+   --action-noise-sigma 0.1 --gamma 0.999 \
+   --total-timesteps 2000000"
+
 )
 
 : > "${run_args_file}"
