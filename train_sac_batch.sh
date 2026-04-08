@@ -15,11 +15,11 @@ mkdir -p "${batch_output_dir}"
 # Edit the runs below. Each line is passed directly to train_sac.py.
 # Keep --run-name unique so folders and stdout logs are easy to identify.
 RUNS=(
-  "--run-name sac_lr3e4_bs256_hw1_cw300 --learning-rate 3e-4 --batch-size 256 --heading-weight 1.0 --collision-weight 300"
-  "--run-name sac_lr1e4_bs256_hw1_5 --learning-rate 1e-4 --batch-size 256 --tau 0.005 --heading-weight 1.5"
-  "--run-name sac_lr3e4_bs256_hw1_gw200_cw300 --learning-rate 3e-4 --batch-size 256 --heading-weight 1.0 --goal-reached-weight 200 --collision-weight 300"
-  "--run-name sac_lr3e4_bs256_hw2 --learning-rate 3e-4 --batch-size 256 --heading-weight 2.0"
-  "--run-name sac_lr3e4_bs256_hw1_gw200 --learning-rate 3e-4 --batch-size 256 --heading-weight 1.0 --goal-reached-weight 200"
+  "--run-name sac_lr3e4_bs256_hw2_cw300 --learning-rate 3e-4 --batch-size 256 --heading-weight 2.0 --collision-weight 300"
+  "--run-name sac_lr3e4_bs256_hw3 --learning-rate 3e-4 --batch-size 256 --tau 0.005 --heading-weight 3.0"
+  "--run-name sac_lr3e4_bs256_hw1_gw200_cw100 --learning-rate 3e-4 --batch-size 256 --heading-weight 1.0 --goal-reached-weight 200 --collision-weight 100"
+  "--run-name sac_lr3e4_bs256_hw2_gw200 --learning-rate 3e-4 --batch-size 256 --heading-weight 2.0 --goal-reached-weight 200"
+  "--run-name sac_lr3e4_bs256_hw3_gw200 --learning-rate 3e-4 --batch-size 256 --heading-weight 3.0 --goal-reached-weight 200"
 )
 
 : > "${run_args_file}"
