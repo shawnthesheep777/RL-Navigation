@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-MAX_PARALLEL="${MAX_PARALLEL:-5}"
+MAX_PARALLEL="${MAX_PARALLEL:-8}"
 OUTPUT_ROOT="${OUTPUT_ROOT:-./logs_td3}"
 
 timestamp="$(date +%Y_%m_%d_%H_%M_%S)"
@@ -16,35 +16,58 @@ mkdir -p "${batch_output_dir}"
 # Keep --run-name unique so folders and stdout logs are easy to identify.
 RUNS=(
 
-  # 1. Baseline (anchor run)
-  "--run-name td3_w15_baseline_lr1e4_bs256_tau0005_noise01_2M \
+  # 1. Stronger progress shaping (push goal-seeking harder)
+  "--run-name td3_prog20_lr1e4_bs256_tau0005_noise01_2M \
    --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
+   --progress-weight 20 \
    --action-noise-sigma 0.1 --gamma 0.995 \
    --total-timesteps 2000000"
 
-  # 2. More exploration (helps escape local minima)
-  "--run-name td3_w15_noise015_lr1e4_bs256_tau0005_2M \
+  # 2. Add wall avoidance pressure
+  "--run-name td3_minlidar01_lr1e4_bs256_tau0005_noise01_2M \
    --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
-   --action-noise-sigma 0.15 --gamma 0.995 \
-   --total-timesteps 2000000"
-
-  # 3. Less exploration (tests if noise is hurting precision)
-  "--run-name td3_w15_noise005_lr1e4_bs256_tau0005_2M \
-   --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
-   --action-noise-sigma 0.05 --gamma 0.995 \
-   --total-timesteps 2000000"
-
-  # 4. Better control (finer actions)
-  "--run-name td3_w15_actionrepeat2_lr1e4_bs256_tau0005_2M \
-   --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
+   --min-lidar-weight 0.1 \
    --action-noise-sigma 0.1 --gamma 0.995 \
-   --action-repeat 2 \
    --total-timesteps 2000000"
 
-  # 5. Slightly longer horizon credit assignment
-  "--run-name td3_w15_gamma0999_lr1e4_bs256_tau0005_2M \
+  # 3. Heading guidance (helps early learning a LOT)
+  "--run-name td3_heading2_lr1e4_bs256_tau0005_noise01_2M \
    --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
-   --action-noise-sigma 0.1 --gamma 0.999 \
+   --heading-weight 2.0 \
+   --action-noise-sigma 0.1 --gamma 0.995 \
+   --total-timesteps 2000000"
+
+  # 4. Easier environment (sanity check learnability)
+  "--run-name td3_w5_easy_lr1e4_bs256_tau0005_noise01_2M \
+   --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
+   --num-random-walls 5 \
+   --action-noise-sigma 0.1 --gamma 0.995 \
+   --total-timesteps 2000000"
+
+  # 5. Harder environment (tests generalization ceiling)
+  "--run-name td3_w25_hard_lr1e4_bs256_tau0005_noise01_2M \
+   --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
+   --num-random-walls 25 \
+   --action-noise-sigma 0.1 --gamma 0.995 \
+   --total-timesteps 2000000"
+
+  # 6. More stable critic updates (less oscillation)
+  "--run-name td3_tau001_lr1e4_bs256_tau001_noise01_2M \
+   --learning-rate 1e-4 --batch-size 256 --tau 0.01 \
+   --action-noise-sigma 0.1 --gamma 0.995 \
+   --total-timesteps 2000000"
+
+  # 7. Lower learning rate (often improves TD3 stability)
+  "--run-name td3_lr5e5_bs256_tau0005_noise01_2M \
+   --learning-rate 5e-5 --batch-size 256 --tau 0.005 \
+   --action-noise-sigma 0.1 --gamma 0.995 \
+   --total-timesteps 2000000"
+
+  # 8. More perception (better obstacle awareness)
+  "--run-name td3_lidar48_lr1e4_bs256_tau0005_noise01_2M \
+   --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
+   --lidar-beams 48 \
+   --action-noise-sigma 0.1 --gamma 0.995 \
    --total-timesteps 2000000"
 
 )
