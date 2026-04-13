@@ -15,7 +15,11 @@ mkdir -p "${batch_output_dir}"
 # Edit the runs below. Each line is passed directly to train_ppo.py.
 # Keep --run-name unique so folders and stdout logs are easy to identify.
 RUNS=(
-  "--run-name ppo_test_targetcar --learning-rate 3e-4 --batch-size 512 --ent-coef 0.01 --timestep 5000"
+  "--run-name ppo_rrt_w10_20interval --num-random-walls 10 --target-replan-interval 20 --learning-rate 1e-4 --batch-size 512 --ent-coef 0.01 --total-timesteps 6000000"
+  "--run-name ppo_rrt_w10_30interval --num-random-walls 10 --target-replan-interval 30 --learning-rate 1e-4 --batch-size 512 --ent-coef 0.01 --total-timesteps 6000000"
+  "--run-name ppo_rrt_w5 --num-random-walls 5 --target-replan-interval 20 --learning-rate 1e-4 --batch-size 512 --ent-coef 0.01 --total-timesteps 6000000"
+  "--run-name ppo_rrt_w15_50interval --num-random-walls 15 --target-replan-interval 50 --learning-rate 1e-4 --batch-size 512 --ent-coef 0.01 --total-timesteps 6000000"
+  "--run-name ppo_rrt_w15_20interval --num-random-walls 15 --target-replan-interval 20 --learning-rate 1e-4 --batch-size 512 --ent-coef 0.01 --total-timesteps 6000000"
 )
 
 : > "${run_args_file}"
