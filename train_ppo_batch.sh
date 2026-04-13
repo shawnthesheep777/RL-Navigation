@@ -15,11 +15,7 @@ mkdir -p "${batch_output_dir}"
 # Edit the runs below. Each line is passed directly to train_ppo.py.
 # Keep --run-name unique so folders and stdout logs are easy to identify.
 RUNS=(
-  "--run-name ppo_lr3e4_bs512_ent001 --learning-rate 3e-4 --batch-size 512 --ent-coef 0.01"
-  "--run-name ppo_lr1e4_bs512_ent001 --learning-rate 1e-4 --batch-size 512 --ent-coef 0.01"
-  "--run-name ppo_lr3e4_bs256_ent001 --learning-rate 3e-4 --batch-size 256 --ent-coef 0.01"
-  "--run-name ppo_lr3e4_bs512_hw1 --learning-rate 3e-4 --batch-size 512 --heading-weight 1.0"
-  "--run-name ppo_lr3e4_bs512_hw3 --learning-rate 3e-4 --batch-size 512 --heading-weight 3.0"
+  "--run-name ppo_test_targetcar --learning-rate 3e-4 --batch-size 512 --ent-coef 0.01 --timestep 5000"
 )
 
 : > "${run_args_file}"

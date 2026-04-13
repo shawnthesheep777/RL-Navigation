@@ -28,6 +28,8 @@ DEFAULT_ENV_PARAMS = {
     "heading_weight": 1.0,
     "action_repeat": 4,
     "min_lidar_weight": 0.05,
+    "moving_target": True,
+    "target_replan_interval": 20,
 }
 
 DEFAULT_TD3_PARAMS = {
@@ -140,6 +142,17 @@ def parse_args():
         type=float,
         default=DEFAULT_ENV_PARAMS["min_lidar_weight"],
     )
+    parser.add_argument(
+        "--stationary-target",
+        action="store_true",
+        help="Disable RRT target motion and use the old stationary target.",
+    )
+    parser.add_argument(
+        "--target-replan-interval",
+        type=int,
+        default=DEFAULT_ENV_PARAMS["target_replan_interval"],
+        help="Environment steps between target RRT replans.",
+    )
 
     parser.add_argument("--learning-rate", type=float, default=DEFAULT_TD3_PARAMS["learning_rate"])
     parser.add_argument("--buffer-size", type=int, default=DEFAULT_TD3_PARAMS["buffer_size"])
@@ -186,6 +199,8 @@ def build_config(args):
         "heading_weight": args.heading_weight,
         "action_repeat": args.action_repeat,
         "min_lidar_weight": args.min_lidar_weight,
+        "moving_target": not args.stationary_target,
+        "target_replan_interval": args.target_replan_interval,
     }
 
     td3_params = {
