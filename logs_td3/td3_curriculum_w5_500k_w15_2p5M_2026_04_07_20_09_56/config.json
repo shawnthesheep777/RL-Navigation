@@ -1,0 +1,77 @@
+{
+    "run_name": "td3_curriculum_w5_500k_w15_2p5M_2026_04_07_20_09_56",
+    "env_params": {
+        "num_random_walls": 15,
+        "steps_max": 1000,
+        "step_penalty": 0.02,
+        "progress_weight": 15,
+        "collision_weight": 75,
+        "goal_reached_weight": 100,
+        "lidar_beams": 24,
+        "heading_weight": 1.0,
+        "action_repeat": 4,
+        "min_lidar_weight": 0.05
+    },
+    "td3_params": {
+        "learning_rate": 0.0001,
+        "buffer_size": 1000000,
+        "learning_starts": 10000,
+        "batch_size": 256,
+        "tau": 0.005,
+        "gamma": 0.995,
+        "train_freq": [
+            1,
+            "step"
+        ],
+        "gradient_steps": 1,
+        "policy_delay": 2
+    },
+    "total_timesteps": 3000000,
+    "training_time_sec": 44531.71223759651,
+    "seed": 0,
+    "device": "cuda",
+    "checkpoint_freq": 200000,
+    "action_noise_sigma": 0.1,
+    "curriculum_stages": [
+        {
+            "name": "w5",
+            "log_dir": "./logs_td3/td3_curriculum_w5_500k_w15_2p5M_2026_04_07_20_09_56/w5",
+            "env_params": {
+                "num_random_walls": 5,
+                "steps_max": 1000,
+                "step_penalty": 0.02,
+                "progress_weight": 15,
+                "collision_weight": 75,
+                "goal_reached_weight": 100,
+                "lidar_beams": 24,
+                "heading_weight": 1.0,
+                "action_repeat": 4,
+                "min_lidar_weight": 0.05
+            },
+            "total_timesteps": 500000,
+            "training_time_sec": 7398.415701389313,
+            "model_path": "./logs_td3/td3_curriculum_w5_500k_w15_2p5M_2026_04_07_20_09_56/w5/td3_car_final.zip",
+            "vecnormalize_path": "./logs_td3/td3_curriculum_w5_500k_w15_2p5M_2026_04_07_20_09_56/w5/vecnormalize.pkl"
+        },
+        {
+            "name": "w15",
+            "log_dir": "./logs_td3/td3_curriculum_w5_500k_w15_2p5M_2026_04_07_20_09_56/w15",
+            "env_params": {
+                "num_random_walls": 15,
+                "steps_max": 1000,
+                "step_penalty": 0.02,
+                "progress_weight": 15,
+                "collision_weight": 75,
+                "goal_reached_weight": 100,
+                "lidar_beams": 24,
+                "heading_weight": 1.0,
+                "action_repeat": 4,
+                "min_lidar_weight": 0.05
+            },
+            "total_timesteps": 2500000,
+            "training_time_sec": 37129.47272729874,
+            "model_path": "./logs_td3/td3_curriculum_w5_500k_w15_2p5M_2026_04_07_20_09_56/w15/td3_car_final.zip",
+            "vecnormalize_path": "./logs_td3/td3_curriculum_w5_500k_w15_2p5M_2026_04_07_20_09_56/w15/vecnormalize.pkl"
+        }
+    ]
+}

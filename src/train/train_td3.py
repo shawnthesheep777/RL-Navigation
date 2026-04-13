@@ -31,7 +31,7 @@ DEFAULT_ENV_PARAMS = {
 }
 
 DEFAULT_TD3_PARAMS = {
-    "learning_rate": 3e-4,
+    "learning_rate": 1e-4,
     "buffer_size": 1_000_000,
     "learning_starts": 10_000,
     "batch_size": 256,
