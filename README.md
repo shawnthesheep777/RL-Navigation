@@ -115,7 +115,6 @@ conda env update -f environment.yaml
 python3 -m src.main            # initial testing
 python3 -m src.train.train_ppo # training
 ```
-
 ### PPO hyperparameter runs
 ```bash
 python -m src.train.train_ppo \
@@ -159,7 +158,46 @@ Notes:
 - Edit the `RUNS` array in `train_sac_batch.sh` to change hyperparameters.
 - On PACE, `train_sac_batch.sh` submits a SLURM array job through `train_sac.sbatch`.
 - By default the array runs up to 5 tasks at once.
+- SAC outputs go to `logs_sac/`.
 - `sbatch train_sac.sbatch` by itself still runs one default SAC training job.
+
+### TD3 hyperparameter runs
+```bash
+python -m src.train.train_td3 \
+  --run-name td3_lr3e4_bs256_tau0005 \
+  --learning-rate 3e-4 \
+  --batch-size 256 \
+  --tau 0.005 \
+  --total-timesteps 100000
+```
+
+TD3 curriculum learning with weight transfer only:
+```bash
+python -m src.train.train_td3 \
+  --run-name td3_curriculum \
+  --learning-rate 3e-4 \
+  --batch-size 256 \
+  --tau 0.005 \
+  --curriculum-stages '[{"name":"easy","total_timesteps":50000,"num_random_walls":5},{"name":"mid","total_timesteps":50000,"num_random_walls":10},{"name":"hard","total_timesteps":100000,"num_random_walls":15}]'
+```
+
+Notes:
+- Each TD3 curriculum stage starts with a fresh replay buffer.
+- TD3 policy weights and `VecNormalize` statistics are transferred from one stage to the next.
+- Without `--curriculum-stages`, TD3 keeps the original single-stage behavior and output layout.
+
+Run a batch of named TD3 experiments in parallel:
+```bash
+chmod +x train_td3_batch.sh
+./train_td3_batch.sh
+```
+
+Notes:
+- Edit the `RUNS` array in `train_td3_batch.sh` to change hyperparameters.
+- On PACE, `train_td3_batch.sh` submits a SLURM array job through `train_td3.sbatch`.
+- By default the array runs up to 5 tasks at once.
+- TD3 outputs go to `logs_td3/`.
+- `sbatch train_td3.sbatch` by itself still runs one default TD3 training job.
 
 ### PACE (Browswer):
 1. Visit: https://ondemand-ice.pace.gatech.edu/pun/sys/dashboard/ and navigate to files on the top
@@ -175,7 +213,6 @@ cat <training type>_train_<JOB>.out # output
 
 If you are getting `Permission Denied`, do `chmod +x train_gpu.sh` <br>
 Conda Errors: `module load anaconda3`
-
 
 ### PACE (Locally)
 -ssh into pace
@@ -193,6 +230,7 @@ conda activate bullet_env
 ```bash
 sbatch train_ppo.sbatch     # PPO
 sbatch train_sac.sbatch     # SAC
+sbatch train_td3.sbatch     # TD3
 ```
 -check to see if job is still running
 ```bash
@@ -220,4 +258,18 @@ python -m src.train.vis_trained_policy --run run_2026_03_11_13_31_24    #change 
 git add .       #stage all current changes
 git commit -m   #commit changes
 git push        #push commit to remote
+```
+
+### TD3 local wrappers
+Ubuntu (Bash):
+```bash
+chmod +x run_td3.sh
+./run_td3.sh
+./run_td3.sh my_td3_experiment
+```
+
+Windows (PowerShell):
+```powershell
+.\run_td3.ps1
+.\run_td3.ps1 my_td3_experiment
 ```
