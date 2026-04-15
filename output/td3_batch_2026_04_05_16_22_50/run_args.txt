@@ -1,0 +1,5 @@
+--run-name td3_w15_lr1e4_bs512_tau0005_noise01_500k    --learning-rate 1e-4 --batch-size 512 --tau 0.005    --action-noise-sigma 0.1 --total-timesteps 500000
+--run-name td3_w15_lr1e4_bs256_tau0005_noise01_500k    --learning-rate 1e-4 --batch-size 256 --tau 0.005    --action-noise-sigma 0.1 --total-timesteps 500000
+--run-name td3_w15_no_heading_500k         --learning-rate 1e-4 --batch-size 256 --tau 0.005 --action-noise-sigma 0.1 --heading-weight 0.0 --total-timesteps 500000
+--run-name td3_w15_no_minlidar_500k        --learning-rate 1e-4 --batch-size 256 --tau 0.005 --action-noise-sigma 0.1 --min-lidar-weight 0.0 --total-timesteps 500000
+--run-name td3_w15_no_heading_minlidar_500k --learning-rate 1e-4 --batch-size 256 --tau 0.005 --action-noise-sigma 0.1 --heading-weight 0.0 --min-lidar-weight 0.0 --total-timesteps 500000

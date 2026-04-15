@@ -1,0 +1,8 @@
+--run-name td3_prog20_lr1e4_bs256_tau0005_noise01_2M    --learning-rate 1e-4 --batch-size 256 --tau 0.005    --progress-weight 20    --action-noise-sigma 0.1 --gamma 0.995    --total-timesteps 2000000
+--run-name td3_minlidar01_lr1e4_bs256_tau0005_noise01_2M    --learning-rate 1e-4 --batch-size 256 --tau 0.005    --min-lidar-weight 0.1    --action-noise-sigma 0.1 --gamma 0.995    --total-timesteps 2000000
+--run-name td3_heading2_lr1e4_bs256_tau0005_noise01_2M    --learning-rate 1e-4 --batch-size 256 --tau 0.005    --heading-weight 2.0    --action-noise-sigma 0.1 --gamma 0.995    --total-timesteps 2000000
+--run-name td3_w5_easy_lr1e4_bs256_tau0005_noise01_2M    --learning-rate 1e-4 --batch-size 256 --tau 0.005    --num-random-walls 5    --action-noise-sigma 0.1 --gamma 0.995    --total-timesteps 2000000
+--run-name td3_w25_hard_lr1e4_bs256_tau0005_noise01_2M    --learning-rate 1e-4 --batch-size 256 --tau 0.005    --num-random-walls 25    --action-noise-sigma 0.1 --gamma 0.995    --total-timesteps 2000000
+--run-name td3_tau001_lr1e4_bs256_tau001_noise01_2M    --learning-rate 1e-4 --batch-size 256 --tau 0.01    --action-noise-sigma 0.1 --gamma 0.995    --total-timesteps 2000000
+--run-name td3_lr5e5_bs256_tau0005_noise01_2M    --learning-rate 5e-5 --batch-size 256 --tau 0.005    --action-noise-sigma 0.1 --gamma 0.995    --total-timesteps 2000000
+--run-name td3_lidar48_lr1e4_bs256_tau0005_noise01_2M    --learning-rate 1e-4 --batch-size 256 --tau 0.005    --lidar-beams 48    --action-noise-sigma 0.1 --gamma 0.995    --total-timesteps 2000000

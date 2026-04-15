@@ -1,0 +1,5 @@
+--run-name td3_lr3e4_bs256_tau0005 --learning-rate 3e-4 --batch-size 256 --tau 0.005
+--run-name td3_lr1e4_bs256_tau0005 --learning-rate 1e-4 --batch-size 256 --tau 0.005
+--run-name td3_lr3e4_bs512_tau0005 --learning-rate 3e-4 --batch-size 512 --tau 0.005
+--run-name td3_lr3e4_bs256_hw05 --learning-rate 3e-4 --batch-size 256 --heading-weight 0.5
+--run-name td3_lr3e4_bs256_noise02 --learning-rate 3e-4 --batch-size 256 --action-noise-sigma 0.2

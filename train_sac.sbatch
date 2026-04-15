@@ -34,7 +34,7 @@ if [[ -n "${SLURM_ARRAY_TASK_ID:-}" && -n "${SAC_RUN_ARGS_FILE:-}" ]]; then
     echo "Args: ${run_args}"
 
     # shellcheck disable=SC2086
-    python -m src.train.train_sac --output-root "${SAC_OUTPUT_ROOT:-./logs}" ${run_args}
+    python -m src.train.train_sac --output-root "${SAC_OUTPUT_ROOT:-./logs_sac}" ${run_args}
 else
     python -m src.train.train_sac
 fi
