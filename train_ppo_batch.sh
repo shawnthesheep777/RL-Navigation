@@ -15,11 +15,20 @@ mkdir -p "${batch_output_dir}"
 # Edit the runs below. Each line is passed directly to train_ppo.py.
 # Keep --run-name unique so folders and stdout logs are easy to identify.
 RUNS=(
-  "--run-name ppo_lr3e4_bs512_ent001 --learning-rate 3e-4 --batch-size 512 --ent-coef 0.01"
-  "--run-name ppo_lr1e4_bs512_ent001 --learning-rate 1e-4 --batch-size 512 --ent-coef 0.01"
-  "--run-name ppo_lr3e4_bs256_ent001 --learning-rate 3e-4 --batch-size 256 --ent-coef 0.01"
-  "--run-name ppo_lr3e4_bs512_hw1 --learning-rate 3e-4 --batch-size 512 --heading-weight 1.0"
-  "--run-name ppo_lr3e4_bs512_hw3 --learning-rate 3e-4 --batch-size 512 --heading-weight 3.0"
+  "--run-name ppo_lr3e4_bs512_ent01 --learning-rate 3e-4 --n-steps 4096 --batch-size 512 --n-epochs 10 --gamma 0.995 --gae-lambda 0.95 --clip-range 0.2 --ent-coef 0.01 \
+   --num-random-walls 15 --steps-max 1000 --step-penalty 0.04 --progress-weight 50 --collision-weight 200 --goal-reached-weight 100 --lidar-beams 24 --heading-weight 0.1 --action-repeat 4 --min-lidar-weight 0.1"
+
+  "--run-name ppo_lr3e4_bs512_ent01_nsteps2048 --learning-rate 3e-4 --n-steps 2048 --batch-size 512 --n-epochs 10 --gamma 0.99 --gae-lambda 0.95 --clip-range 0.2 --ent-coef 0.01 \
+   --num-random-walls 15 --steps-max 1000 --step-penalty 0.04 --progress-weight 50 --collision-weight 200 --goal-reached-weight 100 --lidar-beams 24 --heading-weight 0.1 --action-repeat 4 --min-lidar-weight 0.1"
+
+  "--run-name ppo_ent003_nsteps2048 --learning-rate 3e-4 --n-steps 2048 --batch-size 512 --n-epochs 10 --gamma 0.99 --gae-lambda 0.95 --clip-range 0.2 --ent-coef 0.03 \
+   --num-random-walls 15 --steps-max 1000 --step-penalty 0.04 --progress-weight 50 --collision-weight 200 --goal-reached-weight 100 --lidar-beams 24 --heading-weight 0.1 --action-repeat 4 --min-lidar-weight 0.1"
+
+  "--run-name ppo_no_actionrepeat_override --learning-rate 3e-4 --n-steps 2048 --batch-size 512 --n-epochs 10 --gamma 0.99 --gae-lambda 0.95 --clip-range 0.2 --ent-coef 0.03 \
+   --num-random-walls 15 --steps-max 1000 --step-penalty 0.04 --progress-weight 50 --collision-weight 200 --goal-reached-weight 100 --lidar-beams 24 --heading-weight 0.1"
+
+  "--run-name ppo_low_lidar_high_ent --learning-rate 3e-4 --n-steps 2048 --batch-size 512 --n-epochs 10 --gamma 0.99 --gae-lambda 0.95 --clip-range 0.2 --ent-coef 0.03 \
+   --num-random-walls 15 --steps-max 1000 --step-penalty 0.04 --progress-weight 50 --collision-weight 200 --goal-reached-weight 100 --lidar-beams 24 --heading-weight 0.1 --action-repeat 4 --min-lidar-weight 0.1"
 )
 
 : > "${run_args_file}"
