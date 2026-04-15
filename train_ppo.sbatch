@@ -1,8 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=ppo_car_train
 #SBATCH --nodes=1
-#SBATCH --cpus-per-task=16
-#SBATCH --gres=gpu:1
+#SBATCH --cpus-per-task=4
 #SBATCH --mem=64G
 #SBATCH --time=16:00:00
 #SBATCH --output=output/ppo_train_%A_%a.out
