@@ -16,7 +16,7 @@ def make_env(env_params):
         return env
     return _init
 
-def main(run_label: str):
+def main(run_label: str, model_path: str | None = None, vecnormalize_path: str | None = None):
     run_path = os.path.join("./logs", run_label)
 
     if not os.path.exists(run_path):
@@ -36,21 +36,26 @@ def main(run_label: str):
     # Create DummyVecEnv for evaluation
     env = DummyVecEnv([make_env(env_params)])
 
-    # Load normalization statistics
-    vecnormalize_file = os.path.join(run_path, "vecnormalize.pkl")
+    # Load normalization statistics. For checkpoint visualization, pass the
+    # matching checkpoints/vecnormalize_<timesteps>.pkl file with --vecnormalize.
+    vecnormalize_file = vecnormalize_path or os.path.join(run_path, "vecnormalize.pkl")
     if not os.path.exists(vecnormalize_file):
         raise FileNotFoundError(f"VecNormalize file {vecnormalize_file} not found.")
     env = VecNormalize.load(vecnormalize_file, env)
     env.training = False
     env.norm_reward = False
 
-    # Load trained model
-    model_file = os.path.join(run_path, "ppo_car_final.zip")
-    if not os.path.exists(model_file):
+    # Load trained model. For checkpoint visualization, pass the matching
+    # checkpoints/ppo_car_<timesteps>_steps.zip file with --model.
+    model_file = model_path or os.path.join(run_path, "ppo_car_final.zip")
+    if model_path is None and not os.path.exists(model_file):
         model_file = os.path.join(run_path, "ppo_car_final")  # fallback
+    if not os.path.exists(model_file):
+        raise FileNotFoundError(f"Model file {model_file} not found.")
     model = PPO.load(model_file, env=env, device="cpu")
 
     print(f"Loaded model from {model_file}. Running evaluation...")
+    print(f"Loaded VecNormalize from {vecnormalize_file}.")
 
     obs = env.reset()
     if isinstance(obs, tuple):  # handle Gymnasium style
@@ -90,6 +95,18 @@ def main(run_label: str):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Visualize a trained CarEnv policy.")
     parser.add_argument("--run", type=str, required=True, help="Run folder label, e.g., run_2026_03_11_13_31_24")
+    parser.add_argument(
+        "--model",
+        type=str,
+        default=None,
+        help="Optional PPO checkpoint path, e.g. logs/<run>/checkpoints/ppo_car_3200000_steps.zip",
+    )
+    parser.add_argument(
+        "--vecnormalize",
+        type=str,
+        default=None,
+        help="Optional VecNormalize checkpoint path, e.g. logs/<run>/checkpoints/vecnormalize_3200000.pkl",
+    )
     args = parser.parse_args()
 
-    main(args.run)
+    main(args.run, model_path=args.model, vecnormalize_path=args.vecnormalize)
