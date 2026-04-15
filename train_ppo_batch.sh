@@ -15,20 +15,14 @@ mkdir -p "${batch_output_dir}"
 # Edit the runs below. Each line is passed directly to train_ppo.py.
 # Keep --run-name unique so folders and stdout logs are easy to identify.
 RUNS=(
-  "--run-name ppo_lr3e4_bs512_ent01 --learning-rate 3e-4 --n-steps 4096 --batch-size 512 --n-epochs 10 --gamma 0.995 --gae-lambda 0.95 --clip-range 0.2 --ent-coef 0.01 \
-   --num-random-walls 15 --steps-max 1000 --step-penalty 0.04 --progress-weight 50 --collision-weight 200 --goal-reached-weight 100 --lidar-beams 24 --heading-weight 0.1 --action-repeat 4 --min-lidar-weight 0.1"
+  "--run-name cfg6_lidar8_sparse_reward --learning-rate 3e-4 --n-steps 2048 --batch-size 512 --n-epochs 10 --gamma 0.99 --gae-lambda 0.95 --clip-range 0.2 --ent-coef 0.01 \
+   --num-random-walls 15 --steps-max 1000 --step-penalty 0.04 --progress-weight 20 --collision-weight 200 --goal-reached-weight 100 --lidar-beams 8 --heading-weight 0.5 --action-repeat 4 --min-lidar-weight 0.1"
 
-  "--run-name ppo_lr3e4_bs512_ent01_nsteps2048 --learning-rate 3e-4 --n-steps 2048 --batch-size 512 --n-epochs 10 --gamma 0.99 --gae-lambda 0.95 --clip-range 0.2 --ent-coef 0.01 \
-   --num-random-walls 15 --steps-max 1000 --step-penalty 0.04 --progress-weight 50 --collision-weight 200 --goal-reached-weight 100 --lidar-beams 24 --heading-weight 0.1 --action-repeat 4 --min-lidar-weight 0.1"
+  "--run-name cfg7_large_goal_reward_long_train --learning-rate 3e-4 --n-steps 2048 --batch-size 512 --n-epochs 10 --gamma 0.99 --gae-lambda 0.95 --clip-range 0.2 --ent-coef 0.01 \
+   --num-random-walls 15 --steps-max 1000 --step-penalty 0.1 --progress-weight 20 --collision-weight 150 --goal-reached-weight 1000 --lidar-beams 8 --heading-weight 0.5"
 
-  "--run-name ppo_ent003_nsteps2048 --learning-rate 3e-4 --n-steps 2048 --batch-size 512 --n-epochs 10 --gamma 0.99 --gae-lambda 0.95 --clip-range 0.2 --ent-coef 0.03 \
-   --num-random-walls 15 --steps-max 1000 --step-penalty 0.04 --progress-weight 50 --collision-weight 200 --goal-reached-weight 100 --lidar-beams 24 --heading-weight 0.1 --action-repeat 4 --min-lidar-weight 0.1"
-
-  "--run-name ppo_no_actionrepeat_override --learning-rate 3e-4 --n-steps 2048 --batch-size 512 --n-epochs 10 --gamma 0.99 --gae-lambda 0.95 --clip-range 0.2 --ent-coef 0.03 \
-   --num-random-walls 15 --steps-max 1000 --step-penalty 0.04 --progress-weight 50 --collision-weight 200 --goal-reached-weight 100 --lidar-beams 24 --heading-weight 0.1"
-
-  "--run-name ppo_low_lidar_high_ent --learning-rate 3e-4 --n-steps 2048 --batch-size 512 --n-epochs 10 --gamma 0.99 --gae-lambda 0.95 --clip-range 0.2 --ent-coef 0.03 \
-   --num-random-walls 15 --steps-max 1000 --step-penalty 0.04 --progress-weight 50 --collision-weight 200 --goal-reached-weight 100 --lidar-beams 24 --heading-weight 0.1 --action-repeat 4 --min-lidar-weight 0.1"
+  "--run-name cfg8_sparse_reward_low_goal --learning-rate 3e-4 --n-steps 2048 --batch-size 512 --n-epochs 10 --gamma 0.99 --gae-lambda 0.95 --clip-range 0.2 --ent-coef 0.01 \
+   --num-random-walls 15 --steps-max 1000 --step-penalty 0.05 --progress-weight 7 --collision-weight 100 --goal-reached-weight 500 --lidar-beams 8 --heading-weight 0.5"
 )
 
 : > "${run_args_file}"
