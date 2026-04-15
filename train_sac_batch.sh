@@ -15,49 +15,11 @@ mkdir -p "${batch_output_dir}"
 # Edit the runs below. Each line is passed directly to train_sac.py.
 # Keep --run-name unique so folders and stdout logs are easy to identify.
 RUNS=(
-  # 1) baseline SAC (your current best guess)
-  "--run-name sac_rrt_w15_baseline \
-   --num-random-walls 15 \
-   --target-replan-interval 20 \
-   --learning-rate 3e-4 --batch-size 256 --tau 0.005 \
-   --ent-coef auto \
-   --total-timesteps 2000000"
-
-  # 2) lower learning rate (stability test)
-  "--run-name sac_rrt_w15_lr1e4 \
-   --num-random-walls 15 \
-   --target-replan-interval 20 \
-   --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
-   --ent-coef auto \
-   --total-timesteps 2000000"
-
-  # 3) larger batch (smoother critic updates)
-  "--run-name sac_rrt_w15_bs512 \
-   --num-random-walls 15 \
-   --target-replan-interval 20 \
-   --learning-rate 3e-4 --batch-size 512 --tau 0.005 \
-   --ent-coef auto \
-   --total-timesteps 2000000"
-
-  # 4) faster target smoothing (more responsive but noisier)
-  "--run-name sac_rrt_w15_tau001 \
-   --num-random-walls 15 \
-   --target-replan-interval 20 \
-   --learning-rate 3e-4 --batch-size 256 --tau 0.01 \
-   --ent-coef auto \
-   --total-timesteps 2000000"
-
-  # -----------------------------
-  # SAFETY / EXPLORATION VARIANTS
-  # -----------------------------
-
-  # 5) higher exploration pressure (prevents early convergence)
-  "--run-name sac_rrt_w15_enthigh \
-   --num-random-walls 15 \
-   --target-replan-interval 20 \
-   --learning-rate 3e-4 --batch-size 256 --tau 0.005 \
-   --ent-coef 0.02 \
-   --total-timesteps 2000000"
+  "--run-name sac_lr3e4_bs256_hw2_gw300_cw10 --learning-rate 3e-4 --batch-size 256 --heading-weight 2.0 --goal-reached-weight 300 --collision-weight 10"
+  "--run-name sac_lr3e4_bs256_hw2_gw300_cw0_sp01 --learning-rate 3e-4 --batch-size 256 --heading-weight 2.0 --goal-reached-weight 300 --collision-weight 0 --step-penalty 0.1"
+  "--run-name sac_lr3e4_bs256_hw2_gw300_cw0_pw5 --learning-rate 3e-4 --batch-size 256 --heading-weight 2.0 --goal-reached-weight 300 --collision-weight 0 --progress-weight 5"
+  "--run-name sac_lr3e4_bs256_hw2_gw300_cw15 --learning-rate 3e-4 --batch-size 256 --heading-weight 2.0 --goal-reached-weight 300 --collision-weight 15"
+  "--run-name sac_lr3e4_bs256_hw3_gw300_cw0 --learning-rate 3e-4 --batch-size 256 --heading-weight 3.0 --goal-reached-weight 300 --collision-weight 0"
 )
 
 : > "${run_args_file}"
