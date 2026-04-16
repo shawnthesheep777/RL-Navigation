@@ -15,11 +15,49 @@ mkdir -p "${batch_output_dir}"
 # Edit the runs below. Each line is passed directly to train_sac.py.
 # Keep --run-name unique so folders and stdout logs are easy to identify.
 RUNS=(
-  "--run-name sac_lr3e4_bs256_tau0005 --learning-rate 3e-4 --batch-size 256 --tau 0.005"
-  "--run-name sac_lr1e4_bs256_tau0005 --learning-rate 1e-4 --batch-size 256 --tau 0.005"
-  "--run-name sac_lr3e4_bs512_tau0005 --learning-rate 3e-4 --batch-size 512 --tau 0.005"
-  "--run-name sac_lr3e4_bs256_tau001 --learning-rate 3e-4 --batch-size 256 --tau 0.01"
-  "--run-name sac_lr3e4_bs256_hw1 --learning-rate 3e-4 --batch-size 256 --heading-weight 1.0"
+  # 1) baseline SAC (your current best guess)
+  "--run-name sac_rrt_w15_baseline \
+   --num-random-walls 15 \
+   --target-replan-interval 20 \
+   --learning-rate 3e-4 --batch-size 256 --tau 0.005 \
+   --ent-coef auto \
+   --total-timesteps 2000000"
+
+  # 2) lower learning rate (stability test)
+  "--run-name sac_rrt_w15_lr1e4 \
+   --num-random-walls 15 \
+   --target-replan-interval 20 \
+   --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
+   --ent-coef auto \
+   --total-timesteps 2000000"
+
+  # 3) larger batch (smoother critic updates)
+  "--run-name sac_rrt_w15_bs512 \
+   --num-random-walls 15 \
+   --target-replan-interval 20 \
+   --learning-rate 3e-4 --batch-size 512 --tau 0.005 \
+   --ent-coef auto \
+   --total-timesteps 2000000"
+
+  # 4) faster target smoothing (more responsive but noisier)
+  "--run-name sac_rrt_w15_tau001 \
+   --num-random-walls 15 \
+   --target-replan-interval 20 \
+   --learning-rate 3e-4 --batch-size 256 --tau 0.01 \
+   --ent-coef auto \
+   --total-timesteps 2000000"
+
+  # -----------------------------
+  # SAFETY / EXPLORATION VARIANTS
+  # -----------------------------
+
+  # 5) higher exploration pressure (prevents early convergence)
+  "--run-name sac_rrt_w15_enthigh \
+   --num-random-walls 15 \
+   --target-replan-interval 20 \
+   --learning-rate 3e-4 --batch-size 256 --tau 0.005 \
+   --ent-coef 0.02 \
+   --total-timesteps 2000000"
 )
 
 : > "${run_args_file}"
