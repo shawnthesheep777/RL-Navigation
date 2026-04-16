@@ -1,0 +1,5 @@
+--run-name sac_lr3e4_bs256_tau0005 --learning-rate 3e-4 --batch-size 256 --tau 0.005
+--run-name sac_lr1e4_bs256_tau0005 --learning-rate 1e-4 --batch-size 256 --tau 0.005
+--run-name sac_lr3e4_bs512_tau0005 --learning-rate 3e-4 --batch-size 512 --tau 0.005
+--run-name sac_lr3e4_bs256_tau001 --learning-rate 3e-4 --batch-size 256 --tau 0.01
+--run-name sac_lr3e4_bs256_hw1 --learning-rate 3e-4 --batch-size 256 --heading-weight 1.0
