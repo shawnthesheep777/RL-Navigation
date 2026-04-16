@@ -15,25 +15,49 @@ mkdir -p "${batch_output_dir}"
 # Edit the runs below. Each line is passed directly to train_td3.py.
 # Keep --run-name unique so folders and stdout logs are easy to identify.
 RUNS=(
-  "--run-name new_td3_w15_lr1e4_bs256_tau0005_noise01_2M \
-   --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
-   --action-noise-sigma 0.1 --total-timesteps 2000000" # more steps to see if converge
-
-
-  "--run-name td3_curriculum_w5_w15_lr1e4_bs256_tau0005_noise01_2M \
+  # 1) baseline RRT
+  "--run-name td3_rrt_w15_20interval \
+   --num-random-walls 15 \
+   --target-replan-interval 20 \
    --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
    --action-noise-sigma 0.1 \
-   --curriculum-stages '[{\"name\":\"w5\",\"total_timesteps\":500000,\"num_random_walls\":5},{\"name\":\"w15\",\"total_timesteps\":1500000,\"num_random_walls\":15}]'"
+   --total-timesteps 2000000"
 
-  "--run-name td3_curriculum_w5_w10_w15_lr1e4_bs256_tau0005_noise01_2M \
+  # 2) slower target motion (easier dynamics)
+  "--run-name td3_rrt_w15_50interval \
+   --num-random-walls 15 \
+   --target-replan-interval 50 \
    --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
    --action-noise-sigma 0.1 \
-   --curriculum-stages '[{\"name\":\"w5\",\"total_timesteps\":500000,\"num_random_walls\":5},{\"name\":\"w10\",\"total_timesteps\":500000,\"num_random_walls\":10},{\"name\":\"w15\",\"total_timesteps\":1000000,\"num_random_walls\":15}]'"
+   --total-timesteps 2000000"
 
-  "--run-name td3_curriculum_w5_w10_w15_lr3e4_bs256_tau0005_noise01_2M \
-   --learning-rate 3e-4 --batch-size 256 --tau 0.005 \
+  # 3) faster target motion (hard mode)
+  "--run-name td3_rrt_w15_10interval \
+   --num-random-walls 15 \
+   --target-replan-interval 10 \
+   --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
    --action-noise-sigma 0.1 \
-   --curriculum-stages '[{\"name\":\"w5\",\"total_timesteps\":300000,\"num_random_walls\":5},{\"name\":\"w10\",\"total_timesteps\":500000,\"num_random_walls\":10},{\"name\":\"w15\",\"total_timesteps\":1200000,\"num_random_walls\":15}]'"
+   --total-timesteps 2000000"
+
+  # -----------------------------
+  # SAFETY RUNS (TD3 fallback variants)
+  # -----------------------------
+
+  # 4) higher exploration (fixes local minima / stagnation)
+  "--run-name td3_rrt_w15_20interval_noise02 \
+   --num-random-walls 15 \
+   --target-replan-interval 20 \
+   --learning-rate 1e-4 --batch-size 256 --tau 0.005 \
+   --action-noise-sigma 0.2 \
+   --total-timesteps 2000000"
+
+  # 5) more stable critic updates (reduces divergence risk)
+  "--run-name td3_rrt_w15_20interval_tau001 \
+   --num-random-walls 15 \
+   --target-replan-interval 20 \
+   --learning-rate 1e-4 --batch-size 256 --tau 0.01 \
+   --action-noise-sigma 0.1 \
+   --total-timesteps 2000000"
 )
 
 : > "${run_args_file}"
