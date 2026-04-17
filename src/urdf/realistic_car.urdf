@@ -3,6 +3,15 @@
   
   <!-- ========== MAIN CHASSIS (LOW CENTER OF MASS) ========== -->
   <link name="base_link">
+
+   <visual>
+    <geometry>
+      <mesh filename="Car.dae" scale=".235 .15 .2"/>
+    </geometry>
+    <origin xyz="0 0 0" rpy="0 0 1.5708"/>
+  </visual>
+
+
     <visual>
       <geometry>
         <box size="0.5 0.25 0.08"/>
