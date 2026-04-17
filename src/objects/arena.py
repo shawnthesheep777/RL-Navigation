@@ -25,8 +25,28 @@ class Arena:
         if seed is not None:
             np.random.seed(seed)
 
+        self._create_floor()
         self._create_bounding_walls()
         self._create_random_walls(num_random_walls)
+
+    def _create_floor(self):
+        half_size = 12.5
+
+        visual_shape = p.createVisualShape(
+            p.GEOM_BOX,
+            halfExtents=[half_size, half_size, 0.05],
+            rgbaColor=[1, 1, 1, 1]
+        )
+        
+        floor_id = p.createMultiBody(
+            baseMass=0,
+            baseCollisionShapeIndex=-1,
+            baseVisualShapeIndex=visual_shape,
+            basePosition=[0, 0, -0.04],
+        )
+        texture_id = p.loadTexture("src/images/grass6.png")
+        p.changeVisualShape(floor_id, -1, textureUniqueId=texture_id)
+
 
     def _create_bounding_walls(self):
         """Create 4 walls around the arena perimeter."""
@@ -213,7 +233,7 @@ class Arena:
         visual_shape = p.createVisualShape(
             p.GEOM_BOX,
             halfExtents=[length / 2, self.wall_thickness / 2, self.wall_height / 2],
-            rgbaColor=[0.3, 0.3, 0.3, 1],
+            rgbaColor=[1, 1, 1, 1],
         )
 
         angle = np.arctan2(delta[1], delta[0])
@@ -226,6 +246,9 @@ class Arena:
             basePosition=[center_xy[0], center_xy[1], center_z],
             baseOrientation=orientation,
         )
+
+        texture_id = p.loadTexture("src/images/wall2.png")
+        p.changeVisualShape(body_id, -1, textureUniqueId=texture_id)
 
         self.wall_segments.append(
             {
