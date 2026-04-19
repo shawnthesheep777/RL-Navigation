@@ -15,7 +15,7 @@ class Lidar:
                  gui = False):
 
         self.body_id = body_id
-        self.goal_body_id = goal_id
+        self.goal_body_id = getattr(goal_id, "body_id", goal_id)
         self.num_beams = num_beams
         self.max_distance = max_distance
         self.gui = gui
@@ -119,30 +119,11 @@ class Lidar:
         
 
 
-        # Check if there is obstacle in each direction
-        # FRONT
-        if np.any(front_hits == self.goal_body_id):
-            self.front_obstacle = False
-        else:
-            self.front_obstacle = np.any((self.distances[self.Front_index] <= 0.17))
-
-        # BACK
-        if np.any(back_hits == self.goal_body_id):
-            self.back_obstacle = False
-        else:
-            self.back_obstacle = np.any((self.distances[self.Back_index] <= 0.17))
-
-        # RIGHT
-        if np.any(right_hits == self.goal_body_id):
-            self.right_obstacle = False
-        else:
-            self.right_obstacle = np.any((self.distances[self.Right_index] <= 0.17))
-
-        # LEFT
-        if np.any(left_hits == self.goal_body_id):
-            self.left_obstacle = False
-        else:
-            self.left_obstacle = np.any((self.distances[self.Left_index] <= 0.17))
+        # Check if there is a non-goal obstacle in each direction.
+        self.front_obstacle = self.Front_obstacle_index.size > 0
+        self.back_obstacle = self.Back_obstacle_index.size > 0
+        self.right_obstacle = self.Right_obstacle_index.size > 0
+        self.left_obstacle = self.Left_obstacle_index.size > 0
 
         self.detect_obstacle = np.array([self.front_obstacle,self.back_obstacle,self.right_obstacle,self.left_obstacle])   
         
