@@ -12,13 +12,15 @@ class Lidar:
                  num_beams=36, 
                  max_distance=10.0, 
                  fov=np.pi,
-                 gui = False):
+                 gui = False,
+                 ignore_goal = True):
 
         self.body_id = body_id
         self.goal_body_id = getattr(goal_id, "body_id", goal_id)
         self.num_beams = num_beams
         self.max_distance = max_distance
         self.gui = gui
+        self.ignore_goal = ignore_goal
         self.debug_ids = None
 
         # Precompute beam angles
@@ -91,13 +93,16 @@ class Lidar:
         results = p.rayTestBatch(self.ray_starts, self.ray_ends)
 
         for i, r in enumerate(results):
+            hit_body_id = r[0]
+            hit_fraction = r[2]
+            obstacle_fraction = 1.0 if self.ignore_goal and hit_body_id == self.goal_body_id else hit_fraction
             
             # Update raycaster end position 
-            self.ray_ends[i, 0] = pos[0] + world_dirs[i, 0] * self.max_distance * r[2]
-            self.ray_ends[i, 1] = pos[1] + world_dirs[i, 1] * self.max_distance * r[2]
+            self.ray_ends[i, 0] = pos[0] + world_dirs[i, 0] * self.max_distance * obstacle_fraction
+            self.ray_ends[i, 1] = pos[1] + world_dirs[i, 1] * self.max_distance * obstacle_fraction
             
             # Update distance from body to object distance
-            self.distances[i] = r[2]
+            self.distances[i] = obstacle_fraction
 
         # Get the object IDs hit by rays in each direction
         front_hits = np.array([results[i][0] for i in self.Front_index])
