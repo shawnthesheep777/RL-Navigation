@@ -1,0 +1,5 @@
+--run-name sac_rrt_w15_baseline    --num-random-walls 15    --target-replan-interval 20    --learning-rate 3e-4 --batch-size 256 --tau 0.005    --ent-coef auto    --total-timesteps 2000000
+--run-name sac_rrt_w15_lr1e4    --num-random-walls 15    --target-replan-interval 20    --learning-rate 1e-4 --batch-size 256 --tau 0.005    --ent-coef auto    --total-timesteps 2000000
+--run-name sac_rrt_w15_bs512    --num-random-walls 15    --target-replan-interval 20    --learning-rate 3e-4 --batch-size 512 --tau 0.005    --ent-coef auto    --total-timesteps 2000000
+--run-name sac_rrt_w15_tau001    --num-random-walls 15    --target-replan-interval 20    --learning-rate 3e-4 --batch-size 256 --tau 0.01    --ent-coef auto    --total-timesteps 2000000
+--run-name sac_rrt_w15_enthigh    --num-random-walls 15    --target-replan-interval 20    --learning-rate 3e-4 --batch-size 256 --tau 0.005    --ent-coef 0.02    --total-timesteps 2000000

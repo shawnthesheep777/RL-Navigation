@@ -1,0 +1,5 @@
+--run-name td3_rrt_w15_20interval    --num-random-walls 15    --target-replan-interval 20    --learning-rate 1e-4 --batch-size 256 --tau 0.005    --action-noise-sigma 0.1    --total-timesteps 2000000
+--run-name td3_rrt_w15_50interval    --num-random-walls 15    --target-replan-interval 50    --learning-rate 1e-4 --batch-size 256 --tau 0.005    --action-noise-sigma 0.1    --total-timesteps 2000000
+--run-name td3_rrt_w15_10interval    --num-random-walls 15    --target-replan-interval 10    --learning-rate 1e-4 --batch-size 256 --tau 0.005    --action-noise-sigma 0.1    --total-timesteps 2000000
+--run-name td3_rrt_w15_20interval_noise02    --num-random-walls 15    --target-replan-interval 20    --learning-rate 1e-4 --batch-size 256 --tau 0.005    --action-noise-sigma 0.2    --total-timesteps 2000000
+--run-name td3_rrt_w15_20interval_tau001    --num-random-walls 15    --target-replan-interval 20    --learning-rate 1e-4 --batch-size 256 --tau 0.01    --action-noise-sigma 0.1    --total-timesteps 2000000
