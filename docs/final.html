@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CS 4641 Team 12 - Midterm Report</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <meta name="description" content="CS 4641 Team 12 Midterm Report">
+    <meta name="author" content="Collaborators: Ben Davis, Calvin Rioux, Junyi Liu, Shawn Kim, Wynnson Zheng">
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --black: #000;
+            --white: #fff;
+            --gray-light: #f5f5f5;
+            --gray-border: #e5e5e5;
+            --gray-text: #666;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--white);
+            color: var(--black);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        header {
+            padding: 5rem 1rem 2rem;
+            text-align: center;
+            border-bottom: 1px solid var(--gray-border);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        header p {
+            margin-top: 1rem;
+            color: var(--gray-text);
+            font-size: 0.95rem;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 3rem auto;
+            padding: 0 1.5rem;
+        }
+
+        section {
+            padding: 2rem 0;
+            border-bottom: 1px solid var(--gray-border);
+        }
+
+        section:last-child {
+            border-bottom: none;
+        }
+
+        h2, h3, h4 {
+            font-weight: 600;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
+
+        h3 {
+            font-size: 1.1rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        h4 {
+            font-size: 1rem;
+            margin-top: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        ul, ol {
+            padding-left: 1.2rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 0.7rem 1.3rem;
+            border: 1px solid var(--black);
+            text-decoration: none;
+            color: var(--black);
+            font-weight: 600;
+            margin-top: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .button:hover {
+            background: var(--black);
+            color: var(--white);
+        }
+
+        .equation {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: var(--gray-light);
+            border: 1px solid var(--gray-border);
+            overflow-x: auto;
+        }
+
+        .method-dropdown {
+            margin-top: 1.25rem;
+            border: 1px solid var(--gray-border);
+            background: var(--white);
+        }
+
+        .method-dropdown summary {
+            cursor: pointer;
+            list-style: none;
+            font-size: 1.05rem;
+            font-weight: 600;
+            padding: 0.9rem 1rem;
+            border-bottom: 1px solid transparent;
+        }
+
+        .method-dropdown summary::before {
+            content: "\25B6";
+            display: inline-block;
+            margin-right: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .method-dropdown summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .method-dropdown[open] summary {
+            border-bottom-color: var(--gray-border);
+        }
+
+        .method-dropdown[open] summary::before {
+            content: "\25BC";
+        }
+
+        .method-content {
+            padding: 0.4rem 1rem 1rem;
+        }
+
+        .feature-slider {
+            margin-top: 0.75rem;
+        }
+
+        .feature-rail {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            overflow-x: visible;
+            padding-bottom: 0.25rem;
+        }
+
+        .feature-tab {
+            border: 1px solid var(--gray-border);
+            background: var(--white);
+            color: var(--black);
+            font: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            line-height: 1.3;
+            padding: 0.5rem 0.55rem;
+            cursor: pointer;
+            white-space: normal;
+            text-align: center;
+            flex: 1 1 0;
+            min-width: 0;
+        }
+
+        .feature-tab:hover {
+            background: var(--gray-light);
+        }
+
+        .feature-tab.active {
+            background: var(--black);
+            color: var(--white);
+            border-color: var(--black);
+        }
+
+        .feature-panel-wrap {
+            border: 1px solid var(--gray-border);
+            background: var(--white);
+            margin-top: 1rem;
+            min-height: 92px;
+        }
+
+        .feature-placeholder {
+            padding: 0.9rem 1rem;
+            color: var(--gray-text);
+        }
+
+        .feature-panel {
+            display: none;
+            padding: 0.9rem 1rem 1rem;
+        }
+
+        .feature-panel.active {
+            display: block;
+        }
+
+        .rd-card {
+            margin-top: 1rem;
+            border: 1px solid var(--gray-border);
+            background: var(--white);
+        }
+
+        .rd-tabbar {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--gray-border);
+            flex-wrap: wrap;
+        }
+
+        .rd-tab {
+            border: 1px solid var(--gray-border);
+            background: var(--white);
+            color: var(--black);
+            font: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 0.55rem 0.8rem;
+            cursor: pointer;
+        }
+
+        .rd-tab.active {
+            background: var(--black);
+            border-color: var(--black);
+            color: var(--white);
+        }
+
+        .rd-panel {
+            display: none;
+            padding: 0.9rem 1rem 1rem;
+        }
+
+        .rd-panel.active {
+            display: block;
+        }
+
+        .metrics-grid .scenario-card {
+            align-self: start;
+        }
+
+        .metrics-grid .scenario-card table {
+            margin-top: 0;
+            font-size: 0.86rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 1rem;
+            font-size: 0.85rem;
+            color: var(--gray-text);
+            border-top: 1px solid var(--gray-border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.9rem 0.75rem;
+            border-bottom: 1px solid var(--gray-border);
+        }
+
+        th {
+            font-weight: 600;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            align-items: start;
+            margin-top: 1.5rem;
+        }
+
+        .scenario-card {
+            width: 100%;
+        }
+
+        .scenario-card table {
+            width: 100%;
+        }
+
+        .scenario-card .caption {
+            text-align: center;
+            font-weight: 600;
+            margin-top: 1rem;
+            font-size: 1rem;
+        }
+
+        .scenario-card figure {
+            margin: 1.25rem 0;
+        }
+
+        .scenario-card img {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            border: 1px solid var(--gray-border);
+        }
+
+        .scenario-card h4 {
+            margin-top: 0;
+        }
+
+        .scenario-card figcaption {
+            margin-top: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--gray-text);
+        }
+        
+        .scenario-card video {
+            display: block;
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            border: 1px solid var(--gray-border);
+            background: #000;
+        }
+
+        figure img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        @media (max-width: 900px) {
+            .scenario-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.9rem;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .scenario-card video {
+                height: 260px;
+            }
+        }
+
+        .zoomable {
+            cursor: zoom-in;
+            transition: transform 0.2s ease;
+        }
+
+        .zoomable:hover {
+            transform: scale(1.01);
+        }
+
+        .image-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 2rem;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .image-modal.active {
+            display: flex;
+        }
+
+        .image-modal img {
+            max-width: 95vw;
+            max-height: 90vh;
+            width: auto;
+            height: auto;
+            border: 2px solid white;
+            background: white;
+        }
+
+        .image-modal .close {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            line-height: 1;
+        }
+    </style>
+</head>
+
+
+<body>
+
+<header>
+    <h1>Final Report</h1>
+    <p>CS 4641 Team 12</p>
+    <p><a href="GanttChart.xlsx" download>Download Gantt Chart</a></p>
+</header>
+
+<main>
+    <a class="button" href="index.html">Back to Home</a>
+
+    <!-- INTRO / BACKGROUND -->
+    <section>
+        <h3>Introduction</h3>
+        <p>Pursuit in robotics involves one agent attempting to intercept another in a constrained environment. Reinforcement learning enables agents to learn policies through interaction and long-term reward optimization. In this project, we implement a single-agent pursuit task in PyBullet with a car-like agent pursuing a target while navigating a bounded arena with random obstacles.</p>
+
+        <h3>Literature Review</h3>
+        <p>As environments in robotics have become more uncertain and dynamically changing, autonomous pursuit has gone from analytically derived strategies to learning-based methods of control (Isaacs, 1965). Early on in pursuit research, there was a reliance on proportional navigation and model-based tracking, providing decent results for semi-deterministic motion as long as accurate system models and predictable environments were included (Zarchan, 2012). Later, algorithms were created to help solve this issue of complicated and non-deterministic environments, resulting in planning methods like rapidly-exploring random trees (RRT), which could plan feasible paths in complicated spaces, follow non-deterministic paths, and still maintain realistic motion (LaValle & Kuffner, 2001).</p>
+        <p>In todays age, pursuit and navigation tasks have grown increasingly complex, requiring the need for continuous control and methods to deal with increased uncertainty. Reinforcement learning has emerged as a potential solution to classical control (Kober et al., 2013). Polic-gradient methods like Proximal Policy Optimization (PPO) enable the learning of planning policies, which can be trained in a relatively stable manner by constraining policy updates (Schulman et al., 2017). Soft Actor-Critic provides yet another avenue for learned navigation, introducing the idea of entropy regularization to enable better exploration in complex environments (Haarnoja et al., 2018). Twin Delayed Deep Deterministic Policy Gradient was developed to address the need for minimizing value estimation in actor-critic learning, utilizing delayed policy updates combined with twin critics (Fujimoto et al., 2018). These methods have shown to be useful in the realm of continuous environments where modern robotics tasks often live, and thus are suitable candidates for evaluating and comparing learned pursuit strategies in complex target-tracking scenarios (Haarnoja et al., 2018; Fujimoto et al., 2018). </p>
+
+        <h3>Dataset and Environment Description</h3>
+        <p>In this reinforcement learning framework, the dataset is generated through agent–environment interaction, with each episode producing transition tuples \((s_t, a_t, r_t, s_{t+1})\). The data points for the agent include continuous features representing the state of the environment. The action space is continuous, consisting of steering and throttle commands. The agent is rewarded for reducing distance to the goal, minimizing time to completion, and successfully reaching the goal without collisions.</p>
+        <a class="button" href="environment_explanation.html">Read More Here</a>
+    </section>
+
+    <!-- PROBLEM DEF -->
+    <section>
+        <h3>Problem Definition</h3>
+        <p>The problem to address in this project is to develop an autonomous control policy for a seeker agent which lives in a continuous environment. Specifically, we will be trying to learn a strategy using reinforcement learning that allows the seeker to more efficiently intercept a target (static or mobile) whilst at the same time navigating a complex bounded environment. </p>
+
+        <h3>Motivation</h3>
+        <p>In robotics, having an agent autonomously pursue a target in complex environments is an immense challenge today. There are tons of applications from search-and-rescue to surveillance to warehouse automations to drive assistance systems. More traditional planning/control methods often perform well in very known environments or when the dynamics are predictable. However, in environments that have changing dynamics or that are governed by more random behavior, traditional methods begin to break down. This project is motivated by the need for developing policies for control that work well across many various environments, handle continuous vehicle dynamics, and successfully manage stochastic target behavior.</p>
+    </section>
+
+    <!-- METHODS -->
+    <section>
+        <h2>Methods</h2>
+        <p>
+            To evaluate learning behavior in continuous control, we compare one on-policy algorithm (PPO)
+            and two off-policy actor-critic algorithms (TD3 and SAC). All methods operate on the same
+            environment, observation space, and action space so that performance differences are primarily
+            attributable to algorithmic design.
+        </p>
+
+        <h3>Data Processing and Feature Representation</h3>
+        <small><i>(select below!)</i></small>
+        <div class="method-content feature-slider">
+            <div class="feature-rail" role="tablist" aria-label="Data processing topics">
+                <button class="feature-tab active" type="button" role="tab" aria-selected="true" data-target="feature-goal">Goal Position Representation</button>
+                <button class="feature-tab" type="button" role="tab" aria-selected="false" data-target="feature-normalization">Feature Normalization</button>
+                <button class="feature-tab" type="button" role="tab" aria-selected="false" data-target="feature-lidar">Lidar Feature Representation</button>
+                <button class="feature-tab" type="button" role="tab" aria-selected="false" data-target="feature-observation">Observation Normalization</button>
+                <button class="feature-tab" type="button" role="tab" aria-selected="false" data-target="feature-velocity">Vehicle-Frame Velocity Representation</button>
+            </div>
+
+            <div class="feature-panel-wrap">
+                <p class="feature-placeholder" style="display: none;">Select a topic from the horizontal bar to view details.</p>
+
+                <div class="feature-panel active" id="feature-goal" role="tabpanel">
+                    <p>Rather than directly providing the absolute goal coordinates, the goal position is represented relative to the vehicle. If the vehicle position is</p>
+
+                    <div class="equation">
+                        \[
+                        (x_c, y_c)
+                        \]
+                    </div>
+
+                    <p>and the goal position is</p>
+
+                    <div class="equation">
+                        \[
+                        (x_g, y_g)
+                        \]
+                    </div>
+
+                    <p>then the relative displacement is</p>
+
+                    <div class="equation">
+                        \[
+                        \Delta x = x_g - x_c
+                        \]
+                    </div>
+
+                    <div class="equation">
+                        \[
+                        \Delta y = y_g - y_c
+                        \]
+                    </div>
+
+                    <p>The distance to the goal is computed as</p>
+
+                    <div class="equation">
+                        \[
+                        d_g = \sqrt{(\Delta x)^2 + (\Delta y)^2}
+                        \]
+                    </div>
+
+                    <p>and the relative heading angle between the vehicle orientation \(\psi\) and the goal direction is</p>
+
+                    <div class="equation">
+                        \[
+                        \theta_g =
+                        \text{atan2}(\Delta y, \Delta x) - \psi
+                        \]
+                    </div>
+
+                    <p>To avoid discontinuities in angular representation, the goal direction is encoded using sine and cosine components</p>
+
+                    <div class="equation">
+                        \[
+                        \cos(\theta_g), \quad \sin(\theta_g)
+                        \]
+                    </div>
+                </div>
+
+                <div class="feature-panel" id="feature-normalization" role="tabpanel">
+                    <p>Several state variables are normalized to maintain consistent numerical scales during training. For example, the vehicle forward velocity \(v\) is normalized by a maximum reference velocity \(v_{\max}\)</p>
+
+                    <div class="equation">
+                        \[
+                        v_{\text{norm}} =
+                        \text{clip}
+                        \left(
+                        \frac{v}{v_{\max}}, -1, 1
+                        \right)
+                        \]
+                    </div>
+
+                    <p>Similarly, the yaw rate \(\omega\) is normalized using a reference angular velocity \(\omega_{\max}\)</p>
+
+                    <div class="equation">
+                        \[
+                        \omega_{\text{norm}} =
+                        \text{clip}
+                        \left(
+                        \frac{\omega}{\omega_{\max}}, -1, 1
+                        \right)
+                        \]
+                    </div>
+                </div>
+
+                <div class="feature-panel" id="feature-lidar" role="tabpanel">
+                    <p>Obstacle information is obtained from a set of lidar beams surrounding the vehicle. Each beam returns a distance measurement \(d_i\) representing the distance to the nearest obstacle along that ray. The lidar observation vector is therefore</p>
+
+                    <div class="equation">
+                        \[
+                        \mathbf{d} =
+                        [d_1, d_2, \dots, d_N]
+                        \]
+                    </div>
+
+                    <p>where \(N\) is the number of beams. An additional feature is computed representing the minimum detected obstacle distance</p>
+
+                    <div class="equation">
+                        \[
+                        d_{\min} =
+                        \min(d_1, d_2, \dots, d_N)
+                        \]
+                    </div>
+                </div>
+
+                <div class="feature-panel" id="feature-observation" role="tabpanel">
+                    <p>During training, observations are further normalized using a running mean and variance estimate</p>
+
+                    <div class="equation">
+                        \[
+                        \hat{o} =
+                        \frac{o - \mu}{\sigma}
+                        \]
+                    </div>
+
+                    <p>where \(o\) is the raw observation vector, \(\mu\) is the running mean, and \(\sigma\) is the running standard deviation.</p>
+                </div>
+
+                <div class="feature-panel" id="feature-velocity" role="tabpanel">
+                    <p>Rather than using the absolute velocity components of the vehicle in the world frame, the velocity is expressed relative to the vehicle's heading direction. If the world-frame velocity of the vehicle is</p>
+
+                    <div class="equation">
+                        \[
+                        (v_x, v_y)
+                        \]
+                    </div>
+
+                    <p>and the vehicle yaw angle is \(\psi\), the forward velocity is computed as</p>
+
+                    <div class="equation">
+                        \[
+                        v_{\text{forward}} = v_x \cos(\psi) + v_y \sin(\psi)
+                        \]
+                    </div>
+
+                    <p>This transformation projects the velocity vector onto the vehicle's forward direction. Representing velocity in the vehicle frame reduces the dependence on global orientation and allows the policy to learn behaviors that generalize across different headings.</p>
+                </div>
+            </div>
+        </div>
+
+        <h3>3 RL Algorithms</h3>
+        <small><i>(use the dropdowns!)</i></small>
+        <details class="method-dropdown">
+            <summary>Proximal Policy Optimization (PPO)</summary>
+            <div class="method-content">
+                <h3>Overview of PPO Machine Learning Approach</h3>
+                <p>
+                    In this project, there is a navigation task that requires learning policies for control in continuous
+                    action spaces in dynamic environments. In general, reinforcement learning enables the agent to try out
+                    various behaviors and improve the policy for control based on a gained reward. Proximal Policy
+                    Optimization (PPO) was selected as one of the machine learning algorithms because it has a strong
+                    balance of performance, stability, and ease of implementation, and it is particularly suited for
+                    continuous environments in dynamic settings. Its training behavior is very stable compared to its
+                    predecessor policy gradient methods, reducing its sensitivity to large policy updates, and thus PPO is
+                    a reliable first choice when it comes to developing a new reinforcement learning system. PPO is also
+                    well-established and optimized in the Stable-Baselines3 library, and so it can be rapidly integrated in
+                    our code and easily experimented with in a custom sim environment such as ours. PPO is thus an
+                    effecting starting point.
+                </p>
+
+                <h3>Proximal Policy Optimization Defined</h3>
+                <p>
+                    PPO is a reinforcement learning algorithm that can learn a policy to map observations to actions in an
+                    environment, learning to interact with this environment over many timesteps. At each timestep \(t\),
+                    the agent observes a state \(s_t\) and selects an action \(a_t\) and gets a reward \(r_t\) -- and the
+                    goal is to learn a policy \(\pi_\theta(a|s)\) that is parameterized by neural network weights
+                    \(\theta\), in order to maximize the expected cumulative reward
+                </p>
+
+                <div class="equation">
+                    \[
+                    J(\theta) = \mathbb{E}\left[\sum_{t=0}^{T} \gamma^t r_t \right]
+                    \]
+                </div>
+
+                <p>
+                    where \(\gamma \in [0,1]\), the discount factor, prioritizes immediate rewards over distant
+                    future ones.
+                </p>
+
+                <p>
+                    PPO continuously improves the policy using gradient ascent while simultaneously constraining updates to
+                    avoid destabilizing learning, and PPO introduces the probability ratio
+                </p>
+
+                <div class="equation">
+                    \[
+                    r_t(\theta) =
+                    \frac{\pi_\theta(a_t|s_t)}
+                    {\pi_{\theta_{\text{old}}}(a_t|s_t)}
+                    \]
+                </div>
+
+                <p>
+                    measuring how much the new policy is different from the old policy. After, PPO maximizes the clipped
+                    objective
+                </p>
+
+                <div class="equation">
+                    \[
+                    L^{\text{PPO}}(\theta) =
+                    \mathbb{E}\left[
+                    \min
+                    \left(
+                    r_t(\theta)A_t,
+                    \text{clip}(r_t(\theta), 1-\epsilon, 1+\epsilon)A_t
+                    \right)
+                    \right]
+                    \]
+                </div>
+
+                <p>
+                    Here, \(A_t\) is the advantage function and \(\epsilon\) is a small constant that puts a
+                    limit on how much the policy can change each update. \(\epsilon\) prevents too large policy
+                    updates while also improving training stability.
+                </p>
+            </div>
+        </details>
+
+        <details class="method-dropdown">
+            <summary>Twin Delayed Deep Deterministic Policy Gradient (TD3)</summary>
+            <div class="method-content">
+                <h3>Overview of TD3 Machine Learning Approach</h3>
+                <p>
+                    As stated in the PPO section, the task of this project is to learn continuous control commands for a
+                    vehicle in a dynamically uncertain environment. In addition to PPO, Twin Delayed Deep Deterministic
+                    Policy Gradient (TD3) was also selected to train the agent. It is an off-policy actor-critic method,
+                    well suited for continuous control tasks and deterministic control tasks, like vehicle steering and
+                    throttle control, where action outputs need to be relatively precise. Unlike on-policy methods like
+                    PPO, TD3 can be more sample-efficient because it learns from a replay buffer, and thus it is
+                    attractive for simulation-based environments. TD3 is also very stable (especially compared to its
+                    successor DDPG) because of noise injection and twin Q networks, and thus it is a strong candidate for
+                    training pursuit-style navigation policies.
+                </p>
+
+                <h3>Twin Delayed Deep Deterministic Policy Gradient Defined</h3>
+                <p>
+                    TD3 follows the structure of an actor-critic network. The actor represents a deterministic policy
+                    \(\pi_\theta(s)\) that takes in states and outputs actions. The critic approximates the action-value
+                    function \(Q_\phi(s,a)\).
+                </p>
+
+                <p>
+                    Similar to PPO, in TD3, the agent interacts with the environment over a sequence of timesteps, where
+                    at each timestep \(t\), the agent observes a state \(s_t\), selects an action \(a_t\), and receives
+                    a reward \(r_t\). The objective is to maximizes the expected reward
+                </p>
+
+                <div class="equation">
+                    \[
+                    J(\theta) = \mathbb{E}\left[\sum_{t=0}^{T} \gamma^t r_t \right]
+                    \]
+                </div>
+
+                <p>
+                    where \(\gamma \in [0,1]\) is the discount factor.
+                </p>
+
+                <p>
+                    TD3 is off-policy, so transitions \((s,a,r,s')\) are stored in a replay buffer \(\mathcal{D}\),
+                    improving sample efficiency as updates are performed on these old transitions rather than new ones.
+                </p>
+
+                <p>
+                    The critic networks Q are trained by minimizing the Bellman error. For each critic
+                    \(i \in \{1,2\}\), the loss function is defined as
+                </p>
+
+                <div class="equation">
+                    \[
+                    \mathcal{L}(\phi_i) = \mathbb{E}_{(s,a,r,s') \sim \mathcal{D}}
+                    \left[ \left( Q_{\phi_i}(s,a) - y \right)^2 \right],
+                    \]
+                </div>
+
+                <p>
+                    where the target \(y\) is computed using a clipped double-Q estimate
+                </p>
+
+                <div class="equation">
+                    \[
+                    y = r + \gamma \min \left(Q_{\phi_1'}(s', a'), Q_{\phi_2'}(s', a')\right).
+                    \]
+                </div>
+
+                <p>
+                    \(Q_{\phi_1'}\) and \(Q_{\phi_2'}\) are target networks, and the next action is generated using
+                    a target policy with added noise
+                </p>
+
+                <div class="equation">
+                    \[
+                    a' = \pi_{\theta'}(s') + \epsilon, \quad
+                    \epsilon \sim \text{clip}(\mathcal{N}(0, \sigma), -c, c).
+                    \]
+                </div>
+
+                <p>
+                    This adding of noise prevents the critics from overfitting to the Q-function and encourages more
+                    robust training.
+                </p>
+
+                <p>
+                    The actor is updated by maximizing the Q-value predicted by the first critic. The objective is
+                </p>
+
+                <div class="equation">
+                    \[
+                    J(\theta) = \mathbb{E}_{s \sim \mathcal{D}} \left[ Q_{\phi_1}(s, \pi_\theta(s)) \right],
+                    \]
+                </div>
+
+                <p>
+                    with gradient
+                </p>
+
+                <div class="equation">
+                    \[
+                    \nabla_\theta J(\theta) =
+                    \mathbb{E}_{s \sim \mathcal{D}} \left[
+                    \nabla_\theta \pi_\theta(s)\,
+                    \nabla_a Q_{\phi_1}(s,a)\big|_{a=\pi_\theta(s)}
+                    \right].
+                    \]
+                </div>
+
+                <p>
+                    This formulation allows the actor to effectively learn actions that maximize expected reward return.
+                </p>
+
+                <p>
+                    TD3 also employs delayed policy updates for enhanced stabilization. The actor and target networks are
+                    updated less frequently than the critics. This allows the critics to converge toward more accurate
+                    value estimates before being used to update the policy.
+                </p>
+
+                <div class="equation">
+                    \[
+                    \phi_i' \leftarrow \tau \phi_i + (1 - \tau)\phi_i', \quad
+                    \theta' \leftarrow \tau \theta + (1 - \tau)\theta',
+                    \]
+                </div>
+
+                <p>
+                    where \(\tau \ll 1\) controls the update rate.
+                </p>
+
+                <p>
+                    The use of clipped double-Q learning, target policy smoothing, and delayed policy updates improves
+                    stability and reduces overestimation bias, making TD3 a good choice for continuous control problems
+                    that need smooth and precise actions, like our vehicle navigation scenario.
+                </p>
+            </div>
+        </details>
+
+        <details class="method-dropdown">
+            <summary>Soft Actor-Critic (SAC)</summary>
+            <div class="method-content">
+                <h3>Overview of Soft Actor-Critic Machine Learning Approach</h3>
+                <p>
+                    In addition to deterministic policy methods, stochastic reinforcement learning approaches were also
+                    considered. Soft Actor-Critic (SAC) was selected as an alternative off-policy algorithm because it
+                    also does well in continuous control environments, in addition to its ability to encourage exploration
+                    through entropy regularization. SAC does well in scenarios with uncertain or stochastic dynamics, so
+                    it is relevant for pursuit-based navigation tasks where the target exhibits unpredictable motion.
+                    Furthermore, SAC's off-policy nature allows for efficient reuse of experience data, improving sample
+                    efficiency during training in simulation.
+                </p>
+
+                <h3>Soft Actor-Critic Defined</h3>
+                <p>
+                    Unlike deterministic methods such as TD3, SAC learns a stochastic policy \(\pi_\theta(a|s)\) and
+                    incorporates an entropy maximization term into the objective, encouraging both high reward and
+                    sufficient exploration.
+                </p>
+
+                <p>
+                    Similar to Td3 and PPO, at each timestep \(t\), the agent observes a state \(s_t\), gets an action
+                    \(a_t \sim \pi_\theta(\cdot|s_t)\), and gets a reward \(r_t\), and then it transitions to a new
+                    state \(s_{t+1}\). The goal is to maximize the expected reward while also maximizing the entropy of
+                    the policy. This results in the objective
+                </p>
+
+                <div class="equation">
+                    \[
+                    J(\pi) = \mathbb{E}\left[\sum_{t=0}^{T} \gamma^t \left( r(s_t, a_t) + \alpha \mathcal{H}(\pi(\cdot|s_t)) \right) \right],
+                    \]
+                </div>
+
+                <p>
+                    where \(\mathcal{H}(\pi(\cdot|s_t)) = -\mathbb{E}_{a \sim \pi}[\log \pi(a|s_t)]\) is the
+                    policy entropy and \(\alpha\) regulates the trade-off between maximizing the reward and
+                    exploration.
+                </p>
+
+                <p>
+                    Like TD3, as an off-policy method, SAC stores transitions \((s,a,r,s')\) in a replay buffer
+                    \(\mathcal{D}\). It performs updates using mini-batches which are sampled from this buffer.
+                </p>
+
+                <p>
+                    Also like TD3, SAC has two critic networks \(Q_{\phi_1}(s,a)\) and \(Q_{\phi_2}(s,a)\) in order to
+                    reduce overestimation bias, and they are trained using a soft Bellman backup. For each critic
+                    \(i \in \{1,2\}\), the loss function is
+                </p>
+
+                <div class="equation">
+                    \[
+                    \mathcal{L}(\phi_i) = \mathbb{E}_{(s,a,r,s') \sim \mathcal{D}}
+                    \left[
+                    \left( Q_{\phi_i}(s,a) - y \right)^2
+                    \right],
+                    \]
+                </div>
+
+                <p>
+                    where the target value is
+                </p>
+
+                <div class="equation">
+                    \[
+                    y = r + \gamma \left(
+                    \min(Q_{\phi_1'}(s', a'), Q_{\phi_2'}(s', a'))
+                    - \alpha \log \pi_\theta(a'|s')
+                    \right),
+                    \]
+                </div>
+
+                <p>
+                    with \(a' \sim \pi_\theta(\cdot|s')\). The entropy term in the target encourages the value
+                    function to account for both reward and policy uncertainty.
+                </p>
+
+                <p>
+                    The policy is updated by maximizing a trade-off between expected Q-value and entropy. The policy
+                    objective is
+                </p>
+
+                <div class="equation">
+                    \[
+                    J_\pi(\theta) = \mathbb{E}_{s \sim \mathcal{D}, a \sim \pi_\theta}
+                    \left[
+                    \min(Q_{\phi_1}(s,a), Q_{\phi_2}(s,a)) - \alpha \log \pi_\theta(a|s)
+                    \right]
+                    \]
+                </div>
+
+                <p>
+                    This objective motivates the policy to select actions that both achieve high rewards and remain
+                    slightly random.
+                </p>
+
+                <p>
+                    In its implementation, to enable low-variance gradient estimation, SAC uses a reparameterization
+                    trick -- actions are sampled as
+                </p>
+
+                <div class="equation">
+                    \[
+                    a = f_\theta(\epsilon, s), \quad \epsilon \sim \mathcal{N}(0, I)
+                    ,
+                    \]
+                </div>
+
+                <p>
+                    This allows gradients to propagate through the random sampling process.
+                </p>
+
+                <p>
+                    Additionally, target networks are updated using soft (Polyak) averaging
+                </p>
+
+                <div class="equation">
+                    \[
+                    \phi_i' \leftarrow \tau \phi_i + (1 - \tau)\phi_i',
+                    \]
+                </div>
+
+                <p>
+                    which stabilizes training.
+                </p>
+            </div>
+        </details>
+
+        <h3>Method Comparison Rationale</h3>
+        <p>
+            This three-method setup enables a direct comparison between on-policy and off-policy learning,
+            as well as deterministic and stochastic policy classes. Together, these methods provide a
+            strong baseline for evaluating stability, sample efficiency, and final task performance in
+            obstacle-rich continuous control.
+        </p>
+
+    </section>
+
+    <section>
+        <h2>Results & Discussion</h2>
+        <h3>Results Overview</h3>
+        <p>In this section, the results and evaluation metrics for the three proposed reinforcement learning algorithms, Proximal Policy Optimization (PPO), Twin Delayed Deep Deterministic Policy Gradient (TD3), and Soft Actor-Critic (SAC), will be presented. The performance of these algorithms will be evaluated using success rate, cumulative reward, and episode length. Learning behavior will be compared, as well as navigation efficiency, across implementations. These three algorithms will be discussed in their own subsections, and these subsections can be accessed using the navigation buttons below. These sections summarize observed trends in performance and will highlight the key elements affecting training outcomes for each algorithm.</p>
+        <small><i>* Note that the environmental configuration these algorithms were trained on featured a stationary target.</i></small>
+        
+        <h3>Intra-Model Comparison</h3>
+        <div class="rd-card">
+            <div class="rd-tabbar" role="tablist" aria-label="Results and discussion tabs">
+                <button class="rd-tab active" type="button" role="tab" aria-selected="true" data-target="rd-ppo">PPO</button>
+                <button class="rd-tab" type="button" role="tab" aria-selected="false" data-target="rd-td3">TD3</button>
+                <button class="rd-tab" type="button" role="tab" aria-selected="false" data-target="rd-sac">SAC</button>
+            </div>
+
+            <div class="rd-panel active" id="rd-ppo" role="tabpanel">
+                <p><strong>Note:</strong></p>
+                <ul>
+                    <li>Scenario 1: logs/run_2026_03_13_13_27_39</li>
+                    <li>Scenario 2: logs/run_2026_03_12_14_31_11</li>
+                    <li>Scenario 3: logs/run_2026_03_12_21_49_02</li>
+                </ul>
+
+                <h3>PPO Results</h3>
+                <h4>Observed Performance</h4>
+                <p>The car trained using PPO was able to learn a partially effective navigation policy and repeatedly reach the goal in all three tested scenarios. Across these scenarios, the strongest configuration reached slightly above a 60% success rate and showed faster convergence in both reward and success rate. In that case, training behavior improved quickly and then stabilized, indicating that PPO found a consistent policy but plateaued before achieving highly reliable performance. </p>
+                <p>The weakest configuration showed lower success rates, closer to an oscillating 40%, and less efficient episode behavior. Although reward and success metrics increased early in training, improvement slowed considerably after convergence. In some cases, episode length continued changing even while reward and success rate flattened, indicating that the model was adjusting behavior without consistently improving final task outcomes. Overall, PPO demonstrated stable learning but limited ceiling performance under the tested settings.</p>
+
+                <h4>Hyperparameter Sensitivity</h4>
+                <p>PPO performance appeared sensitive to reward weighting and exploration-related settings. In particular, larger goal-reaching reward terms were associated with stronger success-rate outcomes and faster convergence, while higher entropy settings tended to produce more exploratory behavior that reduced policy efficiency. For example, the scenario with higher entropy coefficient showed stable but less decisive behavior, which likely contributed to weaker final success rate and limited reduction in episode length. </p>
+                <p>These results suggest PPO required careful balancing between exploration and goal-focused reward shaping. Overly exploratory behavior slowed refinement of the final policy, while better reward alignment improved convergence speed and success outcomes.</p>
+
+                <h3>Metric Overview</h3>
+                <h4>Scenario Metrics</h4>
+
+                <div class="scenario-grid metrics-grid">
+                    <div class="scenario-card">
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <th colspan="2" style="text-align: center; font-size: 1.35rem; padding: 1.1rem 0.75rem;">
+                                        Scenario 1 Metrics
+                                    </th>
+                                </tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #a8c79a; text-align: center; font-size: 1.05rem;">
+                                        Environment Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Number of walls</td><td>15</td></tr>
+                                <tr><td>Max steps</td><td>1000</td></tr>
+                                <tr><td>Step penalty</td><td>0.04</td></tr>
+                                <tr><td>Progress weight</td><td>50</td></tr>
+                                <tr><td>Collision weight</td><td>200</td></tr>
+                                <tr><td>Goal reached weight</td><td>100</td></tr>
+                                <tr><td>Heading weight</td><td>0.1</td></tr>
+                                <tr><td>Number of Lidar beams</td><td>24</td></tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #95aed8; text-align: center; font-size: 1.05rem;">
+                                        Training Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Learning rate</td><td>0.0003</td></tr>
+                                <tr><td>Number of steps</td><td>2048</td></tr>
+                                <tr><td>Batch Size</td><td>512</td></tr>
+                                <tr><td>Number of Epochs</td><td>10</td></tr>
+                                <tr><td>Gamma</td><td>0.99</td></tr>
+                                <tr><td>Gae lambda</td><td>0.95</td></tr>
+                                <tr><td>Clip range</td><td>0.2</td></tr>
+                                <tr><td>Entropy Coefficient</td><td>0.03</td></tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #bdbdbd; text-align: center; font-size: 1.05rem;">
+                                        Other Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Total Timesteps</td><td>2000000</td></tr>
+                            </tbody>
+                        </table>
+                        <p class="caption">Figure 1. Scenario 1 Metrics</p>
+                    </div>
+
+                    <div class="scenario-card">
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <th colspan="2" style="text-align: center; font-size: 1.35rem; padding: 1.1rem 0.75rem;">
+                                        Scenario 2 Metrics
+                                    </th>
+                                </tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #a8c79a; text-align: center; font-size: 1.05rem;">
+                                        Environment Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Number of walls</td><td>15</td></tr>
+                                <tr><td>Max steps</td><td>1000</td></tr>
+                                <tr><td>Step penalty</td><td>0.01</td></tr>
+                                <tr><td>Progress weight</td><td>5</td></tr>
+                                <tr><td>Collision weight</td><td>100</td></tr>
+                                <tr><td>Goal reached weight</td><td>100</td></tr>
+                                <tr><td>Heading weight</td><td>0.1</td></tr>
+                                <tr><td>Number of Lidar beams</td><td>24</td></tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #95aed8; text-align: center; font-size: 1.05rem;">
+                                        Training Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Learning rate</td><td>0.0003</td></tr>
+                                <tr><td>Number of steps</td><td>2048</td></tr>
+                                <tr><td>Batch Size</td><td>512</td></tr>
+                                <tr><td>Number of Epochs</td><td>10</td></tr>
+                                <tr><td>Gamma</td><td>0.99</td></tr>
+                                <tr><td>Gae lambda</td><td>0.95</td></tr>
+                                <tr><td>Clip range</td><td>0.2</td></tr>
+                                <tr><td>Entropy Coefficient</td><td>0.01</td></tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #bdbdbd; text-align: center; font-size: 1.05rem;">
+                                        Other Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Total Timesteps</td><td>5000000</td></tr>
+                            </tbody>
+                        </table>
+                        <p class="caption">Figure 2. Scenario 2 Metrics</p>
+                    </div>
+
+                    <div class="scenario-card">
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <th colspan="2" style="text-align: center; font-size: 1.35rem; padding: 1.1rem 0.75rem;">
+                                        Scenario 3 Metrics
+                                    </th>
+                                </tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #a8c79a; text-align: center; font-size: 1.05rem;">
+                                        Environment Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Number of walls</td><td>15</td></tr>
+                                <tr><td>Max steps</td><td>1000</td></tr>
+                                <tr><td>Step penalty</td><td>0.05</td></tr>
+                                <tr><td>Progress weight</td><td>7</td></tr>
+                                <tr><td>Collision weight</td><td>100</td></tr>
+                                <tr><td>Goal reached weight</td><td>500</td></tr>
+                                <tr><td>Heading weight</td><td>0.5</td></tr>
+                                <tr><td>Number of Lidar beams</td><td>8</td></tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #95aed8; text-align: center; font-size: 1.05rem;">
+                                        Training Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Learning rate</td><td>0.0003</td></tr>
+                                <tr><td>Number of steps</td><td>2048</td></tr>
+                                <tr><td>Batch Size</td><td>512</td></tr>
+                                <tr><td>Number of Epochs</td><td>10</td></tr>
+                                <tr><td>Gamma</td><td>0.99</td></tr>
+                                <tr><td>Gae lambda</td><td>0.95</td></tr>
+                                <tr><td>Clip range</td><td>0.2</td></tr>
+                                <tr><td>Entropy Coefficient</td><td>0.01</td></tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #bdbdbd; text-align: center; font-size: 1.05rem;">
+                                        Other Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Total Timesteps</td><td>10000000</td></tr>
+                            </tbody>
+                        </table>
+                        <p class="caption">Figure 3. Scenario 3 Metrics</p>
+                    </div>
+                </div>
+
+                <h3>Simulation Overview</h3>
+                <div class="scenario-grid">
+                    <div class="scenario-card">
+                        <h4>Scenario 1</h4>
+
+                        <figure>
+                            <video controls>
+                                <source src="videos/s1-success.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <figcaption>Video 1. Scenario 1 - Success</figcaption>
+                        </figure>
+
+                        <figure>
+                            <video controls>
+                                <source src="videos/s1-fail.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <figcaption>Video 2. Scenario 1 - Fail</figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="scenario-card">
+                        <h4>Scenario 2</h4>
+
+                        <figure>
+                            <video controls>
+                                <source src="videos/s2-success.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <figcaption>Video 3. Scenario 2 - Success</figcaption>
+                        </figure>
+
+                        <figure>
+                            <video controls>
+                                <source src="videos/s2-fail.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <figcaption>Video 4. Scenario 2 - Fail</figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="scenario-card">
+                        <h4>Scenario 3</h4>
+
+                        <figure>
+                            <video controls>
+                                <source src="videos/s3-success.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <figcaption>Video 5. Scenario 3 - Success</figcaption>
+                        </figure>
+
+                        <figure>
+                            <video controls>
+                                <source src="videos/s3-fail.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <figcaption>Video 6. Scenario 3 - Fail</figcaption>
+                        </figure>
+                    </div>
+                </div>
+
+                <h3>Metrics Visualization</h3>
+                <small><i>Click to zoom!</i></small>
+                <div class="scenario-grid">
+                    <div class="scenario-card">
+                        <h4>Scenario 1</h4>
+
+                        <figure>
+                            <img class="zoomable" src="images/Fig4.png" alt="Scenario 1 success rate visualization.">
+                            <figcaption>Figure 4. Scenario 1 - success rate</figcaption>
+                        </figure>
+
+                        <figure>
+                            <img class="zoomable" src="images/Fig5.png" alt="Scenario 1 reward during training visualization.">
+                            <figcaption>Figure 5. Scenario 1 - Reward during training</figcaption>
+                        </figure>
+
+                        <figure>
+                            <img class="zoomable" src="images/Fig6.png" alt="Scenario 1 episode length during training visualization.">
+                            <figcaption>Figure 6. Scenario 1 - Episode Length during training</figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="scenario-card">
+                        <h4>Scenario 2</h4>
+
+                        <figure>
+                            <img class="zoomable" src="images/Fig7.png" alt="Scenario 2 success rate visualization.">
+                            <figcaption>Figure 7. Scenario 2 - success rate</figcaption>
+                        </figure>
+
+                        <figure>
+                            <img class="zoomable" src="images/Fig8.png" alt="Scenario 2 reward during training visualization.">
+                            <figcaption>Figure 8. Scenario 2 - Reward during training</figcaption>
+                        </figure>
+
+                        <figure>
+                            <img class="zoomable" src="images/Fig9.png" alt="Scenario 2 episode length during training visualization.">
+                            <figcaption>Figure 9. Scenario 2 - Episode Length during training</figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="scenario-card">
+                        <h4>Scenario 3</h4>
+
+                        <figure>
+                            <img class="zoomable" src="images/Fig10.png" alt="Scenario 3 success rate visualization.">
+                            <figcaption>Figure 10. Scenario 3 - success rate</figcaption>
+                        </figure>
+
+                        <figure>
+                            <img class="zoomable" src="images/Fig11.png" alt="Scenario 3 reward during training visualization.">
+                            <figcaption>Figure 11. Scenario 3 - Reward during training</figcaption>
+                        </figure>
+
+                        <figure>
+                            <img class="zoomable" src="images/Fig12.png" alt="Scenario 3 episode length during training visualization.">
+                            <figcaption>Figure 12. Scenario 3 - Episode Length during training</figcaption>
+                        </figure>
+                    </div>
+                </div>
+
+                <h4>Conclusions for PPO</h4>
+                <p>PPO showed a reliable ability to learn meaningful navigation behavior in this environment, with stable convergence and moderate success rates across scenarios. At the same time, PPO remained sensitive to reward scaling and entropy/exploration settings, and performance consistently plateaued below the desired reliability target. These outcomes indicate that PPO is a viable baseline for this task, but additional tuning, improved reward design, and comparison against TD3 and SAC are necessary to achieve stronger and more consistent performance.</p>
+            </div>
+
+            <div class="rd-panel" id="rd-td3" role="tabpanel">
+            </div>
+
+            <div class="rd-panel" id="rd-sac" role="tabpanel">
+            </div>
+        </div>
+    </section>
+
+    <!-- Limitations & Future -->
+    <section>
+        <h2>Limitations and Future Work</h2>
+        <p>Although the agents trained using the three algorithms (PPO, SAC, TD3) were able to navigate to the target, the success rates overall were pretty limited. The best configurations reached maybe 60% success rates in the full environment we tested on. It must be noted that failures were mostly due to collisions with walls, which indicates that obstacle avoidance was the key failure point. This is shown when we tested our algorithms in simplified environments with fewer walls, which increased success rates to roughly 70-80%. When we increased training duration to as many as 10,000,000 timesteps, performance did not significantly improve, indicating that either the models converged to a local minima solution consistently or additional training alone is unlikely to fix the issue. We noticed that the vehicle also rarely attempted recovery behaviors (like backing up when about to collide with an obstacle), but rather continuing forward into the wall. It is possible that the current reward design or hyperparameter configuration is insufficient to encourage the right corrective actions. It is also possible there is some bug in our implementation that causes the car put less importance on certain actions, such as backing up. Future improvements could thus include better reward shaping and tuning, or possibly even refactoring our code in search of potential physical issues in the sim environment. But overall, the results gained show that the agent can learn decent navigation behavior. However,  improvements to our implementation must be made in order to refine this behavior, especially in complex environments.</p>
+    </section>
+
+    <!-- Works Cited -->
+    <section>
+        <h2>Works Cited</h2>
+        <p>Fujimoto, S., van Hoof, H., & Meger, D. (2018). Addressing function approximation error in actor-critic methods. Proceedings of the 35th International Conference on Machine Learning, 80, 1587–1596.</p>
+        <p>Haarnoja, T., Zhou, A., Abbeel, P., & Levine, S. (2018). Soft actor-critic: Off-policy maximum entropy deep reinforcement learning with a stochastic actor. Proceedings of the 35th International Conference on Machine Learning, 80, 1861–1870.</p>
+        <p>Isaacs, R. (1965). Differential games: A mathematical theory with applications to warfare and pursuit, control and optimization. John Wiley & Sons.</p>
+        <p>Kober, J., Bagnell, J. A., & Peters, J. (2013). Reinforcement learning in robotics: A survey. The International Journal of Robotics Research, 32(11), 1238–1274. https://doi.org/10.1177/0278364913495721</p>
+        <p>LaValle, S. M., & Kuffner, J. J. (2001). Randomized kinodynamic planning. The International Journal of Robotics Research, 20(5), 378–400. https://doi.org/10.1177/02783640122067453</p>
+        <p>Schulman, J., Wolski, F., Dhariwal, P., Radford, A., & Klimov, O. (2017). Proximal policy optimization algorithms. arXiv. https://arxiv.org/abs/1707.06347</p>
+        <p>Zarchan, P. (2012). Tactical and strategic missile guidance (6th ed.). American Institute of Aeronautics and Astronautics.</p>
+    </section>
+
+</main>
+
+<footer>
+    © 2026 CS 4641 Team 12
+</footer>
+
+<!-- ZOOM -->
+ <div id="imageModal" class="image-modal">
+    <span class="close">&times;</span>
+    <img id="modalImage" src="" alt="Expanded visualization">
+</div>
+
+<script>
+    const modal = document.getElementById("imageModal");
+    const modalImg = document.getElementById("modalImage");
+    const closeBtn = modal.querySelector(".close");
+    const zoomableImages = document.querySelectorAll(".zoomable");
+
+    zoomableImages.forEach(img => {
+        img.addEventListener("click", () => {
+            modalImg.src = img.src;
+            modalImg.alt = img.alt;
+            modal.classList.add("active");
+        });
+    });
+
+    closeBtn.addEventListener("click", () => {
+        modal.classList.remove("active");
+    });
+
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) {
+            modal.classList.remove("active");
+        }
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            modal.classList.remove("active");
+        }
+    });
+
+    const featureTabs = document.querySelectorAll(".feature-tab");
+    const featurePanels = document.querySelectorAll(".feature-panel");
+    const featurePlaceholder = document.querySelector(".feature-placeholder");
+
+    featureTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+            const targetId = tab.dataset.target;
+
+            featureTabs.forEach((otherTab) => {
+                const isActive = otherTab === tab;
+                otherTab.classList.toggle("active", isActive);
+                otherTab.setAttribute("aria-selected", isActive ? "true" : "false");
+            });
+
+            featurePanels.forEach((panel) => {
+                panel.classList.toggle("active", panel.id === targetId);
+            });
+
+            if (featurePlaceholder) {
+                featurePlaceholder.style.display = "none";
+            }
+        });
+    });
+
+    const rdTabs = document.querySelectorAll(".rd-tab");
+    const rdPanels = document.querySelectorAll(".rd-panel");
+
+    rdTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+            const targetId = tab.dataset.target;
+
+            rdTabs.forEach((otherTab) => {
+                const isActive = otherTab === tab;
+                otherTab.classList.toggle("active", isActive);
+                otherTab.setAttribute("aria-selected", isActive ? "true" : "false");
+            });
+
+            rdPanels.forEach((panel) => {
+                panel.classList.toggle("active", panel.id === targetId);
+            });
+        });
+    });
+</script>
+
+</body>
+</html>
