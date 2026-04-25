@@ -48,9 +48,9 @@ Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-tea
     ├── main.py
     │   └── Entry point for initial local simulation testing
     ├── urdf/
-    │   └── Robot and world URDF assets
+    │   └── Robot and world URDF assets, also contains car texture blender file
     ├── images/
-    │   └── Terrain and texture image assets (currently unused)
+    │   └── Textures for walls and ground
     ├── enums/
     │   └── Contains termination state enum
     │
@@ -71,10 +71,8 @@ Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-tea
     │   │   └── Border and random wall generation for the simulation
     │   ├── car.py
     │   │   └── Car object definition using URDF
-    │   ├── data.py
-    │   │   └── Utility for saving environment data to CSV
-    │   └── hills.py
-    │       └── Hilly terrain generation (currently unused)
+    │   └── data.py
+    │       └── Utility for saving environment data to CSV
     │
     ├── sensors/
     │   ├── lidar.py
