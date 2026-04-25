@@ -24,7 +24,6 @@ def parse_args():
     parser.add_argument(
         "--log_dir",
         type=str,
-        required=True,
         help="Path to a run directory, stage directory, or nested run path such as TD3 tensorboard folders."
     )
     parser.add_argument(
@@ -43,6 +42,17 @@ def parse_args():
         choices=["auto", "ppo", "sac", "td3"],
         default="auto",
         help="Optional algorithm hint for monitor discovery."
+    )
+    parser.add_argument(
+        "--compare_dirs",
+        nargs="+",
+        help="Optional list of run/stage paths to compare in shared reward/success/episode-length plots."
+    )
+    parser.add_argument(
+        "--output_dir",
+        type=str,
+        default="./comparison_plots",
+        help="Directory for comparison plots when using --compare_dirs."
     )
     return parser.parse_args()
 
@@ -192,6 +202,10 @@ def load_monitor_files(log_dir: str, algo: str) -> pd.DataFrame:
     data = data.reset_index(drop=True)
 
     return data
+
+
+def build_run_label(run_dir: Path, algo: str) -> str:
+    return f"{algo.upper()} - {run_dir.name}"
 
 
 def infer_flags(df: pd.DataFrame) -> pd.DataFrame:
@@ -522,9 +536,131 @@ def plot_reward(df: pd.DataFrame, log_dir: str, window: int, save_fig: bool):
     out_path = os.path.join(log_dir, "report_reward.png")
     save_or_show(fig, out_path, save_fig)
     plt.close(fig)
+
+
+def resolve_single_run(log_dir: str, selected_algo: str) -> tuple[Path, str]:
+    run_dirs, algo = resolve_run_dirs(log_dir, selected_algo)
+    if len(run_dirs) != 1:
+        raise ValueError(f"Expected one resolved run for {log_dir}, got {len(run_dirs)}")
+    return run_dirs[0], algo
+
+
+def plot_metric_comparison(
+    series_list: list[dict],
+    metric_col: str,
+    trend_col: str,
+    ylabel: str,
+    title: str,
+    output_path: Path,
+    window: int,
+):
+    fig, ax = plt.subplots(figsize=(11, 6))
+
+    colors = plt.rcParams["axes.prop_cycle"].by_key()["color"]
+    for idx, series in enumerate(series_list):
+        color = colors[idx % len(colors)]
+        x = series["df"]["cum_timesteps"]
+        y = series["df"][metric_col]
+        trend = series["df"][trend_col]
+        label = series["label"]
+
+        ax.plot(
+            x,
+            y,
+            color=color,
+            alpha=0.20,
+            linewidth=1.2,
+            label=f"{label} ({window}-ep rolling)",
+        )
+        ax.plot(
+            x,
+            trend,
+            color=color,
+            linewidth=3.0,
+            label=f"{label} trend",
+        )
+
+    ax.set_xlabel("Cumulative Timesteps", fontsize=12)
+    ax.set_ylabel(ylabel, fontsize=12)
+    ax.set_title(title, fontsize=14)
+    if metric_col == "success_smooth":
+        ax.set_ylim(0, 1)
+    ax.grid(True, alpha=0.25)
+    ax.legend(fontsize=9)
+
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    print(f"Saved figure to: {output_path}")
+
+
+def run_comparison(compare_dirs: list[str], selected_algo: str, window: int, output_dir: str):
+    series_list = []
+    trend_window = max(window * 3, 1)
+    output_dir_path = Path(output_dir)
+    output_dir_path.mkdir(parents=True, exist_ok=True)
+
+    for compare_dir in compare_dirs:
+        run_dir, algo = resolve_single_run(compare_dir, selected_algo)
+        df = load_monitor_files(str(run_dir), algo)
+        df = infer_flags(df)
+        df = add_rolling_metrics(df, window)
+        df["reward_trend"] = df["reward_smooth"].rolling(trend_window, min_periods=1).mean()
+        df["ep_len_trend"] = df["ep_len_smooth"].rolling(trend_window, min_periods=1).mean()
+        if "success_smooth" in df.columns:
+            df["success_trend"] = df["success_smooth"].rolling(trend_window, min_periods=1).mean()
+        else:
+            df["success_trend"] = 0.0
+
+        series_list.append(
+            {
+                "df": df,
+                "algo": algo,
+                "run_dir": run_dir,
+                "label": build_run_label(run_dir, algo),
+            }
+        )
+
+    if any("success_smooth" not in series["df"].columns for series in series_list):
+        raise ValueError("All compared runs must include termination_reason to plot success rate.")
+
+    plot_metric_comparison(
+        series_list,
+        "success_smooth",
+        "success_trend",
+        "Success Rate",
+        "Success Rate Comparison",
+        output_dir_path / "comparison_success_rate.png",
+        window,
+    )
+    plot_metric_comparison(
+        series_list,
+        "reward_smooth",
+        "reward_trend",
+        "Reward",
+        "Reward Comparison",
+        output_dir_path / "comparison_reward.png",
+        window,
+    )
+    plot_metric_comparison(
+        series_list,
+        "ep_len_smooth",
+        "ep_len_trend",
+        "Episode Length (steps)",
+        "Episode Length Comparison",
+        output_dir_path / "comparison_episode_length.png",
+        window,
+    )
     
 def main():
     args = parse_args()
+    if args.compare_dirs:
+        run_comparison(args.compare_dirs, args.algo, args.window, args.output_dir)
+        return
+
+    if not args.log_dir:
+        raise ValueError("--log_dir is required unless --compare_dirs is used.")
+
     run_dirs, algo = resolve_run_dirs(args.log_dir, args.algo)
 
     print(f"Found {len(run_dirs)} run(s)")
