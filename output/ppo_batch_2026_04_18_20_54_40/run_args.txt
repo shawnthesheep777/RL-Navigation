@@ -1,0 +1,2 @@
+--run-name ppo_lr3e4_newLidar --num-random-walls 15 --learning-rate 3e-4 --total-timesteps 2000000
+--run-name ppo_lr1e4_newLidar --num-random-walls 15 --learning-rate 1e-4 --total-timesteps 2000000

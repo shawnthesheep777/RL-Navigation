@@ -275,7 +275,7 @@ def plot_success_only(df: pd.DataFrame, log_dir: str, window: int, save_fig: boo
 
     ax.set_xlabel("Cumulative Timesteps", fontsize=12)
     ax.set_ylabel("Success Rate", fontsize=12)
-    ax.set_title("Success Rate During Training", fontsize=14, pad=10)
+    ax.set_title("Success Rate During ", fontsize=14, pad=10)
     ax.set_ylim(0, 1)
     ax.grid(True, alpha=0.25)
     ax.legend(fontsize=10)
