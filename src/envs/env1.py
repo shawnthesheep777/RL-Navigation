@@ -3,6 +3,7 @@ from gymnasium import spaces
 import numpy as np
 
 from src.core.bullet_sim import BulletSim
+from src.control.rrt import RRTEvasionController
 from src.objects.arena import Arena
 from src.objects.car import Car
 #from src.sensors.lidar import Lidar
@@ -34,7 +35,9 @@ class CarEnv(gym.Env):
         lidar_beams = 36,
         heading_weight=0,
         action_repeat = 12,
-        min_lidar_weight = 0
+        min_lidar_weight = 0,
+        moving_target=True,
+        target_replan_interval=20,
     ):
         """Initialize the simulation environment.
 
@@ -58,6 +61,8 @@ class CarEnv(gym.Env):
         self.obs_dim = self.lidar_beams + 8                     # +7 is the car state stuff, goal position, min_lidar
         self.gui = gui                                          # gui = True means visualize the sim
         self.action_repeat = action_repeat                      # number of times to step the simulation before updating the policy -- supposed to train faster...
+        self.moving_target = moving_target
+        self.target_replan_interval = target_replan_interval
 
         
         self.step_penalty = step_penalty                        # weight to penalize each step taken
@@ -81,6 +86,9 @@ class CarEnv(gym.Env):
         self.arena = None
         self.car = None
         self.goal_car = None
+        self.target_controller = None
+        self.current_target_steer = 0.0
+        self.current_target_throttle = 0.0
         self.lidar = None
 
         # ACTION SPACE
@@ -119,6 +127,8 @@ class CarEnv(gym.Env):
         self.sim.reset()                    # reset sim and relavant parameters
         self.current_steer = 0.0
         self.current_throttle = 0.0
+        self.current_target_steer = 0.0
+        self.current_target_throttle = 0.0
 
         #create arena and spawn cars
         #   essentially what this while loop does is attempt to randomly spawn the goal and agent cars. if they spawn inside of something, it tries again. there is a limit to the number of tries
@@ -144,8 +154,23 @@ class CarEnv(gym.Env):
                 print("Arena too crowded, regenerating...")
         self.car = Car(self.sim, self.car_urdf, pos_agent, orn_agent)           #coords from the while loop are passed into the car constructors
         self.goal_car = Car(self.sim, self.car_urdf, pos_goal, orn_goal)
+        self.target_controller = None
+        if self.moving_target:
+            # The seeker remains policy-controlled. The target gets its own RRT
+            # controller so the task becomes chase-evasion instead of navigation
+            # to a stationary goal.
+            self.target_controller = RRTEvasionController(
+                target_car=self.goal_car,
+                seeker_car=self.car,
+                arena=self.arena,
+                steer_max=self.steer_max,
+                throttle_max=self.throttle_max,
+                rng=self.np_random,
+                replan_interval=self.target_replan_interval,
+            )
         self.lidar = Lidar(                                                     #init lidar - duh
             self.car.body_id,                                                   #pass in car body id so lidar knows where to attach itself
+            goal_id= self.goal_car,
             num_beams=self.lidar_beams, 
             max_distance=self.lidar_dist,
             gui = self.gui
@@ -196,6 +221,9 @@ class CarEnv(gym.Env):
         for _ in range(self.action_repeat):                     # run multiple physics steps per policy execution -- time saver 
             self.car.set_steering(steer)
             self.car.set_throttle(throttle, steer)
+            # Move the target during each physics substep so both cars evolve on
+            # the same simulation clock.
+            self._control_target_car()
             self.sim.step()
         
         obs = self._get_obs()                                   # duh
@@ -210,7 +238,12 @@ class CarEnv(gym.Env):
         
         reward = self._compute_reward(termination)              # compute reward for this time step
 
-        info = {"termination_reason": termination.name}         # debug stuff
+        info = {                                                # debug stuff
+            "termination_reason": termination.name,
+            "moving_target": self.moving_target,
+            "target_steer": self.current_target_steer,
+            "target_throttle": self.current_target_throttle,
+        }
 
         return obs, reward, terminated, truncated, info
     
@@ -236,6 +269,20 @@ class CarEnv(gym.Env):
     #####################################################################################
     #####################################################################################
     #####################################################################################
+
+    def _control_target_car(self):
+        """Move the target car with RRT when chase-evasion mode is enabled."""
+        if self.target_controller is None:
+            return
+
+        steer, throttle = self.target_controller.control()
+        self.current_target_steer = steer
+        self.current_target_throttle = throttle
+
+        # If physics still produces a wall contact, discard the stale path. The
+        # next call replans from the corrected current pose.
+        if self.arena.check_collision(self.goal_car.body_id):
+            self.target_controller.reset()
     
     
     def _get_obs(self):

@@ -115,6 +115,13 @@ conda env update -f environment.yaml
 python3 -m src.main            # initial testing
 python3 -m src.train.train_ppo # training
 ```
+
+The Gym environment now uses an RRT controller for the target car by default,
+creating a chase-evasion setup where the trained policy controls the seeker and
+the target plans evasive motion around arena walls. To reproduce older
+stationary-target runs, pass `--stationary-target` to the training scripts or
+construct `CarEnv(moving_target=False)` directly.
+
 ### PPO hyperparameter runs
 ```bash
 python -m src.train.train_ppo \
