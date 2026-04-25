@@ -258,6 +258,92 @@
             display: block;
         }
 
+        .model-legend {
+            margin-top: 0.5rem;
+        }
+
+        .model-legend li {
+            line-height: 1.35;
+        }
+
+        .model-color-green {
+            color: #2e7d32;
+            font-weight: 700;
+        }
+
+        .model-color-red {
+            color: #c62828;
+            font-weight: 700;
+        }
+
+        .model-color-cyan {
+            color: #00acc1;
+            font-weight: 700;
+        }
+
+        .model-path {
+            font-size: 0.8em;
+            color: var(--gray-text);
+        }
+
+        .comparison-tabs {
+            margin-top: 0.75rem;
+            border: 1px solid var(--gray-border);
+            background: var(--white);
+        }
+
+        .comparison-tabbar {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--gray-border);
+            flex-wrap: wrap;
+        }
+
+        .comparison-tab {
+            border: 1px solid var(--gray-border);
+            background: var(--white);
+            color: var(--black);
+            font: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 0.5rem 0.75rem;
+            cursor: pointer;
+        }
+
+        .comparison-tab.active {
+            background: var(--black);
+            border-color: var(--black);
+            color: var(--white);
+        }
+
+        .comparison-panel {
+            display: none;
+            padding: 0.8rem;
+        }
+
+        .comparison-panel.active {
+            display: block;
+        }
+
+        .comparison-panel h4 {
+            text-align: center;
+            margin: 0.5rem 0 0.6rem;
+        }
+
+        .comparison-image-frame {
+            width: 100%;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        .comparison-image {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
         .metrics-grid .scenario-card {
             align-self: start;
         }
@@ -265,6 +351,38 @@
         .metrics-grid .scenario-card table {
             margin-top: 0;
             font-size: 0.86rem;
+        }
+
+        .td3-metrics-grid {
+            align-items: stretch;
+        }
+
+        .td3-metrics-grid .scenario-card {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .td3-metrics-grid .scenario-card table {
+            width: 100%;
+            height: 100%;
+        }
+
+        .td3-metrics-grid .scenario-card td:first-child,
+        .td3-metrics-grid .scenario-card td:last-child {
+            white-space: nowrap;
+        }
+
+        .inter-hyper-grid {
+            align-items: stretch;
+        }
+
+        .inter-hyper-grid .scenario-card {
+            display: flex;
+        }
+
+        .inter-hyper-grid .scenario-card table {
+            width: 100%;
+            height: 100%;
         }
 
         footer {
@@ -298,7 +416,7 @@
 
         .scenario-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 1.5rem;
             align-items: start;
             margin-top: 1.5rem;
@@ -306,6 +424,7 @@
 
         .scenario-card {
             width: 100%;
+            min-width: 0;
         }
 
         .scenario-card table {
@@ -616,7 +735,7 @@
         </div>
 
         <h3>3 RL Algorithms</h3>
-        <small><i>(use the dropdowns!)</i></small>
+        <small><i>(Use the dropdowns!)</i></small>
         <details class="method-dropdown">
             <summary>Proximal Policy Optimization (PPO)</summary>
             <div class="method-content">
@@ -976,6 +1095,7 @@
         <small><i>* Note that the environmental configuration these algorithms were trained on featured a stationary target.</i></small>
         
         <h3>Intra-Model Comparison</h3>
+        <small><i>(Select below!)</i></small>
         <div class="rd-card">
             <div class="rd-tabbar" role="tablist" aria-label="Results and discussion tabs">
                 <button class="rd-tab active" type="button" role="tab" aria-selected="true" data-target="rd-ppo">PPO</button>
@@ -1278,11 +1398,686 @@
             </div>
 
             <div class="rd-panel" id="rd-td3" role="tabpanel">
+                <p><strong>Note:</strong></p>
+                <ul>
+                    <li>Scenario 1: logs_td3/td3_curriculum_w5_500k_w15_2p5M_2026_04_07_20_09_56</li>
+                    <li>Scenario 2: logs_td3/td3_curriculum_w5_200k_w10_300k_w15_2M_2026_04_07_20_19_01</li>
+                    <li>Scenario 3: logs_td3/td3_w15_baseline_lr1e4_bs256_tau0005_noise01_2M_2026_04_08_11_00_22</li>
+                </ul>
+
+                <h3>TD3 Results</h3>
+
+                <h4>Observed Performance</h4>
+                <p>For each of the tested TD3 training configurations, the agent was able to effectively navigate using learned policies. The best-performing configuration had the highest success rate and converged quickly. A configuration with increased lidar resolution reached similar final success rates, but converged more slowly. Notably, this run had a short period were there was a negative reward, which indicates that the agent may have had a harder time learning in the increased dimensional space created by adding more lidar rays. A third configuration, which featured increased heading reward weighting, produced a slower convergence and longer episode lengths. In this configuration, the agent was eventually able to get to the goal, but the overall efficiency remained lower than the best configuration.</p>
+                <p><i>Consider adding curriculum learning after 2.5M timesteps model training is done.</i></p>
+
+                <h4>Hyperparameter Sensitivity</h4>
+                <p>It appears that the performance of the TD3 trained agent was very heavily influenced by the structure of reward weights and the complexity of the observations. For instance, increasing the weight of the heading reward seemed to teach the agent to prioritize directional alignment over progress toward the goal, which reduced the efficiency of navigation. And even though increasing lidar beam count improved the ability to observe the environment, it may have increased complexity of what the agent had to learn, resulting in slower training early on and high variance in reward gained.</p>
+
+                <h3>Metric Overview</h3>
+                <h4>TD3 Scenario Hyperparameters</h4>
+
+                <div class="scenario-grid metrics-grid">
+                    <div class="scenario-card">
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <th colspan="2" style="text-align: center; font-size: 1.35rem; padding: 1.1rem 0.75rem;">
+                                        TD3 Scenario 1 Metrics
+                                    </th>
+                                </tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #a8c79a; text-align: center; font-size: 1.05rem;">
+                                        Environment Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Number of walls</td><td>5->15</td></tr>
+                                <tr><td>Max steps</td><td>1000</td></tr>
+                                <tr><td>Step penalty</td><td>0.02</td></tr>
+                                <tr><td>Progress weight</td><td>15</td></tr>
+                                <tr><td>Collision weight</td><td>75</td></tr>
+                                <tr><td>Goal reached weight</td><td>100</td></tr>
+                                <tr><td>Heading weight</td><td>1.0</td></tr>
+                                <tr><td>Number of Lidar beams</td><td>24</td></tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #95aed8; text-align: center; font-size: 1.05rem;">
+                                        Training Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Learning rate</td><td>0.0001</td></tr>
+                                <tr><td>Number of steps</td><td>2048</td></tr>
+                                <tr><td>Batch Size</td><td>256</td></tr>
+                                <tr><td>Number of Epochs</td><td>10</td></tr>
+                                <tr><td>Gamma</td><td>0.995</td></tr>
+                                <tr><td>Gae lambda</td><td>0.95</td></tr>
+                                <tr><td>Clip range</td><td>0.2</td></tr>
+                                <tr><td>Entropy Coefficient</td><td>0.03</td></tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #bdbdbd; text-align: center; font-size: 1.05rem;">
+                                        Other Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Total Timesteps</td><td>2500000</td></tr>
+                            </tbody>
+                        </table>
+                        <p class="caption">Figure 1. Scenario 1 Metrics</p>
+                    </div>
+
+                    <div class="scenario-card">
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <th colspan="2" style="text-align: center; font-size: 1.35rem; padding: 1.1rem 0.75rem;">
+                                        TD3 Scenario 2 Metrics
+                                    </th>
+                                </tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #a8c79a; text-align: center; font-size: 1.05rem;">
+                                        Environment Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Number of walls</td><td>5,10,15</td></tr>
+                                <tr><td>Max steps</td><td>1000</td></tr>
+                                <tr><td>Step penalty</td><td>0.02</td></tr>
+                                <tr><td>Progress weight</td><td>15</td></tr>
+                                <tr><td>Collision weight</td><td>75</td></tr>
+                                <tr><td>Goal reached weight</td><td>100</td></tr>
+                                <tr><td>Heading weight</td><td>1.0</td></tr>
+                                <tr><td>Number of Lidar beams</td><td>24</td></tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #95aed8; text-align: center; font-size: 1.05rem;">
+                                        Training Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Learning rate</td><td>0.0001</td></tr>
+                                <tr><td>Number of steps</td><td>2048</td></tr>
+                                <tr><td>Batch Size</td><td>256</td></tr>
+                                <tr><td>Number of Epochs</td><td>10</td></tr>
+                                <tr><td>Gamma</td><td>0.995</td></tr>
+                                <tr><td>Gae lambda</td><td>0.95</td></tr>
+                                <tr><td>Clip range</td><td>0.2</td></tr>
+                                <tr><td>Entropy Coefficient</td><td>0.03</td></tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #bdbdbd; text-align: center; font-size: 1.05rem;">
+                                        Other Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Total Timesteps</td><td>2500000</td></tr>
+                            </tbody>
+                        </table>
+                        <p class="caption">Figure 2. Scenario 2 Metrics</p>
+                    </div>
+
+                    <div class="scenario-card">
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <th colspan="2" style="text-align: center; font-size: 1.35rem; padding: 1.1rem 0.75rem;">
+                                        TD3 Scenario 3 Metrics
+                                    </th>
+                                </tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #a8c79a; text-align: center; font-size: 1.05rem;">
+                                        Environment Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Number of walls</td><td>15</td></tr>
+                                <tr><td>Max steps</td><td>1000</td></tr>
+                                <tr><td>Step penalty</td><td>0.02</td></tr>
+                                <tr><td>Progress weight</td><td>15</td></tr>
+                                <tr><td>Collision weight</td><td>75</td></tr>
+                                <tr><td>Goal reached weight</td><td>100</td></tr>
+                                <tr><td>Heading weight</td><td>1.0</td></tr>
+                                <tr><td>Number of Lidar beams</td><td>24</td></tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #95aed8; text-align: center; font-size: 1.05rem;">
+                                        Training Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Learning rate</td><td>0.0001</td></tr>
+                                <tr><td>Number of steps</td><td>2048</td></tr>
+                                <tr><td>Batch Size</td><td>256</td></tr>
+                                <tr><td>Number of Epochs</td><td>10</td></tr>
+                                <tr><td>Gamma</td><td>0.995</td></tr>
+                                <tr><td>Gae lambda</td><td>0.95</td></tr>
+                                <tr><td>Clip range</td><td>0.2</td></tr>
+                                <tr><td>Entropy Coefficient</td><td>0.03</td></tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #bdbdbd; text-align: center; font-size: 1.05rem;">
+                                        Other Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Total Timesteps</td><td>2000000</td></tr>
+                            </tbody>
+                        </table>
+                        <p class="caption">Figure 3. Scenario 3 Metrics</p>
+                    </div>
+                </div>
+
+                <h3>Metrics Visualization</h3>
+                <p><strong>Click to zoom!</strong></p>
+                <div class="scenario-grid">
+                    <div class="scenario-card">
+                        <h4>TD3 Scenario 1</h4>
+
+                        <figure>
+                            <img class="zoomable" src="images/td3-s1-succ.png" alt="TD3 scenario 1 success rate visualization.">
+                            <figcaption>TD3 Figure 4. Scenario 1 - Success Rate</figcaption>
+                        </figure>
+
+                        <figure>
+                            <img class="zoomable" src="images/td3-s1-rew.png" alt="TD3 scenario 1 reward during training visualization.">
+                            <figcaption>TD3 Figure 5. Scenario 1 - Reward During Training</figcaption>
+                        </figure>
+
+                        <figure>
+                            <img class="zoomable" src="images/td3-s1-ep.png" alt="TD3 scenario 1 episode length during training visualization.">
+                            <figcaption>TD3 Figure 6. Scenario 1 - Episode Length During Training</figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="scenario-card">
+                        <h4>TD3 Scenario 2</h4>
+
+                        <figure>
+                            <img class="zoomable" src="images/td3-s2-succ.png" alt="TD3 scenario 2 success rate visualization.">
+                            <figcaption>TD3 Figure 7. Scenario 2 - Success Rate</figcaption>
+                        </figure>
+
+                        <figure>
+                            <img class="zoomable" src="images/td3-s2-rew.png" alt="TD3 scenario 2 reward during training visualization.">
+                            <figcaption>TD3 Figure 8. Scenario 2 - Reward During Training</figcaption>
+                        </figure>
+
+                        <figure>
+                            <img class="zoomable" src="images/td3-s2-ep.png" alt="TD3 scenario 2 episode length during training visualization.">
+                            <figcaption>TD3 Figure 9. Scenario 2 - Episode Length During Training</figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="scenario-card">
+                        <h4>TD3 Scenario 3</h4>
+
+                        <figure>
+                            <img class="zoomable" src="images/td3-s3-succ.png" alt="TD3 scenario 3 success rate visualization.">
+                            <figcaption>TD3 Figure 10. Scenario 3 - Success Rate</figcaption>
+                        </figure>
+
+                        <figure>
+                            <img class="zoomable" src="images/td3-s3-rew.png" alt="TD3 scenario 3 reward during training visualization.">
+                            <figcaption>TD3 Figure 11. Scenario 3 - Reward During Training</figcaption>
+                        </figure>
+
+                        <figure>
+                            <img class="zoomable" src="images/td3-s3-ep.png" alt="TD3 scenario 3 episode length during training visualization.">
+                            <figcaption>TD3 Figure 12. Scenario 3 - Episode Length During Training</figcaption>
+                        </figure>
+                    </div>
+                </div>
+
+                <h4>Conclusions for TD3</h4>
+                <p>Overall, TD3 seemed to do well when its hyperparameters were properly tuned. In particular, it seems that the weight of rewards and the dimensionality of the observation space impacted both convergence speed and the efficiency of navigation. It appears that while TD3 can produce high-quality policies, it needs to be more carefully tuned such that it avoids learning inefficient dynamics or delayed convergence.</p>
             </div>
 
             <div class="rd-panel" id="rd-sac" role="tabpanel">
+                <p><strong>Note:</strong></p>
+                <ul>
+                    <li>Scenario 1: logs/sac_lr3e4_bs256_hw2_gw300_cw0_2026_04_08_21_33_01/SAC_1</li>
+                    <li>Scenario 2: logs/sac_lr3e4_bs256_hw2_gw300_cw50_2026_04_08_14_04_58/SAC_1</li>
+                    <li>Scenario 3: logs/sac_lr3e4_bs256_hw1_gw200_cw100_2026_04_07_21_23_43/SAC_1</li>
+                </ul>
+
+                <h3>SAC Results</h3>
+
+                <h4>Observed Performance</h4>
+                <p>The agent trained using SAC showed a strong ability to train. The best model/combination of hyperparameters achieved the highest success rate and shortest episode lengths. This configuration was able to converge quickly and keep constant, stable improvement in both reward and success rate while training. The second configuration has a high collision penalty and lower goal reward, and it converged more slowly and had higher episode lengths. It ended up reaching a comparable success rate, but more slowly, which indicates it may have had more cautious behavior during training. The weakest training configuration shows unstable performance where success rates were initially increasing, but suddenly dropped to zero part way through training. Even though success rate collapsed, episode length continued to decrease, which may suggest that the agent learned to avoid termination conditions without actually reaching the goal.</p>
+
+                <h4>Hyperparameter Sensitivity</h4>
+                <p>It appears that the performance of the agent trained by SAC was pretty dependent on the relative scaling of the reward components. Increasing the goal reward relative to collision penalties improved speed of convergence and also seemed to create more decisive, goal seeking behavior. On the other hand, stronger collision penalties seemed to produce more conservative policies, which increased episode length and slowed the learning curve. It is possible that overly heavy penalization reduced exploration effectiveness in spite of the built in entropy exploration mechanism.</p>
+
+                <h3>Metric Overview</h3>
+                <h4>SAC Scenario Hyperparameters</h4>
+
+                <div class="scenario-grid metrics-grid">
+                    <div class="scenario-card">
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <th colspan="2" style="text-align: center; font-size: 1.35rem; padding: 1.1rem 0.75rem;">
+                                        SAC Scenario 1
+                                    </th>
+                                </tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #a8c79a; text-align: center; font-size: 1.05rem;">
+                                        Environment Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Number of walls</td><td>15</td></tr>
+                                <tr><td>Max steps</td><td>1000</td></tr>
+                                <tr><td>Step penalty</td><td>0.05</td></tr>
+                                <tr><td>Progress weight</td><td>50</td></tr>
+                                <tr><td>Collision weight</td><td>0.0</td></tr>
+                                <tr><td>Goal reached weight</td><td>300.0</td></tr>
+                                <tr><td>Heading weight</td><td>2.0</td></tr>
+                                <tr><td>Number of Lidar beams</td><td>24</td></tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #95aed8; text-align: center; font-size: 1.05rem;">
+                                        Training Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Learning rate</td><td>0.0003</td></tr>
+                                <tr><td>Buffer size</td><td>1000000</td></tr>
+                                <tr><td>Batch Size</td><td>256</td></tr>
+                                <tr><td>Gamma</td><td>0.99</td></tr>
+                                <tr><td>Tau</td><td>0.005</td></tr>
+                                <tr><td>Train frequency</td><td>1</td></tr>
+                                <tr><td>Gradient steps</td><td>1</td></tr>
+                                <tr><td>Entropy Coefficient</td><td>auto</td></tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #bdbdbd; text-align: center; font-size: 1.05rem;">
+                                        Other Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Total Timesteps</td><td>2000000</td></tr>
+                            </tbody>
+                        </table>
+                        <p class="caption">SAC Figure 1. Scenario 1 Hyperparameters</p>
+                    </div>
+
+                    <div class="scenario-card">
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <th colspan="2" style="text-align: center; font-size: 1.35rem; padding: 1.1rem 0.75rem;">
+                                        SAC Scenario 2
+                                    </th>
+                                </tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #a8c79a; text-align: center; font-size: 1.05rem;">
+                                        Environment Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Number of walls</td><td>15</td></tr>
+                                <tr><td>Max steps</td><td>1000</td></tr>
+                                <tr><td>Step penalty</td><td>0.05</td></tr>
+                                <tr><td>Progress weight</td><td>50</td></tr>
+                                <tr><td>Collision weight</td><td>50.0</td></tr>
+                                <tr><td>Goal reached weight</td><td>300.0</td></tr>
+                                <tr><td>Heading weight</td><td>2.0</td></tr>
+                                <tr><td>Number of Lidar beams</td><td>24</td></tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #95aed8; text-align: center; font-size: 1.05rem;">
+                                        Training Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Learning rate</td><td>0.0003</td></tr>
+                                <tr><td>Buffer size</td><td>1000000</td></tr>
+                                <tr><td>Batch Size</td><td>256</td></tr>
+                                <tr><td>Gamma</td><td>0.99</td></tr>
+                                <tr><td>Tau</td><td>0.005</td></tr>
+                                <tr><td>Train frequency</td><td>1</td></tr>
+                                <tr><td>Gradient steps</td><td>1</td></tr>
+                                <tr><td>Entropy Coefficient</td><td>auto</td></tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #bdbdbd; text-align: center; font-size: 1.05rem;">
+                                        Other Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Total Timesteps</td><td>2000000</td></tr>
+                            </tbody>
+                        </table>
+                        <p class="caption">SAC Figure 2. Scenario 2 Hyperparameters</p>
+                    </div>
+
+                    <div class="scenario-card">
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <th colspan="2" style="text-align: center; font-size: 1.35rem; padding: 1.1rem 0.75rem;">
+                                        SAC Scenario 3
+                                    </th>
+                                </tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #a8c79a; text-align: center; font-size: 1.05rem;">
+                                        Environment Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Number of walls</td><td>15</td></tr>
+                                <tr><td>Max steps</td><td>1000</td></tr>
+                                <tr><td>Step penalty</td><td>0.05</td></tr>
+                                <tr><td>Progress weight</td><td>50</td></tr>
+                                <tr><td>Collision weight</td><td>100.0</td></tr>
+                                <tr><td>Goal reached weight</td><td>200.0</td></tr>
+                                <tr><td>Heading weight</td><td>1.0</td></tr>
+                                <tr><td>Number of Lidar beams</td><td>24</td></tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #95aed8; text-align: center; font-size: 1.05rem;">
+                                        Training Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Learning rate</td><td>0.0003</td></tr>
+                                <tr><td>Buffer size</td><td>1000000</td></tr>
+                                <tr><td>Batch Size</td><td>256</td></tr>
+                                <tr><td>Gamma</td><td>0.99</td></tr>
+                                <tr><td>Tau</td><td>0.005</td></tr>
+                                <tr><td>Train frequency</td><td>1</td></tr>
+                                <tr><td>Gradient steps</td><td>1</td></tr>
+                                <tr><td>Entropy Coefficient</td><td>auto</td></tr>
+
+                                <tr>
+                                    <th colspan="2" style="background: #bdbdbd; text-align: center; font-size: 1.05rem;">
+                                        Other Parameter
+                                    </th>
+                                </tr>
+                                <tr><td>Total Timesteps</td><td>2000000</td></tr>
+                            </tbody>
+                        </table>
+                        <p class="caption">SAC Figure 3. Scenario 3 Hyperparameters</p>
+                    </div>
+                </div>
+
+                <h3>Metrics Visualization</h3>
+                <p><strong>Click to zoom!</strong></p>
+                <div class="scenario-grid">
+                    <div class="scenario-card">
+                        <h4>SAC Scenario 1</h4>
+
+                        <figure>
+                            <img class="zoomable" src="images/sac-s1-success-rate.png" alt="SAC scenario 1 success rate visualization.">
+                            <figcaption>SAC Figure 4. Scenario 1 - Success Rate</figcaption>
+                        </figure>
+
+                        <figure>
+                            <img class="zoomable" src="images/sac-s1-rew.png" alt="SAC scenario 1 reward during training visualization.">
+                            <figcaption>SAC Figure 5. Scenario 1 - Reward During Training</figcaption>
+                        </figure>
+
+                        <figure>
+                            <img class="zoomable" src="images/sac-s1-ep.png" alt="SAC scenario 1 episode length during training visualization.">
+                            <figcaption>SAC Figure 6. Scenario 1 - Episode Length During Training</figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="scenario-card">
+                        <h4>SAC Scenario 2</h4>
+
+                        <figure>
+                            <img class="zoomable" src="images/sac-s2-succ.png" alt="SAC scenario 2 success rate visualization.">
+                            <figcaption>SAC Figure 7. Scenario 2 - Success Rate</figcaption>
+                        </figure>
+
+                        <figure>
+                            <img class="zoomable" src="images/sac-s2-rew.png" alt="SAC scenario 2 reward during training visualization.">
+                            <figcaption>SAC Figure 8. Scenario 2 - Reward During Training</figcaption>
+                        </figure>
+
+                        <figure>
+                            <img class="zoomable" src="images/sac-s2-ep.png" alt="SAC scenario 2 episode length during training visualization.">
+                            <figcaption>SAC Figure 9. Scenario 2 - Episode Length During Training</figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="scenario-card">
+                        <h4>SAC Scenario 3</h4>
+
+                        <figure>
+                            <img class="zoomable" src="images/sac-s3-succ.png" alt="SAC scenario 3 success rate visualization.">
+                            <figcaption>SAC Figure 10. Scenario 3 - Success Rate</figcaption>
+                        </figure>
+
+                        <figure>
+                            <img class="zoomable" src="images/sac-s3-rew.png" alt="SAC scenario 3 reward during training visualization.">
+                            <figcaption>SAC Figure 11. Scenario 3 - Reward During Training</figcaption>
+                        </figure>
+
+                        <figure>
+                            <img class="zoomable" src="images/sac-s3-ep.png" alt="SAC scenario 3 episode length during training visualization.">
+                            <figcaption>SAC Figure 12. Scenario 3 - Episode Length During Training</figcaption>
+                        </figure>
+                    </div>
+                </div>
+
+                <h4>Conclusions for SAC</h4>
+                <p>SAC showed a strong ability to perform when applied to our environment and seemed to have effective exploration capabilities. This was especially evident when reward signals were properly balanced to prioritize the reaching of the goal. However, it can also be concluded that SAC is sensitive to reward scaling, and not balancing configurations properly could result in unstable or even degenerative policies.</p>
             </div>
         </div>
+
+        <h3>Inter-Model (Cross Model) Comparison</h3>
+        <small><i>(Use the selector & graphs are zoomable)</i></small>
+
+        <div class="comparison-tabs">
+            <div class="comparison-tabbar" role="tablist" aria-label="Inter-model comparison plots">
+                <button class="comparison-tab active" type="button" role="tab" aria-selected="true" data-target="comparison-ep">Mean Episode Length vs Time</button>
+                <button class="comparison-tab" type="button" role="tab" aria-selected="false" data-target="comparison-rew">Mean Reward vs Time</button>
+                <button class="comparison-tab" type="button" role="tab" aria-selected="false" data-target="comparison-succ">Success Rate vs Time</button>
+            </div>
+
+            <div class="comparison-panel active" id="comparison-ep" role="tabpanel">
+                <h4>Mean Episode Length vs Time</h4>
+                <div class="comparison-image-frame">
+                    <img class="comparison-image zoomable" src="images/mean_ep.png" alt="Mean episode length over time for model comparison.">
+                </div>
+            </div>
+
+            <div class="comparison-panel" id="comparison-rew" role="tabpanel">
+                <h4>Mean Reward vs Time</h4>
+                <div class="comparison-image-frame">
+                    <img class="comparison-image zoomable" src="images/mean_rew.png" alt="Mean reward over time for model comparison.">
+                </div>
+            </div>
+
+            <div class="comparison-panel" id="comparison-succ" role="tabpanel">
+                <h4>Success Rate vs Time</h4>
+                <div class="comparison-image-frame">
+                    <img class="comparison-image zoomable" src="images/mean_succ.png" alt="Success rate over time for model comparison.">
+                </div>
+            </div>
+        </div>
+
+
+        <h4>Inter-Model Hyperparameter Summary</h4>
+        <div class="scenario-grid metrics-grid inter-hyper-grid">
+            <div class="scenario-card">
+                <table>
+                    <tbody>
+                        <tr>
+                            <th colspan="2" style="text-align: center; font-size: 1.35rem; padding: 1.1rem 0.75rem;">
+                                PPO Hyperparameters
+                            </th>
+                        </tr>
+
+                        <tr>
+                            <th colspan="2" style="background: #a8c79a; text-align: center; font-size: 1.05rem;">
+                                Environment Parameter
+                            </th>
+                        </tr>
+                        <tr><td>Number of walls</td><td>15</td></tr>
+                        <tr><td>Max steps</td><td>1000</td></tr>
+                        <tr><td>Step penalty</td><td>0.02</td></tr>
+                        <tr><td>Progress weight</td><td>15.0</td></tr>
+                        <tr><td>Collision weight</td><td>120.0</td></tr>
+                        <tr><td>Goal reached weight</td><td>150.0</td></tr>
+                        <tr><td>Heading weight</td><td>0.2</td></tr>
+                        <tr><td>Action repeat</td><td>4</td></tr>
+                        <tr><td>Min lidar weight</td><td>0.1</td></tr>
+                        <tr><td>Number&nbsp;of&nbsp;Lidar&nbsp;beams</td><td>24</td></tr>
+
+                        <tr>
+                            <th colspan="2" style="background: #95aed8; text-align: center; font-size: 1.05rem;">
+                                Training Parameter
+                            </th>
+                        </tr>
+                        <tr><td>Learning rate</td><td>0.0002</td></tr>
+                        <tr><td>Number of steps</td><td>2048</td></tr>
+                        <tr><td>Batch Size</td><td>512</td></tr>
+                        <tr><td>Number of Epochs</td><td>10</td></tr>
+                        <tr><td>Gamma</td><td>0.99</td></tr>
+                        <tr><td>Gae lambda</td><td>0.95</td></tr>
+                        <tr><td>Clip range</td><td>0.2</td></tr>
+                        <tr><td>Entropy Coefficient</td><td>0.02</td></tr>
+                        <tr><td>&nbsp;</td><td>&nbsp;</td></tr>
+
+                        <tr>
+                            <th colspan="2" style="background: #bdbdbd; text-align: center; font-size: 1.05rem;">
+                                Other Parameter
+                            </th>
+                        </tr>
+                        <tr><td>Total Timesteps</td><td>2000000</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="scenario-card">
+                <table>
+                    <tbody>
+                        <tr>
+                            <th colspan="2" style="text-align: center; font-size: 1.35rem; padding: 1.1rem 0.75rem;">
+                                TD3 Hyperparameters
+                            </th>
+                        </tr>
+
+                        <tr>
+                            <th colspan="2" style="background: #a8c79a; text-align: center; font-size: 1.05rem;">
+                                Environment Parameter
+                            </th>
+                        </tr>
+                        <tr><td>Number of walls</td><td>15</td></tr>
+                        <tr><td>Max steps</td><td>1000</td></tr>
+                        <tr><td>Step penalty</td><td>0.02</td></tr>
+                        <tr><td>Progress weight</td><td>15</td></tr>
+                        <tr><td>Collision weight</td><td>75</td></tr>
+                        <tr><td>Goal reached weight</td><td>100</td></tr>
+                        <tr><td>Heading weight</td><td>1.0</td></tr>
+                        <tr><td>Action repeat</td><td>4</td></tr>
+                        <tr><td>Min lidar weight</td><td>0.05</td></tr>
+                        <tr><td>Number&nbsp;of&nbsp;Lidar&nbsp;beams</td><td>24</td></tr>
+
+                        <tr>
+                            <th colspan="2" style="background: #95aed8; text-align: center; font-size: 1.05rem;">
+                                Training Parameter
+                            </th>
+                        </tr>
+                        <tr><td>Learning rate</td><td>0.0001</td></tr>
+                        <tr><td>Buffer size</td><td>1000000</td></tr>
+                        <tr><td>Learning starts</td><td>10000</td></tr>
+                        <tr><td>Batch Size</td><td>256</td></tr>
+                        <tr><td>Tau</td><td>0.005</td></tr>
+                        <tr><td>Gamma</td><td>0.995</td></tr>
+                        <tr><td>Gradient steps</td><td>1</td></tr>
+                        <tr><td>Policy delay</td><td>2</td></tr>
+                        <tr><td>Action noise sigma</td><td>0.15</td></tr>
+
+                        <tr>
+                            <th colspan="2" style="background: #bdbdbd; text-align: center; font-size: 1.05rem;">
+                                Other Parameter
+                            </th>
+                        </tr>
+                        <tr><td>Total Timesteps</td><td>2000000</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="scenario-card">
+                <table>
+                    <tbody>
+                        <tr>
+                            <th colspan="2" style="text-align: center; font-size: 1.35rem; padding: 1.1rem 0.75rem;">
+                                SAC Hyperparameters
+                            </th>
+                        </tr>
+
+                        <tr>
+                            <th colspan="2" style="background: #a8c79a; text-align: center; font-size: 1.05rem;">
+                                Environment Parameter
+                            </th>
+                        </tr>
+                        <tr><td>Number of walls</td><td>15</td></tr>
+                        <tr><td>Max steps</td><td>1000</td></tr>
+                        <tr><td>Step penalty</td><td>0.05</td></tr>
+                        <tr><td>Progress weight</td><td>50</td></tr>
+                        <tr><td>Collision weight</td><td>0.0</td></tr>
+                        <tr><td>Goal reached weight</td><td>300.0</td></tr>
+                        <tr><td>Heading weight</td><td>2.0</td></tr>
+                        <tr><td>Action repeat</td><td>4</td></tr>
+                        <tr><td>Min lidar weight</td><td>0.1</td></tr>
+                        <tr><td>Number&nbsp;of&nbsp;Lidar&nbsp;beams</td><td>24</td></tr>
+
+                        <tr>
+                            <th colspan="2" style="background: #95aed8; text-align: center; font-size: 1.05rem;">
+                                Training Parameter
+                            </th>
+                        </tr>
+                        <tr><td>Learning rate</td><td>0.0003</td></tr>
+                        <tr><td>Buffer size</td><td>1000000</td></tr>
+                        <tr><td>Batch Size</td><td>256</td></tr>
+                        <tr><td>Gamma</td><td>0.99</td></tr>
+                        <tr><td>Tau</td><td>0.005</td></tr>
+                        <tr><td>Train frequency</td><td>1</td></tr>
+                        <tr><td>Gradient steps</td><td>1</td></tr>
+                        <tr><td>Entropy Coefficient</td><td>auto</td></tr>
+                        <tr><td>&nbsp;</td><td>&nbsp;</td></tr>
+
+                        <tr>
+                            <th colspan="2" style="background: #bdbdbd; text-align: center; font-size: 1.05rem;">
+                                Other Parameter
+                            </th>
+                        </tr>
+                        <tr><td>Total Timesteps</td><td>2000000</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- <ul class="model-legend">
+            <li><span class="model-color-green">Green</span>: SAC <span class="model-path">(logs/sac_lr3e4_bs256_hw2_gw300_cw0_2026_04_08_21_33_01/SAC_1)</span></li>
+            <li><span class="model-color-red">Red</span>: PPO <span class="model-path">(logs/ppo_lr2e4_bs512_hw02_gw150_cw120_pw15_sp002_lb24_ent002_2026_04_15_16_56_03/PPO_1)</span></li>
+            <li><span class="model-color-cyan">Blue / Cyan</span>: TD3 <span class="model-path">(logs_td3/td3_w15_noise015_lr1e4_bs256_tau0005_2M_2026_04_08_11_00_22/TD3_1)</span></li>
+        </ul> -->
+        
+        <h3>Overall Performance Trends</h3>
+        <p>
+            SAC, TD3, and PPO were all able to learn working policies for navigation across the different experiments, while they differed in convergence speed, stability, and sensitivity to design choices. PPO seemed to produce the most consistent learning behavior, but it also generally reached more modest success rates. TD3 and SAC, on the other hand, performed slightly better success-wise, but they needed more careful tuning to reach these results. Here, we analyzed the best model from each of the architectures.
+            We saw signs of healthy training:
+            <ul>
+                <li>Decreasing mean episode length (learning task)</li>
+                <li>Increasing rewards</li>
+                <li>Increasing success rate</li>
+                <li>Convergence (from small / flattening updates)</li>
+            </ul>
+        </p>
+
+        <h3>Convergence Behavior and Stability</h3>
+        <p>Overall, as far as stable and predictable convergence goes, PPO seemed to perform the best. It had the smoothest learning curves and the differences in parameter configurations seemed to mainly affect speed of convergence rather than final performance. TD3 seemed to converge faster, but instability during training seemed to be higher, with more noisy learning curves. SAC probably showed the most variable behavior. Although it performed the best in well-balanced configurations, it did exhibit more unstable runs where performance collapsed, which indicates a higher sensitivity to the scaling of rewards.</p>
+
+        <h3>Sample Efficiency</h3>
+        <p>The results of the experiments also seemed to support the idea that SAC and TD3 were generally more sample-efficient than PPO. They seemed to reach convergence in fewer timesteps (when tuned correctly).</p>
+
+        <h3>Sensitivity to Design Choices</h3>
+        <p>PPO seemed relatively robust to hyperparameter choices as compared to TD3 and SAC, where reward and observation tweaks mostly affected the speed of convergence rather than overall success or failure of the model. TD3 seemed more sensitive than PPO, especially with respect to reward weighting and lidar resolution, while SAC was the most sensitive, and its performance was strongly dependent on balanced rewards. </p>
+
+        <h3>Summary of Key Findings</h3>
+        <p>Overall, it seems PPO had stable but conservative performance, TD3 had a good balance between speed and quality (with moderate tuning sensitivity), and SAC achieved the highest performance but required the most careful reward design. In other words, PPO served as a reliable baseline, while SAC gave the best performance in optimal cases. </p>
+    
+
+
+
     </section>
 
     <!-- Limitations & Future -->
@@ -1290,6 +2085,12 @@
         <h2>Limitations and Future Work</h2>
         <p>Although the agents trained using the three algorithms (PPO, SAC, TD3) were able to navigate to the target, the success rates overall were pretty limited. The best configurations reached maybe 60% success rates in the full environment we tested on. It must be noted that failures were mostly due to collisions with walls, which indicates that obstacle avoidance was the key failure point. This is shown when we tested our algorithms in simplified environments with fewer walls, which increased success rates to roughly 70-80%. When we increased training duration to as many as 10,000,000 timesteps, performance did not significantly improve, indicating that either the models converged to a local minima solution consistently or additional training alone is unlikely to fix the issue. We noticed that the vehicle also rarely attempted recovery behaviors (like backing up when about to collide with an obstacle), but rather continuing forward into the wall. It is possible that the current reward design or hyperparameter configuration is insufficient to encourage the right corrective actions. It is also possible there is some bug in our implementation that causes the car put less importance on certain actions, such as backing up. Future improvements could thus include better reward shaping and tuning, or possibly even refactoring our code in search of potential physical issues in the sim environment. But overall, the results gained show that the agent can learn decent navigation behavior. However,  improvements to our implementation must be made in order to refine this behavior, especially in complex environments.</p>
     </section>
+
+    <!-- Extension -->
+     <section>
+        <h2>Extension: Pursuit–Evasion with a Moving Target</h2>
+        <p>We had originally aimed in this project to train a seeker agent to pursue and tag a target that moved in some sort of pseudo pursuit-evasion type scenario. However, the experiments presented in Results were solely focused on environments consisting of a stationary target, which was a decision that was made in order to first establish rudimentary navigation behavior and also validate our reinforcement learning framework. Having achieved semi-successful training on a stationary target, we extended the environment to include a moving target. This target was controlled by a Rapidly-exploring Random Tree (RRT) path planning algorithm (coupled with random waypoint generation). Performance in this dynamic setting is still in progress, and success rates remain lower than the in the experiments with the static targets, we were able to demonstrate that our agent could be trained to track and pursue a moving target, and these tests represent an early validation of the ability of the agent to operate in more complex, pursuit-evasion situations. Below are included some example demonstrations of the seeker vehicle as it tracks a moving target vehicle, illustrating the current behavior of our learned controller. Possible areas of future improvement include responsiveness of the agent, obstacle avoidance, and better recovery behavior.</p>
+     </section>
 
     <!-- Works Cited -->
     <section>
@@ -1301,6 +2102,71 @@
         <p>LaValle, S. M., & Kuffner, J. J. (2001). Randomized kinodynamic planning. The International Journal of Robotics Research, 20(5), 378–400. https://doi.org/10.1177/02783640122067453</p>
         <p>Schulman, J., Wolski, F., Dhariwal, P., Radford, A., & Klimov, O. (2017). Proximal policy optimization algorithms. arXiv. https://arxiv.org/abs/1707.06347</p>
         <p>Zarchan, P. (2012). Tactical and strategic missile guidance (6th ed.). American Institute of Aeronautics and Astronautics.</p>
+    </section>
+
+    <!-- Contribution Table -->
+    <section>
+    <h2>Final Report Contributions</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Contributions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Ben Davis</td>
+                <td>
+                    <ul>
+                        <li>Intra & Inter Explanations</li>
+                        <li>Model explanations and overview</li>
+                        <li>Literature review</li>
+                    </ul>
+                </td>
+            </tr>
+            <tr>
+                <td>Calvin Rioux</td>
+                <td>
+                    <ul>
+                        <li>Updated the introduction</li>
+                        <li>Updated background</li>
+                        <li>Updated Updated environment description</li>
+                    </ul>
+                </td>
+            </tr>
+            <tr>
+                <td>Junyi Liu</td>
+                <td>
+                    <ul>
+                        <li>Got all the graphs from the training data</li>
+                        <li>Explained TD3 methods and created tables of hyperparameters</li>
+                        <li>Remove and tidy up the code</li>
+                    </ul>
+                </td>
+            </tr>
+            <tr>
+                <td>Shawn Kim</td>
+                <td>
+                    <ul>
+                        <li>Generated videos of the car reaching the goal</li>
+                        <li>Worked on getting thumbnail and extension videos</li>
+                        <li>Remove and tidy up the code</li>
+                    </ul>
+                </td>
+            </tr>
+            <tr>
+                <td>Wynnson Zheng</td>
+                <td>
+                    <ul>
+                        <li>Updated GitHub Pages & contributions</li>
+                        <li>Double checked what others wrote</li>
+                        <li>Transcribed google doc / latex documents into Github pages</li>
+                    </ul>
+                </td>
+            </tr>
+        </tbody>
+    </table>
     </section>
 
 </main>
@@ -1383,6 +2249,25 @@
             });
 
             rdPanels.forEach((panel) => {
+                panel.classList.toggle("active", panel.id === targetId);
+            });
+        });
+    });
+
+    const comparisonTabs = document.querySelectorAll(".comparison-tab");
+    const comparisonPanels = document.querySelectorAll(".comparison-panel");
+
+    comparisonTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+            const targetId = tab.dataset.target;
+
+            comparisonTabs.forEach((otherTab) => {
+                const isActive = otherTab === tab;
+                otherTab.classList.toggle("active", isActive);
+                otherTab.setAttribute("aria-selected", isActive ? "true" : "false");
+            });
+
+            comparisonPanels.forEach((panel) => {
                 panel.classList.toggle("active", panel.id === targetId);
             });
         });
