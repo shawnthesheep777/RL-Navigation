@@ -13,14 +13,26 @@ Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-tea
 │   └── Per-run training logs, configs, and generated plots (PPO_1 folder has tensorboard logs)
 ├── output/
 │   └── PACE/SLURM job stdout files
-├── analysis.py
+├── analysis_run.py
 │   └── Visualizer to consolidate plots from models (matplotlib)
 ├── environment.yaml
 │   └── Conda environment specification
-├── train_sac.sh
-│   └── Helper script for SAC training on PACE
 ├── train_ppo.sbatch
 │   └── SLURM batch script for PPO training on PACE
+├── train_ppo_batch.sh
+│   └── Helper script for PPO training on PACE
+├── train_sac.sbatch
+│   └── SLURM batch script for SAC training on PACE
+├── train_sac_batch.sh
+│   └── Helper script for SAC training on PACE
+├── train_td3.sbatch
+│   └── SLURM batch script for TD3 training on PACE
+├── train_td3_batch.sh
+│   └── Helper script for TD3 training on PACE
+├── run_td3.ps1
+│   └── Run script for TD3 training
+├── run_td3.sh
+│   └── Helper script for running TD3
 ├── ppo_car_final.zip
 │   └── Exported final trained PPO model
 │
@@ -37,6 +49,8 @@ Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-tea
 │   │   └── Project proposal page
 │   ├── midterm.html
 │   │   └── Midterm page
+│   ├── final.html
+│   │   └── Final report page
 │   ├── car_data.csv
 │   │   └── Sample env data
 │   └── GanttChart.xlsx
@@ -48,7 +62,7 @@ Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-tea
     ├── urdf/
     │   └── Robot and world URDF assets, also contains car texture blender file
     ├── images/
-    │   └── Textures for walls and ground
+    │   └── PNG textures for walls and ground
     ├── enums/
     │   └── Contains termination state enum
     │
