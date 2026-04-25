@@ -146,6 +146,7 @@ class CarEnv(gym.Env):
         self.goal_car = Car(self.sim, self.car_urdf, pos_goal, orn_goal)
         self.lidar = Lidar(                                                     #init lidar - duh
             self.car.body_id,                                                   #pass in car body id so lidar knows where to attach itself
+            goal_id= self.goal_car,
             num_beams=self.lidar_beams, 
             max_distance=self.lidar_dist,
             gui = self.gui
