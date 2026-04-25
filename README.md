@@ -203,7 +203,7 @@ Notes:
 - Edit the `RUNS` array in `train_td3_batch.sh` to change hyperparameters.
 - On PACE, `train_td3_batch.sh` submits a SLURM array job through `train_td3.sbatch`.
 - By default the array runs up to 5 tasks at once.
-- TD3 outputs go to `logs_td3/`.
+- TD3 outputs go to `logs/`.
 - `sbatch train_td3.sbatch` by itself still runs one default TD3 training job.
 
 ### PACE (Browswer):
