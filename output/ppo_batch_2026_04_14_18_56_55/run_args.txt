@@ -1,0 +1,5 @@
+--run-name ppo_rrt_w10_20interval --num-random-walls 10 --target-replan-interval 20 --learning-rate 1e-4 --batch-size 512 --ent-coef 0.01 --total-timesteps 2000000
+--run-name ppo_rrt_w10_30interval --num-random-walls 10 --target-replan-interval 30 --learning-rate 1e-4 --batch-size 512 --ent-coef 0.01 --total-timesteps 2000000
+--run-name ppo_rrt_w5 --num-random-walls 5 --target-replan-interval 20 --learning-rate 1e-4 --batch-size 512 --ent-coef 0.01 --total-timesteps 2000000
+--run-name ppo_rrt_w15_50interval --num-random-walls 15 --target-replan-interval 50 --learning-rate 1e-4 --batch-size 512 --ent-coef 0.01 --total-timesteps 2000000
+--run-name ppo_rrt_w15_20interval --num-random-walls 15 --target-replan-interval 20 --learning-rate 1e-4 --batch-size 512 --ent-coef 0.01 --total-timesteps 2000000
