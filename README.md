@@ -23,8 +23,6 @@ Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-tea
 │   └── SLURM batch script for PPO training on PACE
 ├── ppo_car_final.zip
 │   └── Exported final trained PPO model
-├── vecnormalize.pkl
-│   └── Saved normalization statistics for inference/evaluation
 │
 ├── docs/
 │   ├── videos/
