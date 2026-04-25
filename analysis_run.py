@@ -1,6 +1,8 @@
-import os
-import glob
 import argparse
+import glob
+import json
+import os
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -10,13 +12,20 @@ matplotlib.use("Agg")   # lets matplotlib save figures without a GUI
 
 import matplotlib.pyplot as plt
 
+DEFAULT_LOG_ROOTS = ("./logs", "./logs_sac", "./logs_td3", "./logs_TD3")
+ALGO_PARAM_KEYS = (
+    ("ppo_params", "ppo"),
+    ("sac_params", "sac"),
+    ("td3_params", "td3"),
+)
+
 def parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--log_dir",
         type=str,
         required=True,
-        help="Path to a training run directory containing monitor_*.csv"
+        help="Path to a run directory, stage directory, or nested run path such as TD3 tensorboard folders."
     )
     parser.add_argument(
         "--window",
@@ -29,12 +38,141 @@ def parse_args():
         action="store_true",
         help="Save figures to disk instead of only showing them"
     )
+    parser.add_argument(
+        "--algo",
+        choices=["auto", "ppo", "sac", "td3"],
+        default="auto",
+        help="Optional algorithm hint for monitor discovery."
+    )
     return parser.parse_args()
 
 
-def load_monitor_files(log_dir: str) -> pd.DataFrame:
-    pattern = os.path.join(log_dir, "monitor_*.csv")
-    files = sorted(glob.glob(pattern))
+def find_config_path(start_path: Path) -> Path | None:
+    for candidate in (start_path, *start_path.parents):
+        config_path = candidate / "config.json"
+        if config_path.exists():
+            return config_path
+    return None
+
+
+def detect_algorithm(config: dict, selected_algo: str) -> str:
+    if selected_algo != "auto":
+        return selected_algo
+
+    for key, algo_name in ALGO_PARAM_KEYS:
+        if key in config:
+            return algo_name
+    return "auto"
+
+
+def find_nearest_monitor_dir(start_path: Path, algo: str) -> Path | None:
+    for candidate in (start_path, *start_path.parents):
+        if algo == "td3":
+            if (candidate / "monitor.csv").exists():
+                return candidate
+        else:
+            if list(candidate.glob("monitor_*.csv")):
+                return candidate
+    return None
+
+
+def get_td3_stage_dirs(run_path: Path, config: dict) -> list[Path]:
+    stage_dirs = []
+    seen = set()
+
+    for stage in config.get("curriculum_stages", []):
+        log_dir = stage.get("log_dir")
+        if not log_dir:
+            continue
+
+        stage_dir = Path(log_dir)
+        if not stage_dir.is_absolute():
+            relative_parts = stage_dir.parts
+            run_parts = run_path.parts
+            overlap = next(
+                (
+                    idx
+                    for idx in range(len(relative_parts))
+                    if relative_parts[idx : idx + len(run_parts)] == run_parts
+                ),
+                None,
+            )
+            if overlap is not None:
+                stage_dir = Path(*relative_parts[overlap:])
+            else:
+                stage_dir = run_path / stage_dir.name
+
+        if (stage_dir / "monitor.csv").exists() and stage_dir not in seen:
+            seen.add(stage_dir)
+            stage_dirs.append(stage_dir)
+
+    if stage_dirs:
+        return stage_dirs
+
+    for child in sorted(run_path.iterdir()):
+        if child.is_dir() and (child / "monitor.csv").exists() and child not in seen:
+            seen.add(child)
+            stage_dirs.append(child)
+
+    return stage_dirs
+
+
+def resolve_run_dirs(log_dir: str, selected_algo: str) -> tuple[list[Path], str]:
+    input_path = Path(log_dir)
+    if not input_path.exists():
+        for root in DEFAULT_LOG_ROOTS:
+            candidate = Path(root) / log_dir
+            if candidate.exists():
+                input_path = candidate
+                break
+        else:
+            raise FileNotFoundError(f"Could not find path: {log_dir}")
+
+    if not input_path.is_dir():
+        raise NotADirectoryError(f"Not a directory: {input_path}")
+
+    config_path = find_config_path(input_path)
+    config = {}
+    if config_path is not None:
+        with open(config_path, encoding="utf-8") as file:
+            config = json.load(file)
+
+    algo = detect_algorithm(config, selected_algo)
+
+    nearest_monitor_dir = find_nearest_monitor_dir(input_path, algo)
+    if nearest_monitor_dir is not None:
+        return [nearest_monitor_dir], algo
+
+    if algo == "td3" or (config and "td3_params" in config):
+        run_root = config_path.parent if config_path is not None else input_path
+        stage_dirs = get_td3_stage_dirs(run_root, config)
+        if stage_dirs:
+            return stage_dirs, "td3"
+
+    run_dirs = []
+    if algo == "td3":
+        run_dirs = [
+            child for child in sorted(input_path.iterdir())
+            if child.is_dir() and (child / "monitor.csv").exists()
+        ]
+    else:
+        run_dirs = [
+            child for child in sorted(input_path.iterdir())
+            if child.is_dir() and list(child.glob("monitor_*.csv"))
+        ]
+
+    if run_dirs:
+        return run_dirs, algo
+
+    raise FileNotFoundError(f"Could not find monitor files under: {input_path}")
+
+
+def load_monitor_files(log_dir: str, algo: str) -> pd.DataFrame:
+    if algo == "td3":
+        files = [os.path.join(log_dir, "monitor.csv")]
+    else:
+        pattern = os.path.join(log_dir, "monitor_*.csv")
+        files = sorted(glob.glob(pattern))
 
     if not files:
         raise FileNotFoundError(f"No monitor files found under: {log_dir}")
@@ -387,31 +525,22 @@ def plot_reward(df: pd.DataFrame, log_dir: str, window: int, save_fig: bool):
     
 def main():
     args = parse_args()
-
-    # find all subdirectories inside ./logs
-    run_dirs = [
-        os.path.join(args.log_dir, d)
-        for d in os.listdir(args.log_dir)
-        if os.path.isdir(os.path.join(args.log_dir, d))
-    ]
-
-    # if no subdirs → treat as single run
-    if len(run_dirs) == 0:
-        run_dirs = [args.log_dir]
+    run_dirs, algo = resolve_run_dirs(args.log_dir, args.algo)
 
     print(f"Found {len(run_dirs)} run(s)")
+    print(f"Algorithm: {algo}")
 
     for run_dir in run_dirs:
         print(f"\nProcessing: {run_dir}")
 
         try:
-            df = load_monitor_files(run_dir)
+            df = load_monitor_files(str(run_dir), algo)
             df = infer_flags(df)
             df = add_rolling_metrics(df, args.window)
 
-            plot_success_only(df, run_dir, args.window, True)
-            plot_reward(df, run_dir, args.window, True)
-            plot_episode_length(df, run_dir, args.window, True)
+            plot_success_only(df, str(run_dir), args.window, args.save_fig)
+            plot_reward(df, str(run_dir), args.window, args.save_fig)
+            plot_episode_length(df, str(run_dir), args.window, args.save_fig)
 
         except Exception as e:
             print(f"[ERROR] Skipping {run_dir}: {e}")
