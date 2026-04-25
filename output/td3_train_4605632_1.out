@@ -44,7 +44,7 @@ Task: 1
 Args: --run-name td3_w15_lr1e4_bs256_tau0005_noise01_500k    --learning-rate 3e-4 --batch-size 256 --tau 0.005    --action-noise-sigma 0.1 --total-timesteps 1_000_000
 pybullet build time: Oct 21 2025 10:44:10
 Using cpu device
-Logging to ./logs_td3/td3_w15_lr1e4_bs256_tau0005_noise01_500k_2026_04_05_19_37_37/TD3_1
+Logging to ./logs/td3_w15_lr1e4_bs256_tau0005_noise01_500k_2026_04_05_19_37_37/TD3_1
 ---------------------------------
 | rollout/           |          |
 |    ep_len_mean     | 126      |

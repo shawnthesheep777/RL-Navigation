@@ -36,7 +36,7 @@ Task: 3
 Args: --run-name td3_curriculum_w5_w10_w15_lr3e4_bs256_tau0005_noise01_2M    --learning-rate 3e-4 --batch-size 256 --tau 0.005    --action-noise-sigma 0.1    --curriculum-stages '[{"name":"w5","total_timesteps":300000,"num_random_walls":5},{"name":"w10","total_timesteps":500000,"num_random_walls":10},{"name":"w15","total_timesteps":1200000,"num_random_walls":15}]'
 pybullet build time: Oct 21 2025 10:44:10
 Using cpu device
-Logging to ./logs_td3/td3_curriculum_w5_w10_w15_lr3e4_bs256_tau0005_noise01_2M_2026_04_06_20_28_53/w5/TD3_1
+Logging to ./logs/td3_curriculum_w5_w10_w15_lr3e4_bs256_tau0005_noise01_2M_2026_04_06_20_28_53/w5/TD3_1
 ---------------------------------
 | rollout/           |          |
 |    ep_len_mean     | 237      |
@@ -2645,7 +2645,7 @@ Logging to ./logs_td3/td3_curriculum_w5_w10_w15_lr3e4_bs256_tau0005_noise01_2M_2
 |    n_updates       | 289805   |
 ---------------------------------
  100% ━━━━━━━━━━━━━━━━━━━━━━━━ 300,000/300,000  [ 0:49:34 < 0:00:00 , 102 it/s ]
-Logging to ./logs_td3/td3_curriculum_w5_w10_w15_lr3e4_bs256_tau0005_noise01_2M_2026_04_06_20_28_53/w10/TD3_0
+Logging to ./logs/td3_curriculum_w5_w10_w15_lr3e4_bs256_tau0005_noise01_2M_2026_04_06_20_28_53/w10/TD3_0
 ---------------------------------
 | rollout/           |          |
 |    ep_len_mean     | 365      |
@@ -21655,7 +21655,7 @@ Logging to ./logs_td3/td3_curriculum_w5_w10_w15_lr3e4_bs256_tau0005_noise01_2M_2
 |    n_updates       | 789955   |
 ---------------------------------
  100% ━━━━━━━━━━━━━━━━━━━━━━━━ 500,000/500,000  [ 1:23:48 < 0:00:00 , 100 it/s ]
-Logging to ./logs_td3/td3_curriculum_w5_w10_w15_lr3e4_bs256_tau0005_noise01_2M_2026_04_06_20_28_53/w15/TD3_0
+Logging to ./logs/td3_curriculum_w5_w10_w15_lr3e4_bs256_tau0005_noise01_2M_2026_04_06_20_28_53/w15/TD3_0
 ---------------------------------
 | rollout/           |          |
 |    ep_len_mean     | 69.6     |

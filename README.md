@@ -23,8 +23,6 @@ Read more on [GitHub Pages](https://github.gatech.edu/pages/wzheng316/cs4641-tea
 │   └── SLURM batch script for PPO training on PACE
 ├── ppo_car_final.zip
 │   └── Exported final trained PPO model
-├── vecnormalize.pkl
-│   └── Saved normalization statistics for inference/evaluation
 │
 ├── docs/
 │   ├── videos/
@@ -201,7 +199,7 @@ Notes:
 - Edit the `RUNS` array in `train_td3_batch.sh` to change hyperparameters.
 - On PACE, `train_td3_batch.sh` submits a SLURM array job through `train_td3.sbatch`.
 - By default the array runs up to 5 tasks at once.
-- TD3 outputs go to `logs_td3/`.
+- TD3 outputs go to `logs/`.
 - `sbatch train_td3.sbatch` by itself still runs one default TD3 training job.
 
 ### PACE (Browswer):

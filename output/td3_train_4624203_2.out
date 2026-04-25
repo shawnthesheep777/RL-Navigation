@@ -36,7 +36,7 @@ Task: 2
 Args: --run-name td3_curriculum_w5_200k_w10_300k_w15_2M    --learning-rate 1e-4 --batch-size 256 --tau 0.005    --action-noise-sigma 0.1    --curriculum-stages '[{"name":"w5","total_timesteps":200000,"num_random_walls":5},{"name":"w10","total_timesteps":300000,"num_random_walls":10},{"name":"w15","total_timesteps":2000000,"num_random_walls":15}]'
 pybullet build time: Oct 21 2025 10:44:10
 Using cpu device
-Logging to ./logs_td3/td3_curriculum_w5_200k_w10_300k_w15_2M_2026_04_07_20_19_01/w5/TD3_1
+Logging to ./logs/td3_curriculum_w5_200k_w10_300k_w15_2M_2026_04_07_20_19_01/w5/TD3_1
 ---------------------------------
 | rollout/           |          |
 |    ep_len_mean     | 237      |
@@ -1301,7 +1301,7 @@ Logging to ./logs_td3/td3_curriculum_w5_200k_w10_300k_w15_2M_2026_04_07_20_19_01
 |    n_updates       | 188212   |
 ---------------------------------
  100% ━━━━━━━━━━━━━━━━━━━━━━━━━ 200,000/200,000  [ 0:48:51 < 0:00:00 , 69 it/s ]
-Logging to ./logs_td3/td3_curriculum_w5_200k_w10_300k_w15_2M_2026_04_07_20_19_01/w10/TD3_0
+Logging to ./logs/td3_curriculum_w5_200k_w10_300k_w15_2M_2026_04_07_20_19_01/w10/TD3_0
 ---------------------------------
 | rollout/           |          |
 |    ep_len_mean     | 680      |
@@ -3815,7 +3815,7 @@ Logging to ./logs_td3/td3_curriculum_w5_200k_w10_300k_w15_2M_2026_04_07_20_19_01
 |    n_updates       | 488685   |
 ---------------------------------
  100% ━━━━━━━━━━━━━━━━━━━━━━━━━ 300,000/300,000  [ 1:15:48 < 0:00:00 , 70 it/s ]
-Logging to ./logs_td3/td3_curriculum_w5_200k_w10_300k_w15_2M_2026_04_07_20_19_01/w15/TD3_0
+Logging to ./logs/td3_curriculum_w5_200k_w10_300k_w15_2M_2026_04_07_20_19_01/w15/TD3_0
 ---------------------------------
 | rollout/           |          |
 |    ep_len_mean     | 383      |

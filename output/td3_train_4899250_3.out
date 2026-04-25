@@ -35,7 +35,7 @@ pybullet build time: Oct 21 2025 10:44:10
 /home/hice1/bdavis382/.conda/envs/bullet_env/lib/python3.10/site-packages/sympy/external/gmpy.py:139: UserWarning: gmpy2 version is too old to use (2.0.0 or newer required)
   gmpy = import_module('gmpy2', min_module_version=_GMPY2_MIN_VERSION,
 Using cuda device
-Logging to ./logs_td3/td3_rrt_w15_20interval_noise02_2026_04_16_13_13_15/TD3_1
+Logging to ./logs/td3_rrt_w15_20interval_noise02_2026_04_16_13_13_15/TD3_1
 ---------------------------------
 | rollout/           |          |
 |    ep_len_mean     | 136      |

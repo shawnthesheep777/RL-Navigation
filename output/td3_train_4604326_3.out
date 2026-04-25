@@ -40,7 +40,7 @@ Task: 3
 Args: --run-name td3_lr3e4_bs256_hw05 --learning-rate 3e-4 --batch-size 256 --heading-weight 0.5
 pybullet build time: Oct 21 2025 10:44:10
 Using cpu device
-Logging to ./logs_td3/td3_lr3e4_bs256_hw05_2026_04_05_15_08_55/TD3_1
+Logging to ./logs/td3_lr3e4_bs256_hw05_2026_04_05_15_08_55/TD3_1
 ---------------------------------
 | rollout/           |          |
 |    ep_len_mean     | 126      |
