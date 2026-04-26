@@ -422,6 +422,14 @@
             margin-top: 1.5rem;
         }
 
+        .scenario-grid.extension-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .scenario-grid.extension-grid .scenario-card h3 {
+            text-align: center;
+        }
+
         .scenario-card {
             width: 100%;
             min-width: 0;
@@ -469,6 +477,22 @@
             background: #000;
         }
 
+        .thumbnail-video {
+            margin: 1rem 0 1.5rem;
+            width: 65%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .thumbnail-video video {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            border: 1px solid var(--gray-border);
+            background: #000;
+        }
+
         figure img {
             max-width: 100%;
             height: auto;
@@ -476,6 +500,10 @@
 
         @media (max-width: 900px) {
             .scenario-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .scenario-grid.extension-grid {
                 grid-template-columns: 1fr;
             }
         }
@@ -548,6 +576,17 @@
 
 <main>
     <a class="button" href="index.html">Back to Home</a>
+
+    <!-- Thumbnail -->
+    <br><br>
+    <figure class="thumbnail-video">
+        <video controls autoplay muted loop playsinline>
+            <source src="videos/Thumbnail Video.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <!-- <figcaption>Thumbnail Video</figcaption> -->
+    </figure>
+
 
     <!-- INTRO / BACKGROUND -->
     <section>
@@ -1107,7 +1146,7 @@
                 <p><strong>Note:</strong></p>
                 <ul>
                     <li>Scenario 1: logs/run_2026_03_13_13_27_39</li>
-                    <li>Scenario 2: logs/run_2026_03_12_14_31_11</li>
+                    <li>Scenario 2: logs/run_2026_03_12_21_52_04</li>
                     <li>Scenario 3: logs/run_2026_03_12_21_49_02</li>
                 </ul>
 
@@ -1276,7 +1315,7 @@
 
                         <figure>
                             <video controls>
-                                <source src="videos/s1-success.mp4" type="video/mp4">
+                                <source src="videos/PPO_run_2026_03_13_13_27_39_success.mp4" type="video/mp4">
                                 Your browser does not support the video tag.
                             </video>
                             <figcaption>Video 1. Scenario 1 - Success</figcaption>
@@ -1284,7 +1323,7 @@
 
                         <figure>
                             <video controls>
-                                <source src="videos/s1-fail.mp4" type="video/mp4">
+                                <source src="videos/PPO_run_2026_03_13_13_27_39_fail.mp4" type="video/mp4">
                                 Your browser does not support the video tag.
                             </video>
                             <figcaption>Video 2. Scenario 1 - Fail</figcaption>
@@ -1296,7 +1335,7 @@
 
                         <figure>
                             <video controls>
-                                <source src="videos/s2-success.mp4" type="video/mp4">
+                                <source src="videos/PPO_run_2026_03_12_21_52_04_success.mp4" type="video/mp4">
                                 Your browser does not support the video tag.
                             </video>
                             <figcaption>Video 3. Scenario 2 - Success</figcaption>
@@ -1304,7 +1343,7 @@
 
                         <figure>
                             <video controls>
-                                <source src="videos/s2-fail.mp4" type="video/mp4">
+                                <source src="videos/PPO_run_2026_03_12_21_52_04_fail.mp4" type="video/mp4">
                                 Your browser does not support the video tag.
                             </video>
                             <figcaption>Video 4. Scenario 2 - Fail</figcaption>
@@ -1316,7 +1355,7 @@
 
                         <figure>
                             <video controls>
-                                <source src="videos/s3-success.mp4" type="video/mp4">
+                                <source src="videos/PPO_run_2026_03_12_21_49_02_success.mp4" type="video/mp4">
                                 Your browser does not support the video tag.
                             </video>
                             <figcaption>Video 5. Scenario 3 - Success</figcaption>
@@ -1324,7 +1363,7 @@
 
                         <figure>
                             <video controls>
-                                <source src="videos/s3-fail.mp4" type="video/mp4">
+                                <source src="videos/PPO_run_2026_03_12_21_49_02_fail.mp4" type="video/mp4">
                                 Your browser does not support the video tag.
                             </video>
                             <figcaption>Video 6. Scenario 3 - Fail</figcaption>
@@ -1333,7 +1372,7 @@
                 </div>
 
                 <h3>Metrics Visualization</h3>
-                <small><i>Click to zoom!</i></small>
+                <small><i>(Click to zoom!)</i></small>
                 <div class="scenario-grid">
                     <div class="scenario-card">
                         <h4>Scenario 1</h4>
@@ -1563,8 +1602,71 @@
                     </div>
                 </div>
 
+                <h3>Simulation Overview</h3>
+                <div class="scenario-grid">
+                    <div class="scenario-card">
+                        <h4>Scenario 1</h4>
+
+                        <figure>
+                            <video controls>
+                                <source src="videos/td3_curriculum_w5_500k_w15_2p5M_2026_04_07_20_09_56_success.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <figcaption>Video 1. Scenario 1 - Success</figcaption>
+                        </figure>
+
+                        <figure>
+                            <video controls>
+                                <source src="videos/td3_curriculum_w5_500k_w15_2p5M_2026_04_07_20_09_56_fail.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <figcaption>Video 2. Scenario 1 - Fail</figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="scenario-card">
+                        <h4>Scenario 2</h4>
+
+                        <figure>
+                            <video controls>
+                                <source src="videos/td3_curriculum_w5_200k_w10_300k_w15_2M_2026_04_07_20_19_01_success.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <figcaption>Video 3. Scenario 2 - Success</figcaption>
+                        </figure>
+
+                        <figure>
+                            <video controls>
+                                <source src="videos/td3_curriculum_w5_200k_w10_300k_w15_2M_2026_04_07_20_19_01_fail.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <figcaption>Video 4. Scenario 2 - Fail</figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="scenario-card">
+                        <h4>Scenario 3</h4>
+
+                        <figure>
+                            <video controls>
+                                <source src="videos/td3_w15_baseline_lr1e4_bs256_tau0005_noise01_2M_2026_04_08_11_00_22_success.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <figcaption>Video 5. Scenario 3 - Success</figcaption>
+                        </figure>
+
+                        <figure>
+                            <video controls>
+                                <source src="videos/td3_w15_baseline_lr1e4_bs256_tau0005_noise01_2M_2026_04_08_11_00_22_fail.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <figcaption>Video 6. Scenario 3 - Fail</figcaption>
+                        </figure>
+                    </div>
+                </div>
+
                 <h3>Metrics Visualization</h3>
-                <p><strong>Click to zoom!</strong></p>
+                <small><i>(Click to zoom!)</i></small>
                 <div class="scenario-grid">
                     <div class="scenario-card">
                         <h4>TD3 Scenario 1</h4>
@@ -1793,8 +1895,71 @@
                     </div>
                 </div>
 
+                <h3>Simulation Overview</h3>
+                <div class="scenario-grid">
+                    <div class="scenario-card">
+                        <h4>Scenario 1</h4>
+
+                        <figure>
+                            <video controls>
+                                <source src="videos/sac_lr3e4_bs256_hw2_gw300_cw0_2026_04_08_21_33_01_success.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <figcaption>Video 1. Scenario 1 - Success</figcaption>
+                        </figure>
+
+                        <figure>
+                            <video controls>
+                                <source src="videos/sac_lr3e4_bs256_hw2_gw300_cw0_2026_04_08_21_33_01_fail.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <figcaption>Video 2. Scenario 1 - Fail</figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="scenario-card">
+                        <h4>Scenario 2</h4>
+
+                        <figure>
+                            <video controls>
+                                <source src="videos/sac_lr3e4_bs256_hw2_gw300_cw50_2026_04_08_14_04_58_success.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <figcaption>Video 3. Scenario 2 - Success</figcaption>
+                        </figure>
+
+                        <figure>
+                            <video controls>
+                                <source src="videos/sac_lr3e4_bs256_hw2_gw300_cw50_2026_04_08_14_04_58_fail.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <figcaption>Video 4. Scenario 2 - Fail</figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="scenario-card">
+                        <h4>Scenario 3</h4>
+
+                        <figure>
+                            <video controls>
+                                <source src="videos/sac_lr3e4_bs256_hw1_gw200_cw100_2026_04_07_21_23_43_sucess.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <figcaption>Video 5. Scenario 3 - Success</figcaption>
+                        </figure>
+
+                        <figure>
+                            <video controls>
+                                <source src="videos/sac_lr3e4_bs256_hw1_gw200_cw100_2026_04_07_21_23_43_fail.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <figcaption>Video 6. Scenario 3 - Fail</figcaption>
+                        </figure>
+                    </div>
+                </div>
+
                 <h3>Metrics Visualization</h3>
-                <p><strong>Click to zoom!</strong></p>
+                <small><i>Click to zoom!</i></small>
                 <div class="scenario-grid">
                     <div class="scenario-card">
                         <h4>SAC Scenario 1</h4>
@@ -2084,6 +2249,30 @@
      <section>
         <h2>Extension: Pursuit–Evasion with a Moving Target</h2>
         <p>We had originally aimed in this project to train a seeker agent to pursue and tag a target that moved in some sort of pseudo pursuit-evasion type scenario. However, the experiments presented in Results were solely focused on environments consisting of a stationary target, which was a decision that was made in order to first establish rudimentary navigation behavior and also validate our reinforcement learning framework. Having achieved semi-successful training on a stationary target, we extended the environment to include a moving target. This target was controlled by a Rapidly-exploring Random Tree (RRT) path planning algorithm (coupled with random waypoint generation). Performance in this dynamic setting is still in progress, and success rates remain lower than the in the experiments with the static targets, we were able to demonstrate that our agent could be trained to track and pursue a moving target, and these tests represent an early validation of the ability of the agent to operate in more complex, pursuit-evasion situations. Below are included some example demonstrations of the seeker vehicle as it tracks a moving target vehicle, illustrating the current behavior of our learned controller. Possible areas of future improvement include responsiveness of the agent, obstacle avoidance, and better recovery behavior.</p>
+
+        <div class="scenario-grid extension-grid">
+            <div class="scenario-card">
+                <h3>Success</h3>
+                <figure>
+                    <video controls autoplay muted loop playsinline>
+                        <source src="videos/Extension_Success.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    <figcaption>Extension - Success</figcaption>
+                </figure>
+            </div>
+
+            <div class="scenario-card">
+                <h3>Fail</h3>
+                <figure>
+                    <video controls autoplay muted loop playsinline>
+                        <source src="videos/Extension_Fail.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    <figcaption>Extension - Fail</figcaption>
+                </figure>
+            </div>
+        </div>
      </section>
 
     <!-- Works Cited -->
